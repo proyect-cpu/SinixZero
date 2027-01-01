@@ -1,5 +1,5 @@
 # Compila SinixZero con el compilador que ya trae Windows. No descarga nada.
-param([switch]$Pruebas, [switch]$Paquete)
+param([switch]$Pruebas, [switch]$Paquete, [switch]$Botones)
 $ErrorActionPreference = 'Stop'
 $fx = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $dist = Join-Path $PSScriptRoot 'dist'
@@ -36,6 +36,12 @@ Copy-Item "$src\ventana.proj" $tmp -Force
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 & "$fx\csc.exe" "/out:$dist\SinixZero.exe" $app "/resource:$tmp\baml\SinixZero.g.resources,SinixZero.g.resources"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
+if ($Botones) {
+    # La misma app con otro comienzo, que pulsa sus propios botones. Se llama igual porque la ventana busca sus piezas por ese nombre.
+    New-Item -ItemType Directory -Force "$dist\botones" | Out-Null
+    & "$fx\csc.exe" "/out:$dist\botones\SinixZero.exe" ($app -replace '^/target:winexe$', '/target:exe') /r:UIAutomationProvider.dll "$PSScriptRoot\pruebas\Botones.cs" /main:SinixZero.PruebaBotones "/resource:$tmp\baml\SinixZero.g.resources,SinixZero.g.resources"
+    if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
 Remove-Item $tmp -Recurse -Force
 Write-Output "Listo: $dist\SinixZero.exe"
 

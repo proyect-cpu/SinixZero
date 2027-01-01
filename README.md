@@ -102,6 +102,9 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 - **Los trabajos guardados en la carpeta Temp no se borran.** Una carpeta se aparta entera si tiene algo usado en los últimos 2 días, código, documentos, un proyecto, vídeo, audio o imágenes de peso. **Ver apartadas** te dice cuáles son y por qué. Es una regla por tipo de archivo: revisa con **Ver archivos** si guardas ahí algo poco común.
 - Se saltan los archivos en uso y los programas abiertos. Tampoco se siguen enlaces a otras carpetas.
 - El historial, las cookies y la papelera nunca vienen marcados. Las contraseñas y los marcadores no se tocan.
+- **Reconoce programas que no conoce.** Muchos llevan dentro el motor de Chrome o el de Firefox y ordenan su caché igual: Zen, Opera, Obsidian, los lanzadores de juegos… Se buscan por esa forma y solo se ofrece la caché, nunca sesiones ni datos.
+- **Lo que está abierto se salta**, y te lo dice. Si es un navegador, Steam u otro programa del catálogo, puede pedirle que se cierre, como si pulsaras la X. Solo si tú aceptas.
+- Al terminar ves cuánto liberó cada cosa y cuánto no se pudo borrar por estar en uso.
 - **No hay limpiador del Registro.** Microsoft [no da soporte a esos programas](https://support.microsoft.com/topic/microsoft-support-policy-for-the-use-of-registry-cleaning-utilities-0485f4df-9520-3691-2461-7b0fd54e8b3a).
 - En **Reparar** puedes quitar piezas antiguas de Windows Update y la instalación anterior de Windows.
 
@@ -111,6 +114,7 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 
 **Liberar memoria** mira un segundo qué procesos trabajan y suelta solo los que están en reposo. Lo decide proceso a proceso: una pestaña ocupada no impide soltar las otras veinte. Si SinixZero está abierto como administrador, además junta las páginas repetidas, compacta el Registro en memoria y guarda en disco lo pendiente. Después mide lo ganado, y a los 10 segundos comprueba cuánto dura.
 
+- El botón anuncia cuánto va a soltar **antes** de pulsarlo, y cada programa dice si está en reposo o trabajando. Después cuenta lo que ganaste de verdad, cuánto dura y qué no tocó.
 - No toca el programa que tienes delante, los que están trabajando, los de Windows ni los de Riot.
 - No necesita permiso de administrador.
 - **No tocar** deja fuera un programa. Los que recuperan enseguida lo que soltaron descansan media hora cuando se libera sin pedirlo.
@@ -193,7 +197,7 @@ No hay que instalar nada: usa el compilador de .NET Framework incluido en Window
 powershell -ExecutionPolicy Bypass -File compilar.ps1
 ```
 
-Con `-Paquete` crea además el `.zip` de la versión y su huella SHA256. Con `-Pruebas` compila y ejecuta las pruebas, que usan un equipo simulado y una clave temporal del Registro.
+Con `-Paquete` crea además el `.zip` de la versión y su huella SHA256. Con `-Botones` crea `dist\botones\SinixZero.exe`, que abre la demostración, pulsa todos los botones y falla si alguno no hace nada a la vista. Con `-Pruebas` compila y ejecuta las pruebas, que usan un equipo simulado y una clave temporal del Registro.
 
 La acción **Windows limpio** de GitHub aplica, deshace y borra de verdad en equipos que se tiran al terminar. Su prueba, `pruebas/limpio.ps1`, se niega a ejecutarse fuera de GitHub.
 

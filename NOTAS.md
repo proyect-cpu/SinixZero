@@ -11,6 +11,9 @@
 - Atajos de teclado y mejores nombres para los lectores de pantalla.
 - **Sin ventana:** `--aplicar recomendado` o tu selección guardada, para preparar varios equipos. Solo aplica lo Seguro, salvo que pidas más.
 
+- **Limpieza encuentra mucho más:** reconoce la caché de programas que no están en su lista, como Zen, Opera o los lanzadores de juegos. Añade **Marcar todo lo seguro** y puede cerrar lo que esté abierto, si aceptas.
+- **Liberar memoria** anuncia cuánto va a soltar antes de pulsarlo, mide bien lo ganado y dice qué no tocó y por qué.
+
 ## Más rápida
 
 Medido en el mismo portátil, comparado con esta misma versión antes de optimizarla:
@@ -25,6 +28,10 @@ Medido en el mismo portátil, comparado con esta misma versión antes de optimiz
 
 ## Fallos arreglados
 
+- **Marcar recomendados** no hacía ni decía nada si ya los tenías aplicados. Ahora lo explica y te ofrece los demás ajustes seguros.
+- **Liberar espacio** se quedaba en nada si lo marcado era de un programa abierto. Ahora dice cuál es, ofrece cerrarlo y enseña qué borró y qué no.
+- **No tocar**, en Memoria, tardaba en responder.
+- La ganancia de memoria se medía demasiado pronto y salía menos de la mitad de la real.
 - La limpieza de Temp respeta más trabajos: archivos `.zip`, `.txt`, `.js`, `.css` y bases de datos.
 - Duplicados ya no cuenta como copia un enlace al mismo archivo, ni ofrece borrar piezas de programas. Comprueba otra vez la copia que se queda antes de borrar.
 - Dos ventanas de SinixZero a la vez ya no pueden pisarse los valores originales que permiten deshacer.

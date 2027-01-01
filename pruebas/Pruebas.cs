@@ -298,6 +298,36 @@ static class Pruebas
                 return f;
             };
 
+            Prueba("limpieza: reconoce cachés de programas que no conoce, y solo la caché", () =>
+            {
+                string raiz2 = Path.Combine(carpeta, "otras");
+                var o = new Limpieza(new Dictionary<string, string> { { "%LOCAL%", Path.Combine(raiz2, "Local") }, { "%ROAMING%", Path.Combine(raiz2, "Roaming") } });
+                string pag = crear(@"otras\Roaming\miapp\Cache\Cache_Data\f_1", 0, "12345"), js = crear(@"otras\Roaming\miapp\Code Cache\js\x", 0, "123"), gal = crear(@"otras\Roaming\miapp\Network\Cookies", 0, "galleta"), dat = crear(@"otras\Roaming\miapp\Local Storage\d", 0, "partida"), sw = crear(@"otras\Roaming\miapp\Service Worker\CacheStorage\x", 0, "sin conexion");
+                string raro = crear(@"otras\Roaming\juego\Cache\partida.sav", 0, "no es de un navegador"), claude = crear(@"otras\Roaming\Claude\Cache\Cache_Data\f_1", 0, "ajeno");
+                string zen = crear(@"otras\Local\zen\Profiles\abc.Default\cache2\entries\A", 0, "1234567"), llave = crear(@"otras\Roaming\zen\Profiles\abc.Default\parent.lock", 0, ""), claves = crear(@"otras\Roaming\zen\Profiles\abc.Default\logins.json", 0, "claves");
+                var hay = o.Otras();
+                Cierto(string.Join(",", hay.Select(x => x.Nombre)) == "Caché de Miapp,Caché de Zen", "encontró: " + string.Join(",", hay.Select(x => x.Nombre)));
+                foreach (var x in hay) { x.Cierra = new string[0]; o.Medir(x); }
+                Cierto(hay[0].Bytes == 8 && hay[1].Bytes == 7, "midió " + hay[0].Bytes + " y " + hay[1].Bytes);
+                using (new FileStream(gal, FileMode.Open, FileAccess.Read, FileShare.None))
+                using (new FileStream(llave, FileMode.Open, FileAccess.Read, FileShare.None))
+                {
+                    Cierto(hay.All(x => Limpieza.Abierto(x) != null), "no ve que están abiertos");
+                    Cierto(hay.All(x => o.Limpiar(x) == 0) && File.Exists(pag) && File.Exists(zen), "borró la caché de un programa abierto");
+                }
+                Cierto(o.Limpiar(hay[0]) == 8 && o.Limpiar(hay[1]) == 7, "no liberó lo medido");
+                Cierto(!File.Exists(pag) && !File.Exists(js) && !File.Exists(zen), "dejó caché");
+                foreach (var f in new[] { gal, dat, sw, raro, claude, claves }) Cierto(File.Exists(f), "borró " + f);
+            });
+
+            Prueba("limpieza: dice cuánto no pudo borrar por estar en uso", () =>
+            {
+                string a = crear(@"enuso\libre", 9, "123"), b = crear(@"enuso\cogido", 9, "12345");
+                var x = new Residuo { Rutas = new[] { @"%LOCAL%\enuso" } };
+                using (new FileStream(b, FileMode.Open, FileAccess.Read, FileShare.None)) Cierto(l.Limpiar(x) == 3 && x.Saltados == 5, "saltados: " + x.Saltados);
+                Cierto(l.Limpiar(x) == 5 && x.Saltados == 0, "no lo borró al soltarse");
+            });
+
             Prueba("limpieza: borra lo viejo y respeta lo nuevo, lo abierto y los enlaces", () =>
             {
                 string a = crear(@"basura\sub\viejo", 9, "12345"), b = crear(@"basura\nuevo", 0, "12345"), c = crear(@"basura\abierto", 9, "12345"), d = crear(@"fuera\ajeno", 9, "12345");

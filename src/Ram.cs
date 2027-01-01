@@ -166,7 +166,10 @@ namespace SinixZero
         public double Parte { get; set; }
         public bool Protegido { get; set; }
         public bool ConVentana { get; set; }
-        public bool Excluido { get; set; }
+        /// <summary>Lo que soltaría ahora mismo, o -1 si aún no se sabe.</summary>
+        public long Soltable = -1;
+        bool excluido;
+        public bool Excluido { get { return excluido; } set { if (excluido == value) return; excluido = value; if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(null)); } }
         public bool PuedeSoltar { get { return !Protegido && !Excluido; } }
         public bool PuedeExcluir { get { return !Protegido; } }
         public string TextoExcluir { get { return Excluido ? "Volver a incluir" : "No tocar"; } }
@@ -192,8 +195,8 @@ namespace SinixZero
         /// <summary>Toma los valores nuevos sin perder la fila, para que no se mueva bajo el ratón.</summary>
         public void Copiar(GrupoRam g)
         {
-            bool igual = Uso == g.Uso && Nota == g.Nota && Protegido == g.Protegido && Excluido == g.Excluido && ConVentana == g.ConVentana && Ruta == g.Ruta;
-            Bytes = g.Bytes; Reservado = g.Reservado; Procesador = g.Procesador; EnPantalla = g.EnPantalla; Procesos = g.Procesos; Detalle = g.Detalle; Graficos = g.Graficos;
+            bool igual = g != this && Uso == g.Uso && Nota == g.Nota && Protegido == g.Protegido && Excluido == g.Excluido && ConVentana == g.ConVentana && Ruta == g.Ruta;
+            Bytes = g.Bytes; Reservado = g.Reservado; Procesador = g.Procesador; EnPantalla = g.EnPantalla; Procesos = g.Procesos; Detalle = g.Detalle; Graficos = g.Graficos; Soltable = g.Soltable;
             Ruta = g.Ruta; Nota = g.Nota; Parte = g.Parte; Protegido = g.Protegido; Excluido = g.Excluido; ConVentana = g.ConVentana;
             if (!igual && PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(null));
         }
@@ -225,9 +228,9 @@ namespace SinixZero
         }
 
         /// <summary>De lo que hay ahora, lo que se puede soltar sin que lo notes.</summary>
-        public static List<GrupoRam> EnReposo(IEnumerable<GrupoRam> antes, IEnumerable<GrupoRam> ahora, ICollection<string> noTocar = null, bool loPides = false)
+        public static List<GrupoRam> EnReposo(IEnumerable<GrupoRam> antes, IEnumerable<GrupoRam> ahora, ICollection<string> noTocar = null, bool loPides = false, double segundos = 1)
         {
-            long tope = loPides ? ReposoSiLoPides : Reposo;
+            long tope = (long)((loPides ? ReposoSiLoPides : Reposo) * segundos);
             var cpu = Trabajo(antes);
             var l = new List<GrupoRam>();
             foreach (var g in ahora)
@@ -239,6 +242,15 @@ namespace SinixZero
                 if (quietos.Sum(p => p.Value.Bytes) >= MinimoASoltar) l.Add(g.Solo(quietos.Select(p => p.Key).ToList()));
             }
             return l;
+        }
+
+        /// <summary>Los que más ocupan de los que no se sueltan por estar trabajando. Callárselos hacía pensar que no se había mirado.</summary>
+        public static List<GrupoRam> Ocupados(IEnumerable<GrupoRam> ahora, IEnumerable<GrupoRam> quietos, ICollection<string> noTocar)
+        {
+            var sueltos = new HashSet<int>(quietos.SelectMany(g => g.Procesos));
+            return ahora.Where(g => !g.Protegido && !g.EnPantalla && !noTocar.Contains(g.Clave))
+                .Select(g => { var c = g.Solo(g.Procesos.Where(p => !sueltos.Contains(p)).ToList()); c.Bytes = c.Procesos.Sum(p => g.Detalle.ContainsKey(p) ? g.Detalle[p].Bytes : 0); return c; })
+                .Where(g => g.Bytes >= 150L << 20).OrderByDescending(g => g.Bytes).ToList();
         }
 
         static Dictionary<int, long> Trabajo(IEnumerable<GrupoRam> l)

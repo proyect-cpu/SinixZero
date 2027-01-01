@@ -12,7 +12,13 @@ jobs:
         run: ./compilar.ps1 -Pruebas
       - name: App
         shell: powershell
-        run: ./compilar.ps1
+        run: ./compilar.ps1 -Botones
+      - name: Pulsar todos los botones de la demostración
+        shell: powershell
+        timeout-minutes: 10
+        run: |
+          ./dist/botones/SinixZero.exe
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: SinixZero

@@ -59,5 +59,11 @@
   { "grupo": "Programación", "nombre": "pip", "nota": "Paquetes de Python ya instalados. Se descargan otra vez si hacen falta.", "riesgo": "seguro", "marcado": false,
     "rutas": ["%LOCAL%\\pip\\Cache"] },
   { "grupo": "Programación", "nombre": "Gradle y NuGet", "nota": "La próxima compilación tardará más y necesitará internet.", "riesgo": "moderado", "marcado": false,
-    "rutas": ["%PERFIL%\\.gradle\\caches", "%LOCAL%\\NuGet\\v3-cache"] }
+    "rutas": ["%PERFIL%\\.gradle\\caches", "%LOCAL%\\NuGet\\v3-cache"] },
+  { "grupo": "Juegos", "nombre": "Diarios de Roblox y Fortnite", "nota": "Registros de partidas con más de 2 días. No toca tus juegos ni tus partidas.", "riesgo": "seguro", "marcado": true, "dias": 2,
+    "rutas": ["%LOCAL%\\Roblox\\logs", "%LOCAL%\\FortniteGame\\Saved\\Logs"] },
+  { "grupo": "Programas", "nombre": "Diarios de Razer y Discord", "nota": "Registros con más de 2 días que solo sirven para buscar fallos.", "riesgo": "seguro", "marcado": true, "dias": 2,
+    "rutas": ["%LOCAL%\\Razer\\RazerAppEngine\\User Data\\Logs", "%ROAMING%\\discord\\logs"] },
+  { "grupo": "Programación", "nombre": "Yarn, pnpm, uv y Go", "nota": "Paquetes ya descargados. Se vuelven a bajar cuando un proyecto los pida.", "riesgo": "seguro",
+    "rutas": ["%LOCAL%\\Yarn\\Cache", "%LOCAL%\\pnpm-cache", "%LOCAL%\\uv\\cache", "%LOCAL%\\go-build"] }
 ]

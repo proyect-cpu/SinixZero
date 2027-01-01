@@ -395,7 +395,7 @@ namespace SinixZero
             categorias.SelectionChanged += delegate { Velo.Cambiar(ventana, (FrameworkElement)lista.Parent, () => Filtrar(), 180); };
             buscar.TextChanged += delegate { Filtrar(); };
             foreach (var r in new[] { Buscar<RadioButton>("FTodos"), fSeguro, fModerado, fInseguro }) r.Checked += delegate { Filtrar(); };
-            Buscar<Button>("Recomendados").Click += delegate { foreach (var f in filas) if (Falta(f)) f.Marcado = true; };
+            Buscar<Button>("Recomendados").Click += async delegate { await MarcarRecomendados(); };
             Buscar<Button>("Limpiar").Click += delegate { foreach (var f in filas) f.Marcado = false; };
             Buscar<Button>("Reaplicar").Click += delegate { menu.SelectedIndex = Actualizan; };
             Buscar<Grid>("DCero").Children.Add(ceroVuelta);
@@ -583,6 +583,31 @@ namespace SinixZero
 
         // ---- Inicio ----
 
+        /// <summary>Siempre se nota que se ha pulsado: o se ven las marcas, o se dice por qué no hay nada que marcar.</summary>
+        async Task MarcarRecomendados()
+        {
+            var l = filas.Where(Falta).ToList();
+            if (l.Count == 0)
+            {
+                int hechos = filas.Count(f => f.Conviene && f.Estado == Estado.Aplicado), no = filas.Count(f => f.Conviene && f.Estado == Estado.NoDisponible), frenados = filas.Count(f => f.Conviene && f.Bloqueado && f.Estado != Estado.Aplicado);
+                var mas = filas.Where(f => f.SePuedeMarcar && f.Ajuste.Riesgo == Riesgo.Seguro).ToList();
+                string t = "Tienes aplicados los " + hechos + " ajustes que recomiendo para tu equipo."
+                    + (no == 0 ? "" : no == 1 ? " Otro más no existe en este Windows." : " Otros " + no + " no existen en este Windows.")
+                    + (frenados == 0 ? "" : "\n\nEl modo Juego deja fuera " + frenados + " que Vanguard necesita.")
+                    + (mas.Count == 0 ? "" : "\n\nQuedan " + (mas.Count == 1 ? "1 ajuste seguro" : mas.Count + " ajustes seguros") + " más. No los recomiendo a todo el mundo porque dependen de tus gustos. ¿Los marco para que los revises?");
+                if (!await Preguntar("Ya tienes todo lo recomendado", t, mas.Count == 0 ? "Entendido" : "Marcar " + (mas.Count == 1 ? "ese ajuste" : "los " + mas.Count), mas.Count == 0 ? null : "Cerrar", false) || mas.Count == 0) return;
+                l = mas;
+            }
+            foreach (var f in l) f.Marcado = true;
+            // Con un filtro puesto, las marcas podrían quedar fuera de la vista.
+            if (l.Any(f => !f.Vista))
+            {
+                buscar.Text = "";
+                Buscar<RadioButton>("FTodos").IsChecked = true;
+                categorias.SelectedItem = categorias.Items.Cast<Categoria>().First(c => c.Nombre == Todas);
+            }
+        }
+
         static bool Falta(Fila f) { return f.Conviene && f.SePuedeMarcar; }
 
         void CrearPerfiles()
@@ -618,6 +643,7 @@ namespace SinixZero
                 : "Son avisos, anuncios, envío de datos y servicios que Windows tiene activos sin que los necesites. Todos son ajustes seguros, elegidos para tu equipo.";
             Buscar<TextBlock>("Nota").Text = juego ? "Modo Juego: Vanguard queda protegido" : "Modo Recomendado";
             Buscar<Button>("ACero").Content = quedan == 0 ? "Ver más ajustes" : admin ? "Dejarlo en cero" : "Dejarlo en cero como administrador";
+            Buscar<Button>("Recomendados").Content = quedan == 0 ? "Recomendados: todo aplicado" : "Marcar recomendados (" + quedan + ")";
             Buscar<Button>("VerRecomendados").Visibility = quedan == 0 ? Visibility.Collapsed : Visibility.Visible;
             cero.Piezas = utiles.Count;
             marca.Cerrar(utiles.Count == 0 ? 0 : quedan / (double)utiles.Count);
@@ -706,7 +732,9 @@ namespace SinixZero
             Buscar<Button>("HLimpiar").Click += delegate { menu.SelectedIndex = Limpian; };
             Buscar<Border>("LAviso").Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
             Buscar<Button>("LAdmin").Click += async delegate { await PedirPermiso(new string[0]); };
-            foreach (var x in residuos) x.PropertyChanged += (o, e) => { if (e.PropertyName == "Marcado") MostrarMarcado(); };
+            foreach (var x in residuos) Seguir(x);
+            Buscar<Button>("LSeguro").Click += delegate { Marcar(x => x.Riesgo == Riesgo.Seguro || x.Marcado); };
+            Buscar<Button>("LNada").Click += delegate { Marcar(x => false); };
             Buscar<ItemsControl>("ListaLimpieza").AddHandler(Button.ClickEvent, new RoutedEventHandler(VerArchivos));
             Buscar<ItemsControl>("ListaArchivos").AddHandler(Button.ClickEvent, new RoutedEventHandler(AbrirCarpeta));
             Buscar<ItemsControl>("ListaProgramas").AddHandler(Button.ClickEvent, new RoutedEventHandler(Desinstalar));
@@ -731,6 +759,32 @@ namespace SinixZero
             {
                 foreach (var g in encontrados[2].GroupBy(x => x.Grupo)) { int n = 0; foreach (var x in g) x.Marcado = n++ > 0 && !x.EsDePrograma; }
             };
+        }
+
+        bool marcandoVarios;
+
+        void Seguir(Residuo r) { r.PropertyChanged += (o, e) => { if (e.PropertyName == "Marcado" && !marcandoVarios) MostrarMarcado(); }; }
+
+        void Marcar(Func<Residuo, bool> cual)
+        {
+            marcandoVarios = true;
+            foreach (var x in residuos.Where(x => x.Bytes > 0)) x.Marcado = cual(x);
+            marcandoVarios = false;
+            MostrarMarcado();
+        }
+
+        /// <summary>Las cachés de otros programas cambian con lo que instalas: se buscan cada vez y se conserva lo que marcaste.</summary>
+        void Juntar(List<Residuo> halladas)
+        {
+            var marcas = residuos.Where(x => x.Hallada).ToDictionary(x => x.Nombre, x => x.Marcado);
+            residuos.RemoveAll(x => x.Hallada);
+            foreach (var x in halladas.Where(x => x.Bytes >= 5L << 20))
+            {
+                bool m;
+                if (marcas.TryGetValue(x.Nombre, out m)) x.Marcado = m;
+                Seguir(x);
+                residuos.Add(x);
+            }
         }
 
         volatile bool sinPrisa;
@@ -760,16 +814,24 @@ namespace SinixZero
             await Medir();
         }
 
-        void MedirTodo()
+        List<Residuo> MedirTodo()
         {
+            List<Residuo> otras;
+            var fijas = residuos.Where(x => !x.Hallada).ToList();
             var t = System.Threading.Thread.CurrentThread;
             var p = t.Priority;
             t.Priority = System.Threading.ThreadPriority.BelowNormal;
             int i = 0;
-            try { for (; i < residuos.Count && sinPrisa; i++) limpieza.Medir(residuos[i]); }
+            try
+            {
+                otras = limpieza.Otras();
+                fijas.AddRange(otras);
+                for (; i < fijas.Count && sinPrisa; i++) limpieza.Medir(fijas[i]);
+            }
             finally { t.Priority = p; }
             // Si entras en Limpieza, lo que falte va a toda velocidad.
-            Parallel.ForEach(residuos.Skip(i), new ParallelOptions { MaxDegreeOfParallelism = 4 }, limpieza.Medir);
+            Parallel.ForEach(fijas.Skip(i), new ParallelOptions { MaxDegreeOfParallelism = 4 }, limpieza.Medir);
+            return otras;
         }
 
         public async Task Medir()
@@ -783,7 +845,7 @@ namespace SinixZero
             titulo.Text = "Buscando archivos sobrantes…";
             nota.Text = "Reviso Windows, navegadores, juegos y programas. Todavía no se borra nada.";
             Buscar<TextBlock>("HEspacio").Text = "Calculando…";
-            Buscar<Button>("Vaciar").Visibility = Buscar<Button>("Analizar").Visibility = Visibility.Collapsed;
+            Buscar<Button>("Vaciar").Visibility = Buscar<Button>("Analizar").Visibility = Buscar<Button>("LSeguro").Visibility = Buscar<Button>("LNada").Visibility = Visibility.Collapsed;
             Buscar<Grid>("LFranja").Children.Clear();
             Buscar<WrapPanel>("LLeyenda").Children.Clear();
             lista.ItemsSource = null;
@@ -801,7 +863,7 @@ namespace SinixZero
                     residuos[i].Bytes = (i * 7 % 9 + 1) * 60L << 20;
                 }
             }
-            else await Task.Run(() => MedirTodo());
+            else Juntar(await Task.Run(() => MedirTodo()));
             sinPrisa = false;
             await Rueda.Quieta();
             giroLimpieza.Gira = false;
@@ -870,6 +932,8 @@ namespace SinixZero
             long total = residuos.Sum(x => x.Bytes), m = residuos.Where(x => x.Marcado).Sum(x => x.Bytes);
             var b = Buscar<Button>("Vaciar");
             b.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Buscar<Button>("LSeguro").Visibility = residuos.Any(x => x.Bytes > 0 && !x.Marcado && x.Riesgo == Riesgo.Seguro) ? Visibility.Visible : Visibility.Collapsed;
+            Buscar<Button>("LNada").Visibility = m > 0 ? Visibility.Visible : Visibility.Collapsed;
             b.IsEnabled = m > 0;
             b.Content = m > 0 ? "Liberar " + Residuo.Texto(m) + (m < total ? " de " + Residuo.Texto(total) : "") : "Marca algo para limpiar";
             double parte = total == 0 ? 1 : m / (double)total;
@@ -905,21 +969,47 @@ namespace SinixZero
             foreach (var p in residuos.Where(x => x.Papelera && x.Marcado && !demo).ToList()) await Task.Run(() => limpieza.Medir(p));
             var m = residuos.Where(x => x.Marcado && x.Bytes > 0).ToList();
             var abiertos = demo ? new List<Residuo>() : m.Where(x => Limpieza.Abierto(x) != null).ToList();
+            var cerrables = abiertos.Where(x => x.Cierra.Length > 0).ToList();
+            if (cerrables.Count > 0)
+            {
+                string nombres = string.Join(", ", cerrables.Select(x => x.Nombre + " (" + x.Tamano + ")"));
+                if (await Preguntar(cerrables.Count == 1 ? "Hay un programa abierto" : "Hay " + cerrables.Count + " programas abiertos",
+                    "Mientras están abiertos, su caché no se puede borrar:\n\n" + nombres + "\n\nPuedo pedirles que se cierren, como si pulsaras la X. Guarda antes lo que tengas a medias.", "Cerrarlos y limpiar", "Saltarlos", false))
+                {
+                    for (int i = 0; i < cerrables.Count; i++)
+                    {
+                        var x = cerrables[i];
+                        Progreso("Cerrando programas", x.Nombre, i, cerrables.Count);
+                        if (await Task.Run(() => Limpieza.Cerrar(x))) abiertos.Remove(x);
+                    }
+                    ocupado = false;
+                }
+            }
             var t = new StringBuilder();
-            foreach (var x in m.Except(abiertos).OrderByDescending(x => x.Riesgo).ThenByDescending(x => x.Bytes))
-                t.AppendLine("  •  " + x.Nombre + ": " + x.Tamano + (x.Riesgo == Riesgo.Seguro ? "" : "\n      " + x.Nota));
-            if (abiertos.Count > 0) t.AppendLine().AppendLine("Se saltarán porque su programa está abierto. Ciérralo si quieres limpiarlos:").AppendLine("  " + string.Join(", ", abiertos.Select(x => x.Nombre)));
             m = m.Except(abiertos).ToList();
-            if (m.Count == 0) { await Preguntar("Cierra antes los programas", t.ToString().Trim(), "Entendido", null, false); return; }
+            string saltados = abiertos.Count == 0 ? "" : "Siguen abiertos y no se limpian: " + string.Join(", ", abiertos.Select(x => x.Nombre)) + ".";
+            if (m.Count == 0) { await Preguntar("No queda nada que pueda limpiar ahora", saltados + "\n\nCiérralos del todo, también junto al reloj, y vuelve a pulsar. O marca otra cosa: abajo tienes lo que no está marcado.", "Entendido", null, false); await Medir(); return; }
+            foreach (var x in m.OrderByDescending(x => x.Riesgo).ThenByDescending(x => x.Bytes))
+                t.AppendLine("  •  " + x.Nombre + ": " + x.Tamano + (x.Riesgo == Riesgo.Seguro ? "" : "\n      " + x.Nota));
+            if (saltados != "") t.AppendLine().AppendLine(saltados);
             t.AppendLine().Append("Estos archivos no se pueden recuperar.");
-            if (!await Preguntar("¿Borrar " + Residuo.Texto(m.Sum(x => x.Bytes)) + "?", t.ToString(), "Borrar", "Cancelar", false)) return;
+            if (!await Preguntar("¿Borrar " + Residuo.Texto(m.Sum(x => x.Bytes)) + "?", t.ToString(), "Borrar", "Cancelar", false)) { await Medir(); return; }
             long libre = 0;
+            var cuenta = new List<KeyValuePair<Residuo, long>>();
+            var errores = new List<string>();
             for (int i = 0; i < m.Count; i++)
             {
                 var x = m[i];
                 Progreso("Limpiando", x.Nombre, i, m.Count);
-                if (demo) { libre += x.Bytes; x.Bytes = 0; await Task.Delay(40); }
-                else libre += await Task.Run(() => limpieza.Limpiar(x));
+                long n = 0;
+                if (demo) { n = x.Bytes; x.Bytes = 0; await Task.Delay(40); }
+                else
+                {
+                    try { n = await Task.Run(() => limpieza.Limpiar(x)); }
+                    catch (Exception e) { errores.Add(x.Nombre + ": " + e.Message); }
+                }
+                libre += n;
+                cuenta.Add(new KeyValuePair<Residuo, long>(x, n));
             }
             ocupado = false;
             if (!demo)
@@ -928,7 +1018,14 @@ namespace SinixZero
                 long.TryParse(Convert.ToString(Registry.GetValue(Preferencias, "Liberado", "")), out antes);
                 Registry.SetValue(Preferencias, "Liberado", (antes + libre).ToString());
             }
-            await Preguntar(libre == 0 ? "No se pudo borrar nada" : "Has liberado " + Residuo.Texto(libre), "Los archivos que algún programa tenía abiertos siguen en su sitio.", "Entendido", null, false);
+            t = new StringBuilder();
+            foreach (var x in cuenta.Where(x => x.Value > 0).OrderByDescending(x => x.Value)) t.AppendLine("  ✓  " + x.Key.Nombre + ": " + Residuo.Texto(x.Value));
+            long quedan = cuenta.Sum(x => x.Key.Saltados);
+            if (quedan > 0) t.AppendLine().AppendLine("No se pudieron borrar " + Residuo.Texto(quedan) + " porque algún programa los tiene en uso: " + string.Join(", ", cuenta.Where(x => x.Key.Saltados > 0).Select(x => x.Key.Nombre)) + ".");
+            if (saltados != "") t.AppendLine().AppendLine(saltados);
+            if (errores.Count > 0) t.AppendLine().AppendLine(string.Join("\n", errores));
+            if (t.Length == 0) t.Append("Ya no quedaba nada que borrar en lo que marcaste.");
+            await Preguntar(libre == 0 ? "No se pudo borrar nada" : "Has liberado " + Residuo.Texto(libre), t.ToString().Trim(), "Entendido", null, false);
             await Medir();
             giroLimpieza.Celebrar();
         }

@@ -37,6 +37,15 @@ namespace SinixZero
         {
             get { return "No se tocan " + Apartadas.Count + (Apartadas.Count == 1 ? " elemento" : " elementos") + " (" + Texto(Apartadas.Sum(a => a.Bytes)) + ") que parecen trabajos o están en uso."; }
         }
+        /// <summary>Encontrada al buscar en este equipo, no en el catálogo.</summary>
+        public bool Hallada;
+        /// <summary>Por cada ruta, archivos que su programa tiene bloqueados mientras está abierto.</summary>
+        public Dictionary<string, string[]> Candados = new Dictionary<string, string[]>();
+        /// <summary>Lo que la última limpieza no pudo borrar porque estaba en uso.</summary>
+        public long Saltados;
+        bool abierta;
+        public bool Abierta { get { return abierta; } set { abierta = value; Avisar("Abierta"); } }
+        public string AbiertaTexto { get { return "Está abierto: hay que cerrarlo para limpiarlo."; } }
         public event PropertyChangedEventHandler PropertyChanged;
         bool marcado;
         long bytes;
@@ -206,7 +215,115 @@ namespace SinixZero
                 foreach (var x in p) x.Dispose();
                 if (p.Length > 0) return n;
             }
-            return null;
+            return r.Candados.Count > 0 && r.Rutas.All(x => Cerrada(r, x)) ? r.Nombre : null;
+        }
+
+        static bool Cerrada(Residuo r, string ruta)
+        {
+            string[] l;
+            return r.Candados.TryGetValue(ruta, out l) && l.Any(EnUso);
+        }
+
+        static bool EnUso(string archivo)
+        {
+            if (!File.Exists(archivo)) return false;
+            try { using (new FileStream(archivo, FileMode.Open, FileAccess.Read, FileShare.None)) return false; }
+            catch (IOException) { return true; }
+            catch (UnauthorizedAccessException) { return true; }
+        }
+
+        /// <summary>Pide a su programa que se cierre, como la X. Devuelve si lo hizo. Si tiene algo sin guardar, lo pregunta él.</summary>
+        public static bool Cerrar(Residuo r)
+        {
+            foreach (var n in r.Cierra)
+                foreach (var p in Process.GetProcessesByName(n))
+                    using (p)
+                    {
+                        try
+                        {
+                            // La X de Steam solo lo esconde junto al reloj; esta es su orden para salir.
+                            if (n == "steam") { using (Process.Start(p.MainModule.FileName, "-shutdown")) { } }
+                            else p.CloseMainWindow();
+                        }
+                        catch (Win32Exception) { }               // no deja: se dirá que sigue abierto
+                        catch (InvalidOperationException) { }    // ya se había cerrado
+                    }
+            for (int i = 0; i < 48 && Abierto(r) != null; i++) Thread.Sleep(250);
+            return Abierto(r) == null;
+        }
+
+        // ---- Cachés de programas que no están en el catálogo ----
+
+        static readonly HashSet<string> YaMiradas = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        { "Temp", "Packages", "Microsoft", "Google", "BraveSoftware", "Vivaldi", "Mozilla", "Steam", "EpicGamesLauncher", "Battle.net", "Spotify", "discord", "Code", "Slack", "Claude", "Claude-Data" };
+        static readonly string[] DePagina = { "Cache", "Code Cache", "GPUCache", "DawnGraphiteCache", "DawnWebGPUCache" };
+        static readonly string[] DeMotor = { "ShaderCache", "GrShaderCache", "GraphiteDawnCache", "component_crx_cache", "extensions_crx_cache" };
+        static readonly string[] DeFirefox = { "cache2", "startupCache", "thumbnails" };
+
+        /// <summary>
+        /// Muchos programas llevan dentro el motor de Chrome o el de Firefox, y todos ordenan su caché igual. Se reconocen por esa forma,
+        /// no por su nombre: así salen Zen, Opera, los lanzadores de juegos y lo que tengas. Solo se toman las carpetas de caché;
+        /// ni sesiones, ni ajustes, ni los datos que una web guarda para funcionar sin conexión.
+        /// </summary>
+        public List<Residuo> Otras()
+        {
+            var l = new Dictionary<string, Residuo>(StringComparer.OrdinalIgnoreCase);
+            foreach (var marca in new[] { "%LOCAL%", "%ROAMING%" })
+            {
+                string raiz;
+                if (!lugares.TryGetValue(marca, out raiz)) continue;
+                foreach (var d in Subcarpetas(new DirectoryInfo(raiz)))
+                    if (!YaMiradas.Contains(d.Name) && !d.Name.StartsWith("Windows", StringComparison.OrdinalIgnoreCase)) Husmear(d, marca + "\\" + d.Name, Apellido(d.Name), 1, l);
+            }
+            return l.Values.OrderBy(r => r.Nombre).ToList();
+        }
+
+        /// <summary>«com.epicgames.eglv2» pasa a «epicgames».</summary>
+        static string Apellido(string carpeta)
+        {
+            var t = carpeta.Split('.');
+            return t.Length > 2 && (t[0] == "com" || t[0] == "org" || t[0] == "net") ? t[1] : carpeta;
+        }
+
+        static DirectoryInfo[] Subcarpetas(DirectoryInfo d)
+        {
+            try { return EsEnlace(d) ? new DirectoryInfo[0] : d.GetDirectories().Where(x => !EsEnlace(x)).ToArray(); }
+            catch (IOException) { return new DirectoryInfo[0]; }
+            catch (UnauthorizedAccessException) { return new DirectoryInfo[0]; }
+        }
+
+        void Husmear(DirectoryInfo d, string ruta, string programa, int nivel, Dictionary<string, Residuo> l)
+        {
+            var hijas = Subcarpetas(d);
+            var nombres = new HashSet<string>(hijas.Select(h => h.Name), StringComparer.OrdinalIgnoreCase);
+            Action<string[], string[], string[]> anotar = (cuales, candados, cierra) =>
+            {
+                Residuo r;
+                if (!l.TryGetValue(programa, out r))
+                    l[programa] = r = new Residuo { Grupo = "Más programas de tu equipo", Nombre = "Caché de " + char.ToUpper(programa[0]) + programa.Substring(1), Nota = "Copias de páginas e imágenes que el programa vuelve a crear. No cierra sesiones.", Marcado = true, Hallada = true, Cierra = cierra };
+                foreach (var c in cuales.Where(nombres.Contains))
+                {
+                    r.Rutas = r.Rutas.Concat(new[] { ruta + "\\" + c }).ToArray();
+                    r.Candados[ruta + "\\" + c] = candados;
+                }
+            };
+            if (nombres.Contains("cache2") && d.Parent.Name.Equals("Profiles", StringComparison.OrdinalIgnoreCase))
+            {
+                // El perfil está en Roaming y su caché en Local, con el mismo camino.
+                string perfil = lugares.ContainsKey("%ROAMING%") ? ruta.Replace("%LOCAL%", lugares["%ROAMING%"]) : d.FullName;
+                anotar(DeFirefox, new[] { Path.Combine(perfil, "parent.lock") }, new[] { programa });
+                return;
+            }
+            bool pagina = nombres.Contains("Cache") && Directory.Exists(Path.Combine(d.FullName, @"Cache\Cache_Data")) || nombres.Contains("Code Cache") && nombres.Contains("GPUCache");
+            if (pagina) anotar(DePagina, Candado(d), new string[0]);
+            if (DeMotor.Any(nombres.Contains) && (pagina || File.Exists(Path.Combine(d.FullName, "Local State")))) anotar(DeMotor, Candado(d), new string[0]);
+            if (nivel < 6) foreach (var h in hijas) if (!DePagina.Contains(h.Name) && !DeMotor.Contains(h.Name) && h.Name != "node_modules") Husmear(h, ruta + "\\" + h.Name, programa, nivel + 1, l);
+        }
+
+        static string[] Candado(DirectoryInfo d)
+        {
+            return new[] { @"lockfile", @"..\lockfile", @"..\..\lockfile", @"Network\Cookies", @"Default\Network\Cookies", @"Cache\Cache_Data\data_0", @"Cache\Cache_Data\index", @"GPUCache\data_0", @"GPUCache\index", @"Default\GPUCache\data_0" }
+                .Select(x => Path.GetFullPath(Path.Combine(d.FullName, x))).ToArray();
         }
 
         public void Medir(Residuo r)
@@ -217,6 +334,7 @@ namespace SinixZero
                 r.Bytes = SHQueryRecycleBin(null, ref i) == 0 ? i.bytes : 0;
             }
             else r.Bytes = Visitar(r, false, null);
+            r.Abierta = r.Bytes > 0 && Abierto(r) != null;
         }
 
         public List<Archivo> Mayores(Residuo r, int cuantos)
@@ -240,14 +358,19 @@ namespace SinixZero
                 // 7: sin preguntar otra vez, sin ventana y sin sonido. SinixZero ya pidió confirmación.
                 return r.Bytes > 0 && SHEmptyRecycleBin(IntPtr.Zero, null, 7) == 0 ? r.Bytes : 0;
             }
-            return Visitar(r, true, null);
+            saltado = 0;
+            try { return Visitar(r, true, null); }
+            finally { r.Saltados = saltado; }
         }
+
+        [ThreadStatic] static long saltado;
 
         long Visitar(Residuo r, bool borrar, Action<FileInfo> ver)
         {
             var limite = r.Dias == 0 ? DateTime.MaxValue : DateTime.UtcNow.AddDays(-r.Dias);
             if (r.Protege) return VisitarConCuidado(r, limite, borrar, ver);
-            return r.Rutas.SelectMany(Expandir).Sum(x => Recorrer(x.Key, x.Value, limite, borrar, ver));
+            // De un programa con varias ventanas o perfiles se limpia lo que no está abierto.
+            return r.Rutas.Where(x => !borrar || !Cerrada(r, x)).SelectMany(Expandir).Sum(x => Recorrer(x.Key, x.Value, limite, borrar, ver));
         }
 
         // ---- Trabajos guardados en la carpeta temporal ----
@@ -361,6 +484,14 @@ namespace SinixZero
             return n;
         }
 
+        static void Saltar(FileInfo f, bool borrar)
+        {
+            if (!borrar) return;
+            try { f.Refresh(); if (f.Exists) saltado += f.Length; }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
         static long Recorrer(DirectoryInfo d, string patron, DateTime limite, bool borrar, Action<FileInfo> ver)
         {
             long total = 0;
@@ -373,8 +504,8 @@ namespace SinixZero
                     {
                         if (!EsEnlace(f) && !Reciente(f, limite)) total += Tratar(f, borrar, ver);
                     }
-                    catch (IOException) { }
-                    catch (UnauthorizedAccessException) { }
+                    catch (IOException) { Saltar(f, borrar); }
+                    catch (UnauthorizedAccessException) { Saltar(f, borrar); }
                 }
                 if (patron != null) return total;   // con patrón no se entra en subcarpetas
                 foreach (var s in d.EnumerateDirectories())

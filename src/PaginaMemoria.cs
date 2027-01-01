@@ -272,8 +272,35 @@ namespace SinixZero
             }
         }
 
+        List<GrupoRam> lecturaRam;
+        DateTime horaLectura;
+
+        /// <summary>Compara con la lectura anterior para saber, antes de pulsar, qué está en reposo y cuánto soltaría.</summary>
+        void PreverRam(List<GrupoRam> todos)
+        {
+            double s = (DateTime.Now - horaLectura).TotalSeconds;
+            long suma = -1;
+            if (lecturaRam != null && s >= 0.8 && s < 30)
+            {
+                // El segundo plano no cuenta: para él, la ventana que miras es la de delante.
+                var quietos = Ram.EnReposo(lecturaRam, todos, ajustesRam.NoTocar, true, s);
+                suma = 0;
+                foreach (var g in todos) g.Soltable = 0;
+                foreach (var q in quietos)
+                {
+                    long b = q.Procesos.Sum(p => q.Detalle[p].Bytes);
+                    todos.First(g => g.Clave == q.Clave).Soltable = b;
+                    suma += b;
+                }
+            }
+            lecturaRam = todos.Select(g => new GrupoRam { Clave = g.Clave, Detalle = new Dictionary<int, Medida>(g.Detalle) }).ToList();
+            horaLectura = DateTime.Now;
+            if (!liberandoRam && suma >= 0) Buscar<Button>("RLiberar").Content = suma >= 30L << 20 ? "Liberar unos " + Residuo.Texto(suma / (10L << 20) * (10L << 20)) : "Liberar memoria";
+        }
+
         void MostrarProgramasRam(List<GrupoRam> todos, FotoRam f)
         {
+            PreverRam(todos);
             foreach (var g in todos)
             {
                 long antes;
@@ -285,7 +312,8 @@ namespace SinixZero
                     + (g.Graficos >= 50L << 20 ? ". Además, hasta " + Residuo.Texto(g.Graficos) + " para gráficos" : "")
                     // Un programa que crece sin parar suele tener una fuga: reiniciarlo es lo único que lo arregla.
                     + (crecio > 300L << 20 && crecio > antes * 0.3 ? ". Ha crecido " + Residuo.Texto(crecio) + " desde que lo miro: si sigue así, reinícialo" : "")
-                    + (g.Protegido ? ". Protegido: SinixZero no lo toca" : g.Excluido ? ". Elegiste no tocarlo" : "");
+                    + (g.Protegido ? ". Protegido: SinixZero no lo toca" : g.Excluido ? ". Elegiste no tocarlo"
+                        : g.Soltable < 0 || g.Bytes < 100L << 20 ? "" : g.Soltable == 0 ? ". Trabajando ahora: al liberar no se toca" : g.Soltable < g.Bytes / 2 ? ". En reposo, " + Residuo.Texto(g.Soltable) : ". En reposo");
             }
             var ver = todos.Where(g => g.Bytes >= 20L << 20).Take(15).ToList();
             var control = Buscar<ItemsControl>("ListaRam");
@@ -313,6 +341,7 @@ namespace SinixZero
             if ((string)b.Tag == "excluir")
             {
                 if (!ajustesRam.NoTocar.Remove(g.Clave)) ajustesRam.NoTocar.Add(g.Clave);
+                g.Excluido = ajustesRam.NoTocar.Contains(g.Clave);     // se nota ya, sin esperar a la siguiente lectura
                 GuardarRam();
                 await LeerRam();
                 return;
@@ -341,13 +370,15 @@ namespace SinixZero
             string cierre = "", soltado = "";
             try
             {
-                List<GrupoRam> quietos;
+                List<GrupoRam> quietos, ocupados = new List<GrupoRam>();
                 if (uno != null) quietos = new List<GrupoRam> { uno };
                 else
                 {
                     var a = await Task.Run(() => ProgramasDeRam().Select(g => new GrupoRam { Clave = g.Clave, Detalle = new Dictionary<int, Medida>(g.Detalle) }).ToList());
                     await Task.Delay(1000);
-                    quietos = await Task.Run(() => Ram.EnReposo(a, ProgramasDeRam(), ajustesRam.NoTocar, !sola));
+                    var b = await Task.Run(() => ProgramasDeRam());
+                    quietos = Ram.EnReposo(a, b, ajustesRam.NoTocar, !sola);
+                    ocupados = Ram.Ocupados(b, quietos, ajustesRam.NoTocar);
                     if (sola) quietos = descansoRam.Filtrar(quietos, DateTime.Now);
                     else if (admin && !demo)
                     {
@@ -355,7 +386,7 @@ namespace SinixZero
                         if (s != null) quietos.Add(s);
                     }
                 }
-                if (quietos.Count == 0) { cierre = "No hay programas en reposo que soltar. Lo que ocupa memoria se está usando."; return; }
+                if (quietos.Count == 0) { cierre = "No hay programas en reposo que soltar. Lo que ocupa memoria se está usando." + NoTocados(ocupados); return; }
 
                 var antes = await Task.Run(() => FotoSegura());
                 var pesaban = quietos.ToDictionary(g => g.Clave, g => g.Bytes);
@@ -368,6 +399,14 @@ namespace SinixZero
                 }
                 await Task.Delay(500);
                 var justo = await Task.Run(() => FotoSegura());
+                // Lo que un programa suelta pasa antes por «Por guardar»: hasta que Windows lo escribe en el disco no cuenta como disponible.
+                // Mirar solo al medio segundo daba menos de la mitad de lo ganado.
+                for (int i = 0; i < 14 && !demo && justo.Modificada > antes.Modificada + (60L << 20); i++)
+                {
+                    resultado.Text = "Ganados " + Residuo.Texto(Math.Max(0, justo.Disponible - antes.Disponible)) + ". Windows está guardando el resto…";
+                    await Task.Delay(500);
+                    justo = await Task.Run(() => FotoSegura());
+                }
                 giroMemoria.Gira = false;
                 MostrarRam(justo);
                 long ganado = justo.Disponible - antes.Disponible;
@@ -379,7 +418,7 @@ namespace SinixZero
                 var soltaron = quietos.Where(g => tras.ContainsKey(g.Clave)).Select(g => new { g.Nombre, g.Clave, Menos = pesaban[g.Clave] - tras[g.Clave] }).Where(x => x.Menos > 20L << 20).OrderByDescending(x => x.Menos).Take(3).ToList();
                 string quienes = uno != null || soltaron.Count == 0 ? "" : " Los que más: " + string.Join(", ", soltaron.Select(x => x.Nombre + " (" + Residuo.Texto(x.Menos) + ")")) + ".";
                 string quien = uno != null ? uno.Nombre : quietos.Count == 1 ? "1 programa en reposo" : quietos.Count + " programas en reposo";
-                if (ganado < 20L << 20) { cierre = quien + ": no había casi nada que soltar."; return; }
+                if (ganado < 20L << 20) { cierre = quien + ": no había casi nada que soltar." + NoTocados(ocupados); return; }
                 if (Animacion.Activa && menu.SelectedIndex == Memoriza) giroMemoria.Celebrar();
                 resultado.Text = "Ganaste " + Residuo.Texto(ganado) + " (" + quien + "). En 10 segundos compruebo cuánto dura.";
                 Buscar<TextBlock>("VRamQuien").Text = soltado = "Ganaste " + Residuo.Texto(ganado);
@@ -397,7 +436,7 @@ namespace SinixZero
                 if (dura >= 20L << 20 && !demo) DiarioRam.Apuntar(dura, sola ? "quedaba poca" : uno != null ? uno.Nombre : "desde la ventana");
                 MostrarGasto();
                 cierre = (sola ? "A las " + DateTime.Now.ToString("HH:mm") + " quedaba poca memoria. " : "") + "Ganaste " + Residuo.Texto(ganado) + " (" + quien + "). "
-                    + (dura < 20L << 20 ? "A los 10 segundos ya se había vuelto a usar: esos programas la necesitan." : "A los 10 segundos la ganancia era de " + Residuo.Texto(dura) + ".") + quienes;
+                    + (dura < 20L << 20 ? "A los 10 segundos ya se había vuelto a usar: esos programas la necesitan." : "A los 10 segundos la ganancia era de " + Residuo.Texto(dura) + ".") + quienes + NoTocados(ocupados);
             }
             finally
             {
@@ -410,6 +449,11 @@ namespace SinixZero
                     liberandoRam = false;
                 }
             }
+        }
+
+        static string NoTocados(List<GrupoRam> l)
+        {
+            return l.Count == 0 ? "" : " No toqué " + string.Join(" ni ", l.Take(2).Select(g => g.Nombre + " (" + Residuo.Texto(g.Bytes) + ")")) + ", que " + (l.Count == 1 ? "está" : "están") + " trabajando: si no te hace falta, suéltalo o ciérralo desde su fila.";
         }
 
         async Task LimpiarAFondo()

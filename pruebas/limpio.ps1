@@ -225,12 +225,18 @@ else {
     $salvar = @((Crea 'zproyecto\.git\HEAD' 10), (Crea 'zproyecto\src\datos.bin' 10), (Crea 'zcodigo\a\hola.py' 10), (Crea 'zdibujo\grande.png' 2000000), (Crea 'zinforme.docx' 10))
     $basura = @((Crea 'zresto\a\b.dat' 5000), (Crea 'zsuelto.tmp' 5000))
     $lim = [SinixZero.Limpieza]::Real($sid)
-    foreach ($r in [SinixZero.Limpieza]::Catalogo()) {
+    $ajena = Join-Path $env:APPDATA 'ZAppDePrueba'; $suya = "$ajena\Cache\Cache_Data\f_1", "$ajena\Code Cache\js\x"; $no = "$ajena\Network\Cookies", "$ajena\Local Storage\d"
+    foreach ($f in $suya + $no) { New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, 'x' * 9000000) }
+    $otras = @($lim.Otras()); Di "otras cachés: $(($otras | ForEach-Object Nombre) -join ', ')"
+    if (!($otras | Where-Object Nombre -eq 'Caché de ZAppDePrueba')) { Fallo 'no reconoce la caché de una app desconocida' }
+    foreach ($r in @([SinixZero.Limpieza]::Catalogo()) + $otras) {
         try {
             $lim.Medir($r); $m = $r.Bytes; if ($r.Papelera) { Di "$($r.Nombre): $m bytes, sin vaciar"; continue }
             $n = $lim.Limpiar($r); if ($m -or $n) { Di ('{0}: medido {1:n1} MB, borrado {2:n1} MB, apartados {3}' -f $r.Nombre, ($m / 1MB), ($n / 1MB), $r.Apartadas.Count) }
         } catch { Fallo "$($r.Nombre): $($_.Exception.Message)" }
     }
+    $suya | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Fallo "dejó caché ajena: $_" }
+    $no | Where-Object { !(Test-Path -LiteralPath $_) } | ForEach-Object { Fallo "borró datos de una app: $_" }
     $salvar | Where-Object { !(Test-Path -LiteralPath $_) } | ForEach-Object { Fallo "borró un trabajo: $_" }
     $basura | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Fallo "dejó basura: $_" }
 
