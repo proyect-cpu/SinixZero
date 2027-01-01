@@ -86,7 +86,7 @@ Hay dos cosas que no se deshacen desde la app: los archivos que borras con la li
 Es normal desconfiar de un programa que pide permiso de administrador. Esto es lo que puedes comprobar:
 
 - No tiene código de red. No recoge nada ni envía nada.
-- [Cada cambio que puede hacer](AJUSTES.md) está publicado con su valor exacto. La lista sale del propio programa, y las pruebas fallan si no coinciden.
+- [Cada ajuste](AJUSTES.md) está publicado con el valor exacto que cambia, y las rutas de la limpieza están en [limpieza.json](../src/limpieza.json) y, las de navegadores y programas que detecta, en [Limpieza.cs](../src/Limpieza.cs). La lista de ajustes sale del propio programa, y las pruebas fallan si no coinciden.
 - Cada cambio en el código se [compila y se prueba a la vista](https://github.com/proyect-cpu/SinixZero/actions). Las pruebas aplican, deshacen y limpian de verdad en equipos desechables.
 - Se compila con lo que ya trae Windows, así que no tienes que fiarte de la descarga.
 

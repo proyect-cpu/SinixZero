@@ -86,7 +86,7 @@ Two things can't be undone from the app: files you delete with the cleaner, and 
 It's reasonable to be wary of a program that asks for administrator rights, so here is what you can check:
 
 - It has no networking code. It collects nothing and sends nothing.
-- [Every change it can make](docs/TWEAKS.md) is listed with its exact value. That list is generated from the program, and the tests fail if the two don't match.
+- [Every tweak](docs/TWEAKS.md) is listed with the exact value it changes, and the cleanup paths are in [limpieza.json](src/limpieza.json) and, for browsers and apps it detects, in [Limpieza.cs](src/Limpieza.cs). The tweak list is generated from the program, and the tests fail if the two don't match.
 - Each change to the code is [built and tested in public](https://github.com/proyect-cpu/SinixZero/actions). The tests apply, undo and clean for real on throwaway machines.
 - It builds with the compiler that comes with Windows, so you don't have to take the download on faith.
 

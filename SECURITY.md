@@ -19,7 +19,7 @@ Only the [latest release](https://github.com/proyect-cpu/SinixZero/releases/late
 - It stores the original values in `C:\ProgramData\SinixZero`, and your preferences in `HKCU\Software\SinixZero`.
 - It never changes Defender, the firewall, UAC or the Windows Update services. Two tweaks do lower your protection: turning off memory integrity and turning off automatic updates. They are marked unsafe and are never selected for you.
 
-Every change is listed in [docs/TWEAKS.md](docs/TWEAKS.md).
+Every tweak is listed in [docs/TWEAKS.md](docs/TWEAKS.md), and the cleanup paths are in [src/limpieza.json](src/limpieza.json) and [src/Limpieza.cs](src/Limpieza.cs).
 
 ## Checking a download
 
