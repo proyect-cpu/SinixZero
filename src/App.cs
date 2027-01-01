@@ -78,7 +78,8 @@ namespace SinixZero
         public Estado Estado;
         /// <summary>Por qué no conviene en este equipo, o null.</summary>
         public string Motivo;
-        public bool Conviene { get { return Ajuste.Recomendado && Motivo == null; } }
+        public bool Conviene { get { return (Ajuste.Recomendado || EnJuego && Ajuste.Juego) && Motivo == null; } }
+        public bool EnJuego;
         public bool PuedeRevertir { get; set; }
         public string Titulo { get { return Ajuste.Titulo; } }
         public string Descripcion { get { return Ajuste.Descripcion; } }
@@ -133,6 +134,8 @@ namespace SinixZero
             if (!SePuedeMarcar) Marcado = false;
             Avisar(null);
         }
+
+        public void Refrescar() { Avisar(null); }
 
         public void Bloquear(bool b)
         {
@@ -250,7 +253,7 @@ namespace SinixZero
 
             modo = modo ?? Convert.ToString(Registry.GetValue(Preferencias, "Modo", ""));
             juego = modo == "juego" || modo != "recomendado" && !demo && Vanguard.Instalado();
-            foreach (var f in filas) f.Bloqueado = juego && f.Ajuste.Vanguard;
+            foreach (var f in filas) { f.Bloqueado = juego && f.Ajuste.Vanguard; f.EnJuego = juego; }
             Tema(temaOscuro ?? !"claro".Equals(Registry.GetValue(Preferencias, "Tema", null)));
             ventana.SourceInitialized += delegate { BarraDeTitulo(); };
             ventana.Icon = Marca.Icono(64);
@@ -325,7 +328,7 @@ namespace SinixZero
                 Velo.Cambiar(ventana, (FrameworkElement)paginas[0].Parent, () =>
                 {
                     for (int i = 0; i < paginas.Length; i++) paginas[i].Visibility = i == va ? Visibility.Visible : Visibility.Collapsed;
-                    if (va == Arrancan) LeerArranque();
+                    if (va == Arrancan) { var x = LeerArranque(); }
                 }, 260, new Vector(0, va > paginaAnterior ? -18 : 18));
                 paginaAnterior = va;
                 MoverMenu();
@@ -533,11 +536,12 @@ namespace SinixZero
             if (!demo) Registry.SetValue(Preferencias, "Modo", j ? "juego" : "recomendado");
             Ola(origen, () =>
             {
-                foreach (var f in filas) f.Bloquear(j && f.Ajuste.Vanguard);
+                foreach (var f in filas) { f.EnJuego = j; f.Bloquear(j && f.Ajuste.Vanguard); if (f.Ajuste.Juego) f.Refrescar(); }
                 Tema(oscuro);
                 MostrarInicio();
                 MostrarUpdate();
             });
+            var x = FrenarAlJugar(j);
         }
 
         void MostrarVanguard()
@@ -641,7 +645,7 @@ namespace SinixZero
             Buscar<TextBlock>("HTexto").Text = quedan == 0
                 ? "Ya tienes aplicado todo lo que recomiendo para tu equipo. Vuelve a abrir SinixZero después de una actualización grande de Windows."
                 : "Son avisos, anuncios, envío de datos y servicios que Windows tiene activos sin que los necesites. Todos son ajustes seguros, elegidos para tu equipo.";
-            Buscar<TextBlock>("Nota").Text = juego ? "Modo Juego: Vanguard queda protegido" : "Modo Recomendado";
+            Buscar<TextBlock>("Nota").Text = juego ? ajustesRam != null && ajustesRam.Frenar && ajustesRam.SegundoPlano ? "Modo Juego: el fondo se frena mientras juegas" : "Modo Juego: Vanguard queda protegido" : "Modo Recomendado";
             Buscar<Button>("ACero").Content = quedan == 0 ? "Ver más ajustes" : admin ? "Dejarlo en cero" : "Dejarlo en cero como administrador";
             Buscar<Button>("Recomendados").Content = quedan == 0 ? "Recomendados: todo aplicado" : "Marcar recomendados (" + quedan + ")";
             Buscar<Button>("VerRecomendados").Visibility = quedan == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -676,7 +680,7 @@ namespace SinixZero
 
         // ---- Arranque, limpieza y reparación ----
 
-        async void LeerArranque()
+        async Task LeerArranque()
         {
             var l = demo ? new[] { "Chat de ejemplo", "Música de ejemplo", "Tienda de juegos de ejemplo", "Nube de ejemplo" }.Select((n, k) => new Inicio { Nombre = n, Orden = @"C:\Ejemplo\" + n.Split(' ')[0] + ".exe", Origen = "Tu usuario", Activo = k < 1 }).ToList() : await Task.Run(() => arranque.Leer());
             // Si no ha cambiado nada, las filas ya están hechas.
@@ -729,7 +733,7 @@ namespace SinixZero
             Buscar<Grid>("AGiro").Children.Add(giroArchivos);
             Buscar<Button>("Vaciar").Click += async delegate { await Vaciar(); };
             Buscar<Button>("Analizar").Click += async delegate { await Medir(); };
-            Buscar<Button>("HLimpiar").Click += delegate { menu.SelectedIndex = Limpian; };
+            Buscar<Button>("HLimpiar").Click += async delegate { await LimpiarDesdeInicio(); };
             Buscar<Border>("LAviso").Visibility = admin ? Visibility.Collapsed : Visibility.Visible;
             Buscar<Button>("LAdmin").Click += async delegate { await PedirPermiso(new string[0]); };
             foreach (var x in residuos) Seguir(x);
@@ -816,22 +820,45 @@ namespace SinixZero
 
         List<Residuo> MedirTodo()
         {
-            List<Residuo> otras;
             var fijas = residuos.Where(x => !x.Hallada).ToList();
+            // Por debajo de la ventana: analizar no puede quitarle el turno a lo que estás viendo.
+            Action<Residuo> medir = x => SinPrisa(() => limpieza.Medir(x));
+            int i = 0;
+            for (; i < fijas.Count && sinPrisa; i++) medir(fijas[i]);
+            var otras = Task.Run(() => { List<Residuo> l = null; SinPrisa(() => l = limpieza.Otras()); return l; });
+            // Si entras en Limpieza, lo que falte va a toda velocidad.
+            Parallel.ForEach(fijas.Skip(i), new ParallelOptions { MaxDegreeOfParallelism = 4 }, medir);
+            Parallel.ForEach(otras.Result, new ParallelOptions { MaxDegreeOfParallelism = 4 }, medir);
+            return otras.Result;
+        }
+
+        static void SinPrisa(Action hacer)
+        {
             var t = System.Threading.Thread.CurrentThread;
             var p = t.Priority;
             t.Priority = System.Threading.ThreadPriority.BelowNormal;
-            int i = 0;
-            try
-            {
-                otras = limpieza.Otras();
-                fijas.AddRange(otras);
-                for (; i < fijas.Count && sinPrisa; i++) limpieza.Medir(fijas[i]);
-            }
+            try { hacer(); }
             finally { t.Priority = p; }
-            // Si entras en Limpieza, lo que falte va a toda velocidad.
-            Parallel.ForEach(fijas.Skip(i), new ParallelOptions { MaxDegreeOfParallelism = 4 }, limpieza.Medir);
-            return otras;
+        }
+
+        /// <summary>
+        /// Construye las páginas que aún no has visto, de una en una y cuando no estás tocando nada. Si no, cada una se construía
+        /// al entrar y el menú se trababa la primera vez.
+        /// </summary>
+        public async Task Preparar()
+        {
+            await Task.Delay(1500);
+            foreach (var x in paginas)
+            {
+                for (int i = 0; i < 100 && (Rueda.Moviendo || ocupado || Animacion.HaceQueTocaste() < 500); i++) await Task.Delay(150);
+                await ventana.Dispatcher.InvokeAsync(delegate { }, DispatcherPriority.ApplicationIdle);
+                if (x == paginas[Arrancan]) await LeerArranque();
+                if (x.Visibility != Visibility.Collapsed) continue;
+                x.Visibility = Visibility.Hidden;     // ocupa su sitio sin verse
+                x.UpdateLayout();
+                x.Visibility = Visibility.Collapsed;
+                await Task.Delay(120);
+            }
         }
 
         public async Task Medir()
@@ -882,7 +909,7 @@ namespace SinixZero
             Buscar<Button>("Analizar").Visibility = Visibility.Visible;
             var orden = residuos.Where(x => x.Bytes > 0 || x.TieneApartadas).GroupBy(x => x.Grupo).SelectMany(g => g.OrderByDescending(x => x.Bytes)).ToList();
             for (int i = 0; i < orden.Count; i++) orden[i].Cabecera = i == 0 || orden[i - 1].Grupo != orden[i].Grupo ? orden[i].Grupo : null;
-            lista.ItemsSource = orden;
+            Tandas.Poner(lista, orden);
             DibujarFranja(hay, total);
             medido = true;
             midiendo = false;
@@ -961,6 +988,15 @@ namespace SinixZero
             if (x.Apartadas.Count > Caben) t += "\n\nY " + (x.Apartadas.Count - Caben) + " más pequeñas.";
             if (!await Preguntar("Lo que no se borra", "Revísalo tú: si algo ya no te sirve, bórralo desde el Explorador.\n\n" + t, "Abrir la carpeta", "Cerrar", false) || demo) return;
             System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Path.GetDirectoryName(x.Apartadas[0].Ruta) + "\"");
+        }
+
+        /// <summary>El botón de Inicio dice «Limpiar»: no basta con llevarte a la página.</summary>
+        async Task LimpiarDesdeInicio()
+        {
+            menu.SelectedIndex = Limpian;
+            Buscar<ListBox>("LPartes").SelectedIndex = 0;
+            do await Task.Delay(200); while (midiendo && menu.SelectedIndex == Limpian);
+            if (menu.SelectedIndex == Limpian && medido && respuesta == null && !ocupado && residuos.Any(x => x.Marcado && x.Bytes > 0)) await Vaciar();
         }
 
         async Task Vaciar()
@@ -1616,7 +1652,7 @@ namespace SinixZero
                     p.IrA(pagina);
                     if (opcion("--parte") != null) ((ListBox)p.Ventana.FindName("LPartes")).SelectedIndex = int.Parse(opcion("--parte"));
                     p.Entrada();
-                    await Task.WhenAll(p.Completar(), p.MedirAlAbrir(), p.Latir());
+                    await Task.WhenAll(p.Completar(), p.MedirAlAbrir(), p.Latir(), captura == null ? p.Preparar() : Task.FromResult(0));
                     // Construir la ventana deja memoria que ya no hace falta.
                     GC.Collect();
                 };

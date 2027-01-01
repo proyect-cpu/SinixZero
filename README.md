@@ -55,9 +55,26 @@ Creado por <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="http
 ## Modos
 
 - **Recomendado** marca todo lo seguro que conviene en tu equipo.
-- **Juego** marca lo mismo y además bloquea los ajustes que apagan algo que Vanguard (Valorant y League of Legends) puede exigir. Hoy es uno: la integridad de memoria. Si tienes Vanguard instalado, SinixZero empieza en este modo.
+- **Juego** marca lo mismo y tres ajustes más para jugar, frena lo que tienes de fondo durante la partida y bloquea los ajustes que apagan algo que Vanguard (Valorant y League of Legends) puede exigir. Hoy es uno: la integridad de memoria. Si tienes Vanguard instalado, SinixZero empieza en este modo.
 
 Ningún modo marca solo la integridad de memoria, porque apagarla baja tu protección. En Inicio, **Vanguard** comprueba lo que [pide Riot](https://support.riotgames.com/riot/performance/vanguard-security-requirements): TPM 2.0, Secure Boot, integridad de memoria, VBS e IOMMU. SinixZero nunca toca los servicios de Vanguard.
+
+### Qué hace el modo Juego mientras juegas
+
+Cuando hay un juego a pantalla completa, pone los programas de fondo en **modo eficiencia** y les baja la prioridad. Al salir, cada uno vuelve a como estaba. Lo hace el segundo plano, sin permiso de administrador (`src/Juego.cs`).
+
+- **Cuánto ayuda**, medido con un programa de prueba que reparte trabajo en 6 hilos, en un portátil con un Core Ultra 7 155H y sin enchufar:
+
+| Lo que hay de fondo | Sin frenar | Frenado |
+| --- | --- | --- |
+| Casi nada trabajando | 55 img/s | 55 img/s |
+| 8 tareas a medio ritmo | 55 img/s | 68 img/s |
+| Todos los núcleos ocupados | De 2 a 11 img/s | 104 img/s |
+
+- No es un juego real, y en otro procesador cambiará. **Si no tienes nada trabajando detrás, no gana nada.**
+- No cierra programas. No toca el juego ni su carpeta, Windows, Vanguard, los antitrampas, las llamadas, el sonido, lo que graba, los mandos ni lo que marques con **No tocar**.
+- Recomienda además tres ajustes que el modo Recomendado no marca: aceleración del ratón, teclas especiales y el botón central del mando.
+- No toca trucos sin base, como Nagle, el temporizador o las prioridades del Registro.
 
 ## Qué se recomienda
 
@@ -159,6 +176,7 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 - **Los cambios de página van a unas 120 imágenes por segundo**, porque los mueve el compositor de Windows (`src/Velo.cs`).
 - **Se abre en unos 1,6 segundos** en ese portátil; la versión anterior tardaba 3,2.
 - **Buscar y filtrar tarda menos de 50 milisegundos.** Las 99 tarjetas se construyen una vez y después solo se ocultan.
+- **Las páginas se preparan en los ratos libres**, para que el menú no se trabe la primera vez que entras en cada una.
 - Las luces del cero dan media vuelta al entrar en Inicio o al pasar por encima, y se paran.
 - .NET guarda en `%LOCALAPPDATA%\SinixZero\arranque.jit` qué código usa la app al abrirse, unos 6 KB, para abrirla antes la próxima vez. Puedes borrarlo.
 

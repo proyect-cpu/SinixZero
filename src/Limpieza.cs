@@ -423,11 +423,14 @@ namespace SinixZero
                         catch (IOException) { }
                         catch (UnauthorizedAccessException) { }
                     }
-                    foreach (var d in raiz.Key.EnumerateDirectories())
+                    // Revisar solo lee, así que va en varios hilos; lo que borra, de una en una. Al borrar se revisa otra vez: pudo cambiar.
+                    var carpetas = raiz.Key.EnumerateDirectories().Where(d => !EsEnlace(d)).ToList();
+                    var revisadas = new System.Collections.Concurrent.ConcurrentDictionary<string, Revision>();
+                    Parallel.ForEach(carpetas, new ParallelOptions { MaxDegreeOfParallelism = borrar ? 1 : 4 }, d => { var v = new Revision(); if (!borrar) Revisar(d, limite, v); revisadas[d.FullName] = v; });
+                    foreach (var d in carpetas)
                     {
-                        if (EsEnlace(d)) continue;
-                        var v = new Revision();
-                        Revisar(d, limite, v);
+                        if (borrar) Revisar(d, limite, revisadas[d.FullName]);
+                        var v = revisadas[d.FullName];
                         if (v.Motivo == null && (v.Imagenes >= 10 || v.PesoImagenes >= 1 << 20)) v.Motivo = "Contiene " + (v.Imagenes == 1 ? "una imagen" : v.Imagenes + " imágenes");
                         if (v.Motivo == null && v.Suelto != null && !v.Binarios) v.Motivo = "Contiene archivos " + v.Suelto;
                         if (v.Motivo != null)

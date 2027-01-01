@@ -587,7 +587,7 @@
               <RadioButton x:Name="MJuego" Style="{StaticResource Modo}" Tag="&#xE7FC;" Margin="6,0,0,0" AutomationProperties.Name="Modo Juego">
                 <StackPanel>
                   <TextBlock Text="Juego" FontSize="17" FontWeight="SemiBold"/>
-                  <TextBlock Text="Igual, pero no deja apagar lo que Vanguard necesita." TextWrapping="Wrap" Foreground="{DynamicResource Suave}" FontSize="13" Margin="0,2,0,0"/>
+                  <TextBlock Text="Frena lo que tienes de fondo mientras juegas, añade ajustes para jugar y protege lo que Vanguard necesita." TextWrapping="Wrap" Foreground="{DynamicResource Suave}" FontSize="13" Margin="0,2,0,0"/>
                 </StackPanel>
               </RadioButton>
             </UniformGrid>
@@ -1018,6 +1018,15 @@
                       <TextBlock Text="Seguir en segundo plano" FontSize="15" FontWeight="SemiBold"/>
                       <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Suave}" Margin="0,3,0,0" Text="Deja un icono junto al reloj que vigila la memoria aunque cierres esta ventana, y se abre con Windows. Pulsa el icono para volver aquí, o con el botón derecho para liberar. También te avisa si una actualización deshace alguno de tus ajustes."/>
                       <TextBlock x:Name="RGasto" Foreground="{DynamicResource Acento}" Margin="0,3,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                  </DockPanel>
+                  <Border Height="1" Background="{DynamicResource Borde}" Margin="0,14"/>
+                  <DockPanel>
+                    <ToggleButton x:Name="RFrenar" DockPanel.Dock="Right" Style="{StaticResource Interruptor}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="Frenar lo demás mientras juegas"/>
+                    <StackPanel>
+                      <TextBlock Text="Frenar lo demás mientras juegas" FontSize="15" FontWeight="SemiBold"/>
+                      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Suave}" Margin="0,3,0,0" Text="Pone los programas de fondo en modo eficiencia y los devuelve al salir. No cierra nada, y deja en paz el juego, las llamadas, el sonido, lo que graba y Vanguard. Se nota si tienes cosas abiertas trabajando; si no, no cambia nada. Necesita el segundo plano."/>
+                      <TextBlock x:Name="RUltimo" TextWrapping="Wrap" Foreground="{DynamicResource Acento}" FontSize="13" Margin="0,3,0,0" Visibility="Collapsed"/>
                     </StackPanel>
                   </DockPanel>
                   <Border Height="1" Background="{DynamicResource Borde}" Margin="0,14"/>

@@ -37,7 +37,7 @@ namespace SinixZero
             Buscar<Button>("RLiberar").Click += async delegate { await LiberarRam(null, false); };
             Buscar<Button>("RCache").Click += async delegate { await LimpiarAFondo(); };
             Buscar<ItemsControl>("ListaRam").AddHandler(Button.ClickEvent, new RoutedEventHandler(BotonDeRam));
-            ajustesRam = demo ? new AjustesRam { Sola = true, SegundoPlano = true, AlJugar = true, Olvidados = true } : AjustesRam.Leer();
+            ajustesRam = demo ? new AjustesRam { Frenar = true, Sola = true, SegundoPlano = true, AlJugar = true, Olvidados = true } : AjustesRam.Leer();
             var sola = Buscar<ToggleButton>("RSola");
             sola.IsChecked = ajustesRam.Sola;
             RoutedEventHandler alCambiar = delegate { ajustesRam.Sola = sola.IsChecked == true; GuardarRam(); };
@@ -59,6 +59,11 @@ namespace SinixZero
             RoutedEventHandler alOlvidar = delegate { ajustesRam.Olvidados = olvido.IsChecked == true; GuardarRam(); };
             olvido.Checked += alOlvidar;
             olvido.Unchecked += alOlvidar;
+            var frenar = Buscar<ToggleButton>("RFrenar");
+            frenar.IsChecked = ajustesRam.Frenar;
+            RoutedEventHandler alFrenar = delegate { ajustesRam.Frenar = frenar.IsChecked == true; GuardarRam(); MostrarInicio(); };
+            frenar.Checked += alFrenar;
+            frenar.Unchecked += alFrenar;
             var fondo = Buscar<ToggleButton>("RFondo");
             fondo.IsChecked = ajustesRam.SegundoPlano;
             RoutedEventHandler alSeguir = async delegate { await CambiarFondo(fondo); };
@@ -85,6 +90,15 @@ namespace SinixZero
             VigilarRam();
         }
 
+        /// <summary>El modo Juego no es solo un nombre: enciende el freno, que lo hace el segundo plano.</summary>
+        async Task FrenarAlJugar(bool si)
+        {
+            Buscar<ToggleButton>("RFrenar").IsChecked = si;
+            if (!si || ajustesRam.SegundoPlano) return;
+            if (!await Preguntar("¿Frenar lo demás mientras juegas?", "El modo Juego puede poner en modo eficiencia los programas de fondo mientras haya un juego a pantalla completa, y devolverlos al salir. No cierra nada ni toca el juego, las llamadas o lo que graba.\n\nPara eso SinixZero tiene que seguir en segundo plano: un icono junto al reloj, unos 17 MB, que se abre con Windows.", "Activarlo", "Ahora no", false)) return;
+            Buscar<ToggleButton>("RFondo").IsChecked = true;
+        }
+
         async Task CambiarFondo(ToggleButton b)
         {
             bool si = b.IsChecked == true;
@@ -104,9 +118,12 @@ namespace SinixZero
         void MostrarGasto()
         {
             // Los hace el proceso en segundo plano: sin él no harían nada.
-            Buscar<ToggleButton>("RJugar").IsEnabled = Buscar<ToggleButton>("ROlvido").IsEnabled = ajustesRam.SegundoPlano;
+            Buscar<ToggleButton>("RFrenar").IsEnabled = Buscar<ToggleButton>("RJugar").IsEnabled = Buscar<ToggleButton>("ROlvido").IsEnabled = ajustesRam.SegundoPlano;
             var hoy = DateTime.Today;
             Buscar<TextBlock>("RDiario").Text = DiarioRam.Resumen(demo ? new[] { DiarioRam.Linea(hoy.AddHours(9.4), 740L << 20, "programas olvidados"), DiarioRam.Linea(hoy.AddHours(12.1), 1320L << 20, "al entrar en un juego"), DiarioRam.Linea(hoy.AddHours(18.6), 910L << 20, "quedaba poca") } : DiarioRam.Leer(), DateTime.Now);
+            string ultimo = demo ? Freno.Resumen(hoy.AddHours(-2.8).ToString("yyyy-MM-dd HH:mm") + "|Juego de ejemplo|42|63") : Freno.Ultimo();
+            Buscar<TextBlock>("RUltimo").Text = ultimo;
+            Buscar<TextBlock>("RUltimo").Visibility = ultimo == null ? Visibility.Collapsed : Visibility.Visible;
             long g = !ajustesRam.SegundoPlano ? 0 : demo ? 17L << 20 : Fondo.Gasto();
             var t = Buscar<TextBlock>("RGasto");
             t.Visibility = g > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -329,8 +346,16 @@ namespace SinixZero
                 }
                 return;
             }
-            programasRam.Clear();
-            foreach (var g in ver) programasRam.Add(g);
+            // Se mueven las filas que ya hay: rehacer la lista entera se notaba como un tirón cada pocos segundos.
+            for (int i = 0; i < ver.Count; i++)
+            {
+                int esta = -1;
+                for (int k = i; k < programasRam.Count && esta < 0; k++) if (programasRam[k].Clave == ver[i].Clave) esta = k;
+                if (esta < 0) { programasRam.Insert(i, ver[i]); continue; }
+                if (esta != i) programasRam.Move(esta, i);
+                programasRam[i].Copiar(ver[i]);
+            }
+            while (programasRam.Count > ver.Count) programasRam.RemoveAt(programasRam.Count - 1);
         }
 
         async void BotonDeRam(object o, RoutedEventArgs e)

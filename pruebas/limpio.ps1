@@ -109,17 +109,27 @@ if ($Parte -eq 'memoria') {
     $c = Start-Process $come $trozos -PassThru -WindowStyle Hidden
     for ($i = 0; $i -lt 60 -and [SinixZero.FotoRam]::Rapida().ParteLibre -gt 0.45; $i++) { Start-Sleep 1 }
     $c.Refresh(); $lleno = $c.WorkingSet64
-    $a.Sola = $false; $a.AlJugar = $true; $a.Guardar()
+    $a.Sola = $false; $a.AlJugar = $true; $a.Frenar = $true; $a.Guardar()
     if (![SinixZero.AjustesRam]::Leer().AlJugar) { Fallo 'no guarda lo de los juegos' }
     [SinixZero.Fondo]::Activar($true, $false); Start-Sleep 22; $c.Refresh()
     if ($c.WorkingSet64 -lt $lleno / 2) { Fallo 'liberó sin juego y con lo demás apagado' }
     $j = Start-Process powershell -PassThru -ArgumentList '-NoProfile', '-Command', "Add-Type -AssemblyName System.Windows.Forms; `$w = New-Object Windows.Forms.Form; `$w.FormBorderStyle = 'None'; `$w.TopMost = `$true; `$w.WindowState = 'Maximized'; [void]`$w.ShowDialog()" -WindowStyle Hidden
+    # Y un programa de fondo, que tiene que frenarse durante la partida y volver a su sitio después.
+    Copy-Item "$env:WINDIR\System32\PING.EXE" "$sale\defondo.exe"; $z = Start-Process "$sale\defondo.exe" '-n 300 127.0.0.1' -PassThru -WindowStyle Hidden; $z.PriorityClass = 'Normal'
     $e = 0
     for ($i = 0; $i -lt 40; $i++) { Start-Sleep 1; [void][P.Avisos]::SHQueryUserNotificationState([ref]$e); $c.Refresh(); if ($c.WorkingSet64 -lt $lleno / 2) { break } }
     if ($c.WorkingSet64 -lt $lleno / 2) { Di "al entrar en un juego: $(Mb $lleno) => $(Mb $c.WorkingSet64) a los $i s" }
     elseif ($e -in 2, 3) { Fallo "a pantalla completa no liberó: $(Mb $c.WorkingSet64)" }
     else { Di "al entrar en un juego: sin probar, este equipo no avisa de la pantalla completa (estado $e)" }
+    for ($i = 0; $i -lt 20 -and "$($z.PriorityClass)" -ne 'BelowNormal'; $i++) { Start-Sleep 1; $z.Refresh() }
+    $frenado = "$($z.PriorityClass)"
     if (!$j.HasExited) { $j.Kill() }
+    if ($e -in 2, 3) {
+        if ($frenado -ne 'BelowNormal') { Fallo "a pantalla completa no frenó lo de fondo: $frenado" }
+        for ($i = 0; $i -lt 30 -and "$($z.PriorityClass)" -ne 'Normal'; $i++) { Start-Sleep 1; $z.Refresh() }
+        if ("$($z.PriorityClass)" -ne 'Normal') { Fallo "al salir del juego no lo devolvió: $($z.PriorityClass)" } else { Di "frenado durante la partida y devuelto. $([SinixZero.Freno]::Ultimo())" }
+    }
+    $z.Kill()
     [SinixZero.Fondo]::Activar($false, $true); $c.Kill()
     # El segundo plano comprueba los ajustes él solo a los 3 minutos.
     $m = [SinixZero.Memoria]::new($sid); $falta = $cat | Where-Object { "$([SinixZero.Motor]::new($sis, [SinixZero.Copia]::new([NullString]::Value, $false)).EstadoDe($_))" -eq 'Pendiente' } | Select-Object -First 1; $m.Ver($falta.Id, (Get-Date).AddDays(-1))

@@ -11,6 +11,7 @@
 - Atajos de teclado y mejores nombres para los lectores de pantalla.
 - **Sin ventana:** `--aplicar recomendado` o tu selección guardada, para preparar varios equipos. Solo aplica lo Seguro, salvo que pidas más.
 
+- **Modo Juego de verdad:** mientras juegas pone lo de fondo en modo eficiencia y lo devuelve al salir. Se nota si tienes cosas trabajando detrás; si no, no cambia nada.
 - **Limpieza encuentra mucho más:** reconoce la caché de programas que no están en su lista, como Zen, Opera o los lanzadores de juegos. Añade **Marcar todo lo seguro** y puede cerrar lo que esté abierto, si aceptas.
 - **Liberar memoria** anuncia cuánto va a soltar antes de pulsarlo, mide bien lo ganado y dice qué no tocó y por qué.
 

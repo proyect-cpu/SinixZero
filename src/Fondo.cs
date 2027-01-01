@@ -133,6 +133,7 @@ namespace SinixZero
                 // Si SinixZero está abierto como administrador, también puede avisar o cerrar este proceso. El resto de avisos sigue filtrado.
                 alVolverLaBarra = RegisterWindowMessage("TaskbarCreated");
                 ajustes = AjustesRam.Leer();
+                Freno.Recuperar();
                 icono = new NOTIFYICONDATA { cb = Marshal.SizeOf(typeof(NOTIFYICONDATA)), Ventana = ventana, Id = 1, Que = 7, Aviso = DelIcono, Icono = LoadImage(modulo, new IntPtr(32512), 1, GetSystemMetrics(49), GetSystemMetrics(50), 0) };
                 Poner();
                 Vigilar();
@@ -141,6 +142,7 @@ namespace SinixZero
                 Ram.SoltarEsta();
                 MSG m;
                 while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessage(ref m);
+                Freno.Terminar();
                 Shell_NotifyIcon(2, ref icono);
             }
             // Fuera del cerrojo, para que la copia nueva pueda tomarlo.
@@ -178,7 +180,7 @@ namespace SinixZero
 
         static string Texto(FotoRam f)
         {
-            return "SinixZero\nMemoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles" + (dicho == "" ? "" : "\n" + dicho);
+            return "SinixZero\nMemoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles" + (Freno.Cuantos > 0 ? "\nJugando: " + Freno.Cuantos + " procesos frenados" : dicho == "" ? "" : "\n" + dicho);
         }
 
         static IntPtr Atender(IntPtr h, int mensaje, IntPtr w, IntPtr l)
@@ -220,6 +222,7 @@ namespace SinixZero
                 if (t != ultimoTexto) { ultimoTexto = icono.Texto = t; if (!Shell_NotifyIcon(1, ref icono)) Poner(); }
                 bool juego = PantallaCompleta(), entra = juego && !jugando;
                 jugando = juego;
+                if (juego && ajustes.Frenar) Freno.Jugando(ajustes); else Freno.Terminar();
                 Cambios(juego);
                 // Una vez al entrar, y solo si puede venir bien: el juego ya está delante y no se toca.
                 if (entra && ajustes.AlJugar && antes == null && f.ParteLibre < 0.5 && DateTime.Now - ultima > TimeSpan.FromMinutes(5)) { Empezar(false, "al entrar en un juego"); return; }

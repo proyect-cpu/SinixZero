@@ -574,7 +574,7 @@
     ]
   },
   {
-    "id": "aceleracion-raton", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "id": "aceleracion-raton", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "juego": true, "reinicio": "sesion",
     "titulo": "Quitar la aceleración del ratón",
     "descripcion": "El puntero recorre siempre la misma distancia. Ayuda a apuntar en juegos.",
     "efecto": "Al principio el ratón se sentirá distinto.",
@@ -583,7 +583,7 @@
     ]
   },
   {
-    "id": "teclas-especiales", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "id": "teclas-especiales", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "juego": true, "reinicio": "sesion",
     "titulo": "Quitar el aviso al pulsar Mayús cinco veces",
     "descripcion": "No interrumpe tus partidas con la ventana de teclas especiales.",
     "efecto": "Si usas teclas especiales por accesibilidad, no lo marques.",
@@ -601,7 +601,7 @@
     ]
   },
   {
-    "id": "mando-gamebar", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "id": "mando-gamebar", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "juego": true, "reinicio": "ninguno",
     "titulo": "Que el mando no abra la barra de juegos",
     "descripcion": "El botón central del mando deja de abrir Xbox Game Bar.",
     "efecto": "Tendrás que abrir la barra con Windows + G.",

@@ -13,13 +13,13 @@ $comun = @(
 )
 
 if ($Pruebas) {
-    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Silencio.cs" "$src\Ram.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
+    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Silencio.cs" "$src\Ram.cs" "$src\Juego.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & "$dist\Pruebas.exe"
     exit $LASTEXITCODE
 }
 
-$codigo = 'Motor', 'SistemaWindows', 'Herramientas', 'Limpieza', 'Vigia', 'Informe', 'Silencio', 'Ram', 'Fondo', 'Visual', 'Velo', 'Icono', 'Rueda', 'PaginaMemoria', 'PaginaInicio', 'App' | ForEach-Object { "$src\$_.cs" }
+$codigo = 'Motor', 'SistemaWindows', 'Herramientas', 'Limpieza', 'Vigia', 'Informe', 'Silencio', 'Ram', 'Juego', 'Fondo', 'Visual', 'Velo', 'Icono', 'Rueda', 'PaginaMemoria', 'PaginaInicio', 'App' | ForEach-Object { "$src\$_.cs" }
 $app = $comun + @('/target:winexe', "/win32manifest:$src\app.manifest", "/win32icon:$src\SinixZero.ico", "/lib:$fx\WPF",
     '/r:PresentationCore.dll', '/r:PresentationFramework.dll', '/r:WindowsBase.dll', "/r:$fx\System.Xaml.dll") + $codigo
 

@@ -53,6 +53,7 @@ static class Pruebas
                 Cierto(reinicios.Contains(a.Reinicio), a.Id + " tiene un reinicio desconocido");
                 Cierto(!a.Recomendado || a.Riesgo == Riesgo.Seguro, a.Id + " es recomendado sin ser seguro");
                 Cierto(a.Si == null || a.Recomendado && new[] { "modesto", "sin-xbox", "sin-insider" }.Contains(a.Si), a.Id + " tiene una condición no válida");
+                Cierto(!a.Juego || a.Riesgo == Riesgo.Seguro && !a.Recomendado && !a.Vanguard, a.Id + " no vale para el modo Juego");
                 Cierto(!a.Vanguard || !a.Recomendado, a.Id + " apaga algo de Vanguard y viene recomendado");
                 Cierto(a.Fuente == null || a.Fuente.StartsWith("https://learn.microsoft.com/"), a.Id + " tiene una fuente no oficial");
                 foreach (var c in a.Cambios.Where(c => c.Tipo == TipoCambio.Registro))
@@ -664,6 +665,38 @@ static class Pruebas
             Cierto(mio != null && mio.Bytes > 0 && mio.Bytes <= yo.WorkingSet64 * 2 && Math.Abs(mio.Reservado - yo.PrivateMemorySize64) < 20 << 20, "no reconoce este proceso");
             Console.WriteLine("       disponible " + Residuo.Texto(f.Disponible) + " de " + Residuo.Texto(f.Total) + ", caché " + Residuo.Texto(f.Cache) + ", libre " + Residuo.Texto(f.Libre) + ", pedida " + Residuo.Texto(f.Comprometida) + ". Lectura: " + t1 + ", " + t2 + " y " + t3 + " ms");
             foreach (var g in l.Take(6)) Console.WriteLine("       " + Ram.NombreDe(g) + ": " + g.Uso + (g.Protegido ? " (protegido)" : "") + (g.ConVentana ? " (ventana)" : ""));
+        });
+
+        Prueba("al jugar frena lo de fondo y nada más", () =>
+        {
+            var l = new[] { "juego", "chrome", "Discord", "steam", "steamwebhelper", "obs64", "elegido", "ayudante", "raro" }.Select((n, i) => new GrupoRam { Clave = n, Nombre = n, Procesos = new List<int> { i + 1 }, EnPantalla = n == "juego" }).ToList();
+            l.Add(new GrupoRam { Clave = "*", Protegido = true, Procesos = new List<int> { 50 } });
+            l.Add(new GrupoRam { Clave = "RiotClientServices", Protegido = Ram.EsProtegido("RiotClientServices"), Procesos = new List<int> { 51 } });
+            Func<int, string> ruta = p => p == 9 ? null : p == 8 ? @"C:\Juegos\uno\bin\ayudante.exe" : @"C:\Programas\" + p + ".exe";
+            string si = string.Join(",", Freno.Elegir(l, new HashSet<string> { "elegido" }, @"C:\Juegos\uno\juego.exe", ruta));
+            Cierto(si == "2,5", "frenaría " + si);
+            Cierto(Freno.EsJuego("FortniteClient-Win64-Shipping") && Freno.EsJuego("RobloxPlayerBeta") && !Freno.EsJuego("zen") && !Freno.EsJuego("vlc") && !Freno.EsJuego("explorer"), "confunde qué es un juego");
+            Cierto(Freno.Resumen("2026-12-31 21:10|Fortnite|42|63").Contains("Fortnite") && Freno.Resumen("roto") == null && Freno.Resumen(null) == null, "resumen");
+        });
+
+        Prueba("al salir del juego cada programa vuelve a como estaba", () =>
+        {
+            using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping", "-n 30 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true }))
+            {
+                try
+                {
+                    p.PriorityClass = System.Diagnostics.ProcessPriorityClass.Normal;     // la hereda de quien lanza las pruebas
+                    var f = Freno.Frenar(new[] { p.Id });
+                    p.Refresh();
+                    Cierto(f.Count == 1 && f[0].Prioridad && f[0].Eficiencia && p.PriorityClass == System.Diagnostics.ProcessPriorityClass.BelowNormal, "no lo frenó");
+                    Cierto(Freno.Frenar(new[] { p.Id }).Count == 0, "lo frena dos veces");
+                    Cierto(Freno.Soltar(new[] { new Freno.Frenado { Pid = p.Id, Hora = 1, Prioridad = true } }) == 0, "toca un proceso que heredó el número");
+                    Cierto(Freno.Soltar(new[] { Freno.Frenado.Leer(f[0].ToString()) }) == 1, "no lo devolvió");
+                    p.Refresh();
+                    Cierto(p.PriorityClass == System.Diagnostics.ProcessPriorityClass.Normal && Freno.Frenar(new[] { p.Id }).Count == 1, "no quedó como estaba");
+                }
+                finally { p.Kill(); }
+            }
         });
 
         Prueba("sin ventana solo aplica lo seguro, salvo que se pida", () =>

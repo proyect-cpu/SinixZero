@@ -43,6 +43,8 @@ namespace SinixZero
         public bool Recomendado;
         /// <summary>Cambia algo que Vanguard necesita. El modo Juego lo bloquea.</summary>
         public bool Vanguard;
+        /// <summary>Solo se recomienda en modo Juego.</summary>
+        public bool Juego;
         public List<Cambio> Cambios = new List<Cambio>();
         public bool QuitaApps { get { return Cambios.Any(c => c.Tipo == TipoCambio.App); } }
     }
@@ -72,6 +74,7 @@ namespace SinixZero
                     Fuente = d.ContainsKey("fuente") ? (string)d["fuente"] : null,
                     Si = d.ContainsKey("si") ? (string)d["si"] : null,
                     Vanguard = d.ContainsKey("vanguard") && (bool)d["vanguard"],
+                    Juego = d.ContainsKey("juego") && (bool)d["juego"],
                     Riesgo = (Riesgo)Enum.Parse(typeof(Riesgo), (string)d["riesgo"], true),
                     Recomendado = (bool)d["recomendado"]
                 };

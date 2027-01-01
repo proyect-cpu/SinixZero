@@ -65,5 +65,9 @@
   { "grupo": "Programas", "nombre": "Diarios de Razer y Discord", "nota": "Registros con más de 2 días que solo sirven para buscar fallos.", "riesgo": "seguro", "marcado": true, "dias": 2,
     "rutas": ["%LOCAL%\\Razer\\RazerAppEngine\\User Data\\Logs", "%ROAMING%\\discord\\logs"] },
   { "grupo": "Programación", "nombre": "Yarn, pnpm, uv y Go", "nota": "Paquetes ya descargados. Se vuelven a bajar cuando un proyecto los pida.", "riesgo": "seguro",
-    "rutas": ["%LOCAL%\\Yarn\\Cache", "%LOCAL%\\pnpm-cache", "%LOCAL%\\uv\\cache", "%LOCAL%\\go-build"] }
+    "rutas": ["%LOCAL%\\Yarn\\Cache", "%LOCAL%\\pnpm-cache", "%LOCAL%\\uv\\cache", "%LOCAL%\\go-build"] },
+  { "grupo": "Windows", "nombre": "Instaladores de HP", "nota": "Controladores ya instalados, con más de 30 días. Si hicieran falta, se vuelven a bajar de su web.", "riesgo": "moderado", "admin": true, "dias": 30,
+    "rutas": ["%DISCO%\\swsetup\\sp*"] },
+  { "grupo": "Programación", "nombre": "Descargas de Codex y otras apps de la Tienda", "nota": "Paquetes de pip, npm y Electron que guardan por su cuenta. Se vuelven a bajar.", "riesgo": "seguro",
+    "rutas": ["%LOCAL%\\Packages\\*\\LocalCache\\Local\\pip\\cache", "%LOCAL%\\Packages\\*\\LocalCache\\Local\\npm-cache\\_cacache", "%LOCAL%\\Packages\\*\\LocalCache\\Local\\electron\\Cache", "%LOCAL%\\electron\\Cache"] }
 ]

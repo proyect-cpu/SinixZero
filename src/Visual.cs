@@ -436,6 +436,16 @@ namespace SinixZero
     /// <summary>Movimientos de la interfaz. Se quitan con el botón de la barra lateral.</summary>
     public static class Animacion
     {
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] struct ENTRADA { public uint Tam, Hora; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetLastInputInfo(ref ENTRADA e);
+
+        /// <summary>Milisegundos desde la última vez que se movió el ratón o se pulsó una tecla.</summary>
+        public static long HaceQueTocaste()
+        {
+            var e = new ENTRADA { Tam = 8 };
+            return GetLastInputInfo(ref e) ? unchecked((uint)Environment.TickCount - e.Hora) : long.MaxValue;
+        }
+
         public static readonly IEasingFunction Suave = new CubicEase { EasingMode = EasingMode.EaseOut };
         public static bool? Elegida;
         public static bool Activa { get { return Elegida ?? true; } }

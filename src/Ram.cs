@@ -38,7 +38,7 @@ namespace SinixZero
     {
         static string Sitio { get { return Tuyo.Sitio; } }
         public static readonly int[] Umbrales = { 10, 20, 30 };
-        public bool Sola, SegundoPlano, AlJugar, Olvidados;
+        public bool Sola, SegundoPlano, AlJugar, Olvidados, Frenar;
         public int Umbral = 10;
         public HashSet<string> NoTocar = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -48,6 +48,7 @@ namespace SinixZero
             // Quien ya pidió que libere sola también lo quiere al abrir un juego, salvo que lo apague.
             a.AlJugar = "si".Equals(Registry.GetValue(Sitio, "MemoriaAlJugar", null) ?? (a.Sola ? "si" : "no"));
             a.Olvidados = "si".Equals(Registry.GetValue(Sitio, "MemoriaOlvidados", null) ?? (a.Sola ? "si" : "no"));
+            a.Frenar = "si".Equals(Registry.GetValue(Sitio, "JuegoFrenar", null) ?? ("juego".Equals(Registry.GetValue(Sitio, "Modo", null)) ? "si" : "no"));
             var u = Registry.GetValue(Sitio, "MemoriaUmbral", null);
             if (u is int && Umbrales.Contains((int)u)) a.Umbral = (int)u;
             var n = Registry.GetValue(Sitio, "MemoriaNoTocar", null) as string[];
@@ -60,6 +61,7 @@ namespace SinixZero
             Registry.SetValue(Sitio, "MemoriaSola", Sola ? "si" : "no");
             Registry.SetValue(Sitio, "MemoriaAlJugar", AlJugar ? "si" : "no");
             Registry.SetValue(Sitio, "MemoriaOlvidados", Olvidados ? "si" : "no");
+            Registry.SetValue(Sitio, "JuegoFrenar", Frenar ? "si" : "no");
             Registry.SetValue(Sitio, "SegundoPlano", SegundoPlano ? "si" : "no");
             Registry.SetValue(Sitio, "MemoriaUmbral", Umbral, RegistryValueKind.DWord);
             Registry.SetValue(Sitio, "MemoriaNoTocar", NoTocar.ToArray(), RegistryValueKind.MultiString);
@@ -264,6 +266,10 @@ namespace SinixZero
         {
             return g.Detalle.Where(p => { long a; return cpu.TryGetValue(p.Key, out a) && Math.Abs(p.Value.Procesador - a) < tope; }).ToList();
         }
+
+        public static bool EsDeRiot(string nombre) { return DeRiot.Any(r => nombre.StartsWith(r, StringComparison.OrdinalIgnoreCase)); }
+        static readonly string windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        public static bool EsAjeno(string ruta) { return EsServicioAjeno(ruta, windows); }
 
         public const string Servicios = "+servicios";
         static readonly string[] NiTocar = { @"\Windows Defender", @"\Microsoft Security Client", "Vanguard", "EasyAntiCheat", "BattlEye", "FACEIT", "Antivirus", "Malwarebytes" };
