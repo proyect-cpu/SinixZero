@@ -1,0 +1,28 @@
+# Aplica todo de verdad en un Windows que se borra al terminar. Gasta minutos: solo se lanza a mano o al cambiar la prueba.
+name: Windows limpio
+on:
+  workflow_dispatch:
+  push:
+    branches: [prueba-windows]
+permissions:
+  contents: read
+jobs:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        windows: [windows-11-arm, windows-2025]
+        parte: [ajustes, resto, memoria]
+    runs-on: ${{ matrix.windows }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: ./compilar.ps1
+      - shell: powershell
+        run: ./pruebas/limpio.ps1 -Parte ${{ matrix.parte }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.windows }}-${{ matrix.parte }}
+          path: resultado/

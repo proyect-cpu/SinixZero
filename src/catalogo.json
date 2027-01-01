@@ -1,0 +1,934 @@
+[
+  {
+    "id": "telemetria-minima", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "si": "sin-insider", "reinicio": "equipo",
+    "titulo": "Enviar solo los datos de diagnóstico obligatorios",
+    "descripcion": "Limita la telemetría de Windows al mínimo que admiten Home y Pro.",
+    "efecto": "Microsoft sigue recibiendo los datos obligatorios. El apagado total solo existe en Enterprise y Education. No podrás entrar en el programa Insider.",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-system",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "valores": {"AllowTelemetry": 1, "DoNotShowFeedbackNotifications": 1}, "acepta": {"AllowTelemetry": [0]}}
+    ]
+  },
+  {
+    "id": "publicidad-id", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Desactivar el identificador de publicidad",
+    "descripcion": "Las apps dejan de usar un identificador tuyo para personalizar anuncios.",
+    "efecto": "Verás la misma cantidad de anuncios en las apps, pero menos personalizados.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "valores": {"Enabled": 0}}
+    ]
+  },
+  {
+    "id": "experiencias-personalizadas", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Desactivar sugerencias basadas en tu diagnóstico",
+    "descripcion": "Windows deja de usar tus datos de diagnóstico para darte consejos y ofertas.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "valores": {"TailoredExperiencesWithDiagnosticDataEnabled": 0}}
+    ]
+  },
+  {
+    "id": "escritura-voz", "categoria": "Telemetría", "riesgo": "moderado", "recomendado": false, "reinicio": "sesion",
+    "titulo": "No recopilar lo que escribes ni tu voz",
+    "descripcion": "Desactiva el diccionario personal de escritura y el reconocimiento de voz en línea.",
+    "efecto": "El dictado por voz (Win + H) puede dejar de funcionar y las sugerencias al escribir serán menos precisas.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "valores": {"HasAccepted": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Input\\TIPC", "valores": {"Enabled": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\InputPersonalization", "valores": {"RestrictImplicitInkCollection": 1, "RestrictImplicitTextCollection": 1}},
+      {"reg": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore", "valores": {"HarvestContacts": 0}}
+    ]
+  },
+  {
+    "id": "historial-actividad", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "No guardar ni subir el historial de actividad",
+    "descripcion": "Windows no registra qué apps y archivos abres para enviarlo a tu cuenta.",
+    "efecto": "No podrás continuar actividades de este equipo en otro dispositivo.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System", "valores": {"PublishUserActivities": 0, "UploadUserActivities": 0}}
+    ]
+  },
+  {
+    "id": "preguntas-opinion", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Que Windows no pida tu opinión",
+    "descripcion": "Quita las encuestas y sus tareas programadas.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Siuf\\Rules", "valores": {"NumberOfSIUFInPeriod": 0}},
+      {"tarea": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient"},
+      {"tarea": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload"}
+    ]
+  },
+  {
+    "id": "tareas-ceip", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Desactivar tareas de mejora de la experiencia",
+    "descripcion": "Detiene las tareas programadas que reúnen datos de uso de Windows y de tus dispositivos USB.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"tarea": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"},
+      {"tarea": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"}
+    ]
+  },
+  {
+    "id": "servicio-diagtrack", "categoria": "Telemetría", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Desactivar el servicio de telemetría (DiagTrack)",
+    "descripcion": "Apaga el servicio que envía los datos de diagnóstico a Microsoft.",
+    "efecto": "El soporte de Microsoft tendrá menos información de tus fallos. Una actualización grande puede volver a activarlo.",
+    "cambios": [
+      {"servicio": "DiagTrack", "inicio": "deshabilitado"},
+      {"servicio": "dmwappushservice", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "tarea-compatibilidad", "categoria": "Telemetría", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Desactivar el análisis de compatibilidad",
+    "descripcion": "Detiene la tarea que revisa tus programas y a veces usa mucho disco y procesador.",
+    "efecto": "Windows Update puede tardar más en ofrecerte la próxima versión o no avisarte de programas incompatibles.",
+    "cambios": [
+      {"tarea": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser"},
+      {"tarea": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp"}
+    ]
+  },
+  {
+    "id": "office-telemetria", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Reducir la telemetría de Office",
+    "descripcion": "Word, Excel y los demás dejan de enviar datos de diagnóstico, tanto opcionales como obligatorios.",
+    "efecto": "Office sigue enviando los datos que necesita para funcionar, como la licencia.",
+    "fuente": "https://learn.microsoft.com/microsoft-365-apps/privacy/manage-privacy-controls",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Policies\\Microsoft\\office\\common\\clienttelemetry", "valores": {"sendtelemetry": 3}}
+    ]
+  },
+  {
+    "id": "seguimiento-apps", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "No registrar qué programas abres",
+    "descripcion": "Windows deja de anotar tus programas para ordenar el menú Inicio.",
+    "efecto": "Desaparece la lista de «más usadas».",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"Start_TrackProgs": 0}}
+    ]
+  },
+  {
+    "id": "idioma-webs", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "No dar tu lista de idiomas a las webs",
+    "descripcion": "Las páginas web no reciben de Windows tus idiomas.",
+    "efecto": "Alguna web puede abrirse en otro idioma la primera vez.",
+    "cambios": [
+      {"reg": "HKCU\\Control Panel\\International\\User Profile", "valores": {"HttpAcceptLanguageOptOut": 1}}
+    ]
+  },
+  {
+    "id": "busqueda-nube", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Que el buscador no mire en tu nube",
+    "descripcion": "El buscador de Windows deja de consultar OneDrive, Outlook y otras cuentas.",
+    "efecto": "Los archivos que solo están en la nube no saldrán en el buscador de Windows.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "valores": {"AllowCloudSearch": 0}}
+    ]
+  },
+  {
+    "id": "copilot-app", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Desinstalar Copilot",
+    "descripcion": "Quita la app Copilot de tu usuario. Es el método que funciona hoy, porque la directiva antigua no afecta a la app nueva.",
+    "efecto": "Puedes volver a instalarla desde Microsoft Store. Se borran los datos locales de la app.",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+    "cambios": [
+      {"app": "Microsoft.Copilot"}
+    ]
+  },
+  {
+    "id": "copilot-windows", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar Copilot de la barra de tareas",
+    "descripcion": "Oculta el botón y desactiva el panel antiguo de Copilot.",
+    "efecto": "Microsoft marca esta directiva como obsoleta. En versiones recientes úsala junto con «Desinstalar Copilot».",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "valores": {"TurnOffWindowsCopilot": 1}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"ShowCopilotButton": 0}}
+    ]
+  },
+  {
+    "id": "recall", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "equipo",
+    "titulo": "Bloquear Recall",
+    "descripcion": "Impide que Windows guarde capturas de lo que haces en pantalla.",
+    "efecto": "Si ya usabas Recall, se borran las capturas guardadas y no se recuperan al revertir. Solo afecta a equipos Copilot+.",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "valores": {"AllowRecallEnablement": 0, "DisableAIDataAnalysis": 1}}
+    ]
+  },
+  {
+    "id": "click-to-do", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Desactivar «Hacer clic para»",
+    "descripcion": "Quita las acciones de IA que aparecen sobre texto e imágenes en pantalla.",
+    "efecto": "Microsoft documenta esta directiva para versiones Insider, así que en otras puede no tener efecto.",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "valores": {"DisableClickToDo": 1}}
+    ]
+  },
+  {
+    "id": "ia-bloc-paint", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Quitar la IA de Paint y del Bloc de notas",
+    "descripcion": "Desactiva reescribir textos, generar imágenes y rellenar con IA.",
+    "efecto": "También se desactiva «Quitar fondo» en Paint.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad", "valores": {"DisableAIFeatures": 1}},
+      {"reg": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "valores": {"DisableCocreator": 1, "DisableGenerativeFill": 1, "DisableImageCreator": 1, "DisableGenerativeErase": 1, "DisableRemoveBackground": 1}}
+    ]
+  },
+  {
+    "id": "servicio-ia", "categoria": "Copilot e IA", "riesgo": "moderado", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Que el servicio de IA no arranque solo",
+    "descripcion": "El servicio WSAIFabricSvc pasa a inicio manual y solo se abre si una app lo pide.",
+    "efecto": "Las funciones de IA de equipos Copilot+ pueden tardar más o fallar.",
+    "cambios": [
+      {"servicio": "WSAIFabricSvc", "inicio": "manual"}
+    ]
+  },
+  {
+    "id": "edge-copilot", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Quitar Copilot y la IA de Edge",
+    "descripcion": "Oculta el botón de Copilot, la barra lateral, la ayuda para redactar y los modelos de IA locales.",
+    "efecto": "Pierdes también las demás herramientas de la barra lateral. Edge mostrará «Administrado por tu organización».",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/hubssidebarenabled",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"HubsSidebarEnabled": 0, "Microsoft365CopilotChatIconEnabled": 0, "CopilotNewTabPageEnabled": 0, "ComposeInlineEnabled": 0, "GenAILocalFoundationalModelSettings": 1}}
+    ]
+  },
+  {
+    "id": "chrome-ia", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "chrome",
+    "titulo": "Quitar la IA de Google Chrome",
+    "descripcion": "Desactiva Gemini, el modo IA, «Ayúdame a escribir» y el modelo que Chrome descarga en tu disco.",
+    "efecto": "Chrome mostrará «Tu organización gestiona tu navegador».",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome", "valores": {"GeminiSettings": 1, "AIModeSettings": 1, "GenAILocalFoundationalModelSettings": 1, "HelpMeWriteSettings": 2, "HistorySearchSettings": 2, "TabCompareSettings": 2}}
+    ]
+  },
+  {
+    "id": "office-copilot", "categoria": "Copilot e IA", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Quitar Copilot de Word, Excel, PowerPoint y OneNote",
+    "descripcion": "Desactiva Copilot dentro de las apps de Office.",
+    "efecto": "No podrás usar Copilot en Office, aunque lo pagues.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Options", "valores": {"EnableCopilot": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Options", "valores": {"EnableCopilot": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\Options", "valores": {"Enable Copilot in Settings": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Copilot", "valores": {"CopilotEnabled": 0, "CopilotNotebooksEnabled": 0, "CopilotSkittleEnabled": 0}}
+    ]
+  },
+  {
+    "id": "edge-predeterminado", "categoria": "Microsoft Edge", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Que Edge deje de pedir ser el predeterminado",
+    "descripcion": "Quita la comprobación al abrir Edge y la campaña para cambiar tu navegador y buscador.",
+    "efecto": "No pierdes ninguna función. Edge mostrará «Administrado por tu organización».",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/defaultbrowsersettingscampaignenabled",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"DefaultBrowserSettingEnabled": 0, "DefaultBrowserSettingsCampaignEnabled": 0}}
+    ]
+  },
+  {
+    "id": "edge-avisos", "categoria": "Microsoft Edge", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Quitar avisos, bienvenida y recomendaciones de Edge",
+    "descripcion": "Sin pantalla de bienvenida, ventanas de consejos, encuestas, Rewards, compras ni promociones.",
+    "efecto": "Pierdes el comparador de precios y los cupones de Edge.",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/showrecommendationsenabled",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"HideFirstRunExperience": 1, "ShowRecommendationsEnabled": 0, "SpotlightExperiencesAndRecommendationsEnabled": 0, "UserFeedbackAllowed": 0, "ShowMicrosoftRewards": 0, "EdgeShoppingAssistantEnabled": 0, "MicrosoftEdgeInsiderPromotionEnabled": 0, "AddressBarTrendingSuggestEnabled": 0, "WalletDonationEnabled": 0, "ShowAcrobatSubscriptionButton": 0}}
+    ]
+  },
+  {
+    "id": "edge-noticias", "categoria": "Microsoft Edge", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Quitar las noticias de la pestaña nueva",
+    "descripcion": "La pestaña nueva de Edge abre sin contenido de Microsoft ni carga anticipada.",
+    "efecto": "Pierdes las noticias y el tiempo en esa página.",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/newtabpagecontentenabled",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"NewTabPageContentEnabled": 0, "NewTabPagePrerenderEnabled": 0}}
+    ]
+  },
+  {
+    "id": "edge-segundo-plano", "categoria": "Microsoft Edge", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Que Edge no se quede abierto en segundo plano",
+    "descripcion": "Desactiva el arranque anticipado y los procesos que siguen activos al cerrar Edge.",
+    "efecto": "Edge tarda un poco más en abrir. Sus extensiones no te avisan con el navegador cerrado.",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/startupboostenabled",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"StartupBoostEnabled": 0, "BackgroundModeEnabled": 0}}
+    ]
+  },
+  {
+    "id": "edge-telemetria", "categoria": "Microsoft Edge", "riesgo": "seguro", "recomendado": true, "reinicio": "edge",
+    "titulo": "Reducir la telemetría de Edge",
+    "descripcion": "Edge no envía datos opcionales de uso ni usa tu historial para personalizar anuncios y noticias.",
+    "efecto": "No pierdes ninguna función importante.",
+    "fuente": "https://learn.microsoft.com/deployedge/microsoft-edge-browser-policies/diagnosticdata",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "valores": {"DiagnosticData": 0, "PersonalizationReportingEnabled": 0}}
+    ]
+  },
+  {
+    "id": "anuncios-inicio", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar anuncios y sugerencias del menú Inicio",
+    "descripcion": "Sin apps promocionadas ni avisos sobre tu cuenta de Microsoft.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"Start_IrisRecommendations": 0, "Start_AccountNotifications": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valores": {"SubscribedContent-338388Enabled": 0, "SystemPaneSuggestionsEnabled": 0}}
+    ]
+  },
+  {
+    "id": "consejos-windows", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar consejos y pantallas de «termina de configurar»",
+    "descripcion": "Windows deja de interrumpirte con consejos, ofertas y recordatorios de configuración.",
+    "efecto": "Tampoco verás los consejos útiles ni el recordatorio de copia de seguridad.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valores": {"SubscribedContent-310093Enabled": 0, "SubscribedContent-338389Enabled": 0, "SubscribedContent-338393Enabled": 0, "SubscribedContent-353694Enabled": 0, "SubscribedContent-353696Enabled": 0, "SoftLandingEnabled": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "valores": {"ScoobeSystemSettingEnabled": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested", "valores": {"Enabled": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.BackupReminder", "valores": {"Enabled": 0}}
+    ]
+  },
+  {
+    "id": "apps-silenciosas", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Impedir que se instalen apps promocionadas",
+    "descripcion": "Windows no añade por su cuenta juegos ni apps de terceros.",
+    "efecto": "No pierdes ninguna función. No quita las apps que ya tienes.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valores": {"SilentInstalledAppsEnabled": 0, "PreInstalledAppsEnabled": 0, "OemPreInstalledAppsEnabled": 0}}
+    ]
+  },
+  {
+    "id": "anuncios-explorador", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar anuncios del Explorador de archivos",
+    "descripcion": "Sin promociones de OneDrive ni Microsoft 365 en las carpetas.",
+    "efecto": "OneDrive tampoco mostrará sus avisos dentro del Explorador.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"ShowSyncProviderNotifications": 0}}
+    ]
+  },
+  {
+    "id": "busqueda-web", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar Bing del buscador de Windows",
+    "descripcion": "El menú Inicio busca solo en tu equipo, sin resultados web ni imágenes destacadas.",
+    "efecto": "Ya no podrás buscar en internet desde el menú Inicio.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "valores": {"DisableSearchBoxSuggestions": 1}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "valores": {"IsDynamicSearchBoxEnabled": 0}}
+    ]
+  },
+  {
+    "id": "consejos-bloqueo", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar consejos de la pantalla de bloqueo",
+    "descripcion": "Sin datos curiosos ni sugerencias sobre la imagen.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valores": {"SubscribedContent-338387Enabled": 0, "RotatingLockScreenOverlayEnabled": 0}}
+    ]
+  },
+  {
+    "id": "anuncios-configuracion", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar anuncios de Microsoft 365 en Configuración",
+    "descripcion": "La página principal de Configuración deja de ofrecerte suscripciones.",
+    "efecto": "Tampoco verás ahí avisos sobre tu cuenta de Microsoft.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "valores": {"DisableConsumerAccountStateContent": 1}}
+    ]
+  },
+  {
+    "id": "sugerencias-tienda", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar apps de la Tienda al buscar",
+    "descripcion": "El buscador no propone instalar apps de Microsoft Store.",
+    "efecto": "Para instalar apps tendrás que abrir la Tienda.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "valores": {"IsStoreSuggestionsEnabled": 0}}
+    ]
+  },
+  {
+    "id": "widgets", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Desactivar los widgets",
+    "descripcion": "Quita el panel de noticias y el tiempo de la barra de tareas y de la pantalla de bloqueo.",
+    "efecto": "Pierdes el acceso rápido al tiempo y las noticias. Las versiones recientes de Windows suelen rechazar este cambio: si falla, quítalos en Configuración > Personalización > Barra de tareas.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh", "valores": {"AllowNewsAndInterests": 0}}
+    ]
+  },
+  {
+    "id": "apps-fabricante", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Impedir apps de fabricantes al conectar dispositivos",
+    "descripcion": "Conectar un ratón o teclado ya no instala su programa por sorpresa.",
+    "efecto": "Si quieres esa app, tendrás que descargarla de la web del fabricante.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata", "valores": {"PreventDeviceMetadataFromNetwork": 1}}
+    ]
+  },
+  {
+    "id": "brave-extras", "categoria": "Anuncios y avisos", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Quitar los extras de Brave",
+    "descripcion": "Desactiva la cartera, las recompensas, la VPN, las noticias, Talk y la IA del navegador Brave.",
+    "efecto": "Si guardas criptomonedas en la cartera de Brave, copia antes sus palabras de recuperación. Brave mostrará que está administrado.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave", "valores": {"BraveWalletDisabled": 1, "BraveRewardsDisabled": 1, "BraveVPNDisabled": 1, "BraveNewsDisabled": 1, "BraveTalkDisabled": 1, "BraveAIChatEnabled": 0}}
+    ]
+  },
+  {
+    "id": "icono-spotlight", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Quitar el icono «Más información sobre esta imagen»",
+    "descripcion": "Desaparece del escritorio cuando usas fondos de Contenido destacado.",
+    "efecto": "No pierdes ninguna función. El fondo sigue cambiando.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "valores": {"{2cc5ca98-6485-489a-920e-b3e88a6ccce3}": 1}}
+    ]
+  },
+  {
+    "id": "inicio-recomendaciones", "categoria": "Anuncios y avisos", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Ocultar «Recomendaciones» del menú Inicio",
+    "descripcion": "Deja más sitio para tus apps ancladas.",
+    "efecto": "No verás tus archivos recientes en el menú Inicio. Algunas ediciones de Windows ignoran este ajuste.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "valores": {"HideRecommendedSection": 1}}
+    ]
+  },
+  {
+    "id": "reinicio-automatico", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Que Windows Update no reinicie mientras lo usas",
+    "descripcion": "Las actualizaciones se instalan, pero Windows no reinicia con tu sesión abierta.",
+    "efecto": "Acuérdate de reiniciar: algunos parches de seguridad no protegen hasta entonces.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "valores": {"NoAutoRebootWithLoggedOnUsers": 1, "AUOptions": 4}}
+    ]
+  },
+  {
+    "id": "retraso-inicio", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "equipo",
+    "titulo": "Abrir antes los programas de inicio",
+    "descripcion": "Quita la espera que Windows añade antes de abrir tus programas al arrancar.",
+    "efecto": "En equipos lentos, los primeros segundos pueden ir más cargados.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "valores": {"Startupdelayinmsec": 0, "WaitForIdleState": 0}}
+    ]
+  },
+  {
+    "id": "finalizar-tarea", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Añadir «Finalizar tarea» a la barra de tareas",
+    "descripcion": "Cierra un programa bloqueado con clic derecho en su icono.",
+    "efecto": "Al finalizar una tarea se pierde lo que no hayas guardado.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "valores": {"TaskbarEndTask": 1}}
+    ]
+  },
+  {
+    "id": "extensiones", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Mostrar las extensiones de los archivos",
+    "descripcion": "Verás «foto.jpg.exe» en vez de «foto.jpg». Ayuda a detectar virus.",
+    "efecto": "Al cambiar un nombre, no borres la extensión.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"HideFileExt": 0}}
+    ]
+  },
+  {
+    "id": "transparencia", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "si": "modesto", "reinicio": "ninguno",
+    "titulo": "Quitar las transparencias",
+    "descripcion": "Reduce un poco el trabajo de la tarjeta gráfica. Se nota sobre todo en equipos modestos.",
+    "efecto": "La barra de tareas y los menús se ven opacos.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "valores": {"EnableTransparency": 0}}
+    ]
+  },
+  {
+    "id": "optimizacion-entrega", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "No compartir actualizaciones con otros equipos",
+    "descripcion": "Windows no usa tu conexión para enviar actualizaciones a otras personas.",
+    "efecto": "Si tienes varios equipos en casa, cada uno descargará sus actualizaciones.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "valores": {"DODownloadMode": 0}}
+    ]
+  },
+  {
+    "id": "inicio-rapido", "categoria": "Rendimiento y sistema", "riesgo": "moderado", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Desactivar el inicio rápido",
+    "descripcion": "Cada apagado es completo. Ayuda si el equipo falla al encender o si usas también Linux.",
+    "efecto": "El equipo puede tardar más en arrancar. No mejora la velocidad.",
+    "cambios": [
+      {"reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "valores": {"HiberbootEnabled": 0}}
+    ]
+  },
+  {
+    "id": "actualizaciones-automaticas", "categoria": "Rendimiento y sistema", "riesgo": "inseguro", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Desactivar las actualizaciones automáticas",
+    "descripcion": "Windows no descarga nada hasta que tú pulsas «Buscar actualizaciones».",
+    "efecto": "Si lo olvidas, tu equipo queda sin parches de seguridad y expuesto a ataques conocidos.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "valores": {"NoAutoUpdate": 1}}
+    ]
+  },
+  {
+    "id": "segundo-plano", "categoria": "Rendimiento y sistema", "riesgo": "moderado", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Impedir que las apps de la Tienda sigan en segundo plano",
+    "descripcion": "Las apps de Microsoft Store solo trabajan cuando las abres.",
+    "efecto": "No te llegarán avisos de correo, alarmas ni mensajes de esas apps mientras estén cerradas.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "valores": {"LetAppsRunInBackground": 2}}
+    ]
+  },
+  {
+    "id": "controladores", "categoria": "Rendimiento y sistema", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Que Windows Update no cambie tus controladores",
+    "descripcion": "Evita que sustituya el controlador de tu tarjeta gráfica o de sonido.",
+    "efecto": "Tendrás que actualizar tú los controladores, incluidos sus arreglos de seguridad.",
+    "fuente": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-update",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "valores": {"ExcludeWUDriversInQualityUpdate": 1}}
+    ]
+  },
+  {
+    "id": "wpbt", "categoria": "Rendimiento y sistema", "riesgo": "moderado", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Bloquear programas que instala la placa base",
+    "descripcion": "Algunos fabricantes usan la BIOS para instalar su programa en cada Windows nuevo.",
+    "efecto": "Puede dejar de funcionar la utilidad del fabricante o un antirrobo incluido en la BIOS.",
+    "cambios": [
+      {"reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager", "valores": {"DisableWpbtExecution": 1}}
+    ]
+  },
+  {
+    "id": "menu-rapido", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
+    "titulo": "Abrir los menús más rápido",
+    "descripcion": "Reduce de 400 a 100 milisegundos la espera de los submenús clásicos.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Control Panel\\Desktop", "valores": {"MenuShowDelay": "100"}, "acepta": {"MenuShowDelay": ["0", "10", "20", "50"]}}
+    ]
+  },
+  {
+    "id": "animaciones", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "si": "modesto", "reinicio": "sesion",
+    "titulo": "Quitar animaciones de ventanas",
+    "descripcion": "Las ventanas y la barra de tareas responden sin efectos.",
+    "efecto": "Windows se ve menos fluido.",
+    "cambios": [
+      {"reg": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "valores": {"MinAnimate": "0"}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"TaskbarAnimations": 0}}
+    ]
+  },
+  {
+    "id": "rutas-largas", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "equipo",
+    "titulo": "Permitir rutas de archivo largas",
+    "descripcion": "Evita errores con carpetas de más de 260 caracteres en los programas compatibles.",
+    "efecto": "No pierdes ninguna función.",
+    "fuente": "https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation",
+    "cambios": [
+      {"reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "valores": {"LongPathsEnabled": 1}}
+    ]
+  },
+  {
+    "id": "actualizaciones-anticipadas", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "No recibir novedades de Windows antes de tiempo",
+    "descripcion": "Las funciones nuevas llegan cuando ya las ha recibido todo el mundo. Los parches de seguridad siguen llegando igual.",
+    "efecto": "Tardarás más en ver las funciones nuevas.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "valores": {"IsContinuousInnovationOptedIn": 0}}
+    ]
+  },
+  {
+    "id": "explorador-precarga", "categoria": "Rendimiento y sistema", "riesgo": "seguro", "recomendado": true, "si": "modesto", "reinicio": "sesion",
+    "titulo": "No cargar el Explorador antes de abrirlo",
+    "descripcion": "Libera la memoria que Windows reserva para abrir el Explorador más rápido.",
+    "efecto": "El Explorador puede tardar un poco más en abrirse la primera vez.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"ShouldPrelaunchFileExplorer": 0}}
+    ]
+  },
+  {
+    "id": "red-suspension", "categoria": "Rendimiento y sistema", "riesgo": "moderado", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Cortar internet mientras el equipo duerme",
+    "descripcion": "Evita que un portátil gaste batería o se caliente en la mochila.",
+    "efecto": "No llegarán mensajes ni descargas mientras duerme. Solo afecta a equipos con suspensión moderna.",
+    "cambios": [
+      {"reg": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9", "valores": {"ACSettingIndex": 0, "DCSettingIndex": 0}}
+    ]
+  },
+  {
+    "id": "captura-juegos", "categoria": "Juegos", "riesgo": "seguro", "recomendado": true, "si": "sin-xbox", "reinicio": "sesion",
+    "titulo": "Desactivar la grabación de juegos en segundo plano",
+    "descripcion": "Apaga la captura de Xbox Game Bar, que puede restar rendimiento al jugar.",
+    "efecto": "No podrás grabar partidas con Game Bar. Otros grabadores siguen funcionando.",
+    "cambios": [
+      {"reg": "HKCU\\System\\GameConfigStore", "valores": {"GameDVR_Enabled": 0}},
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "valores": {"AppCaptureEnabled": 0}}
+    ]
+  },
+  {
+    "id": "integridad-memoria", "categoria": "Juegos", "riesgo": "inseguro", "vanguard": true, "recomendado": false, "reinicio": "equipo",
+    "titulo": "Desactivar la integridad de memoria",
+    "descripcion": "Puede dar más fotogramas en algunos juegos y equipos.",
+    "efecto": "Quitas una protección contra virus que atacan el núcleo de Windows. Vanguard (Valorant y League of Legends) puede exigirla para dejarte jugar.",
+    "cambios": [
+      {"reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "valores": {"Enabled": 0}}
+    ]
+  },
+  {
+    "id": "modo-juego", "categoria": "Juegos", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Activar el modo de juego",
+    "descripcion": "Windows da prioridad al juego y no instala controladores mientras juegas.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\GameBar", "valores": {"AutoGameModeEnabled": 1}}
+    ]
+  },
+  {
+    "id": "aceleracion-raton", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Quitar la aceleración del ratón",
+    "descripcion": "El puntero recorre siempre la misma distancia. Ayuda a apuntar en juegos.",
+    "efecto": "Al principio el ratón se sentirá distinto.",
+    "cambios": [
+      {"reg": "HKCU\\Control Panel\\Mouse", "valores": {"MouseSpeed": "0", "MouseThreshold1": "0", "MouseThreshold2": "0"}}
+    ]
+  },
+  {
+    "id": "teclas-especiales", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Quitar el aviso al pulsar Mayús cinco veces",
+    "descripcion": "No interrumpe tus partidas con la ventana de teclas especiales.",
+    "efecto": "Si usas teclas especiales por accesibilidad, no lo marques.",
+    "cambios": [
+      {"reg": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "valores": {"Flags": "506"}}
+    ]
+  },
+  {
+    "id": "hags", "categoria": "Juegos", "riesgo": "moderado", "recomendado": false, "reinicio": "equipo",
+    "titulo": "Programación de GPU por hardware",
+    "descripcion": "La tarjeta gráfica organiza su propia memoria. Hace falta para generar fotogramas con DLSS.",
+    "efecto": "En algunos equipos causa tirones. Requiere una tarjeta compatible.",
+    "cambios": [
+      {"reg": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "valores": {"HwSchMode": 2}}
+    ]
+  },
+  {
+    "id": "mando-gamebar", "categoria": "Juegos", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Que el mando no abra la barra de juegos",
+    "descripcion": "El botón central del mando deja de abrir Xbox Game Bar.",
+    "efecto": "Tendrás que abrir la barra con Windows + G.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\GameBar", "valores": {"UseNexusForGameBarEnabled": 0}}
+    ]
+  },
+  {
+    "id": "svc-demo", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Modo demostración de tiendas",
+    "descripcion": "Servicio para equipos en exposición. En casa no sirve de nada.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"servicio": "RetailDemo", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-registro-remoto", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Registro remoto",
+    "descripcion": "Permite a otros equipos cambiar tu Registro. Apagado estás más seguro.",
+    "efecto": "Solo lo necesitan algunos administradores de empresa.",
+    "cambios": [
+      {"servicio": "RemoteRegistry", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-mapas", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Mapas sin conexión",
+    "descripcion": "Mantiene al día los mapas descargados.",
+    "efecto": "Las apps que usen mapas de Windows sin conexión no podrán abrirlos.",
+    "cambios": [
+      {"servicio": "MapsBroker", "inicio": "deshabilitado"},
+      {"tarea": "\\Microsoft\\Windows\\Maps\\MapsUpdateTask"}
+    ]
+  },
+  {
+    "id": "svc-fax", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Fax",
+    "descripcion": "Envía y recibe faxes con un módem.",
+    "efecto": "No podrás usar un fax conectado a este equipo.",
+    "cambios": [
+      {"servicio": "Fax", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-insider", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "si": "sin-insider", "reinicio": "ninguno",
+    "titulo": "Programa Windows Insider",
+    "descripcion": "Solo hace falta para recibir versiones de prueba de Windows.",
+    "efecto": "No recibirás versiones Insider.",
+    "cambios": [
+      {"servicio": "wisvc", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-multimedia-red", "categoria": "Servicios", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Compartir música de Windows Media Player",
+    "descripcion": "Comparte la biblioteca del reproductor antiguo con otros equipos de la red.",
+    "efecto": "Una tele o consola no podrá abrir esa biblioteca.",
+    "cambios": [
+      {"servicio": "WMPNetworkSvc", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-sysmain", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "SysMain (carga anticipada de programas)",
+    "descripcion": "Prepara en memoria los programas que más usas. Apágalo solo si ves que ocupa el disco sin parar.",
+    "efecto": "Tus programas pueden abrir más lento, sobre todo con un disco duro. En un SSD apenas se nota. Microsoft recomienda no desactivarlo.",
+    "fuente": "https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services",
+    "cambios": [
+      {"servicio": "SysMain", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-busqueda", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Índice de búsqueda",
+    "descripcion": "Mantiene un índice de tus archivos y puede usar bastante disco en equipos lentos.",
+    "efecto": "Buscar archivos será mucho más lento y Outlook puede no encontrar correos.",
+    "cambios": [
+      {"servicio": "WSearch", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-impresion", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Cola de impresión",
+    "descripcion": "Apágalo solo si nunca imprimes.",
+    "efecto": "No podrás imprimir, ni siquiera con «Imprimir en PDF».",
+    "cambios": [
+      {"servicio": "Spooler", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-xbox", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Servicios de Xbox",
+    "descripcion": "Inicio de sesión, partidas guardadas y juego en red de Xbox.",
+    "efecto": "Dejarán de funcionar Game Pass, Minecraft y otros juegos con cuenta de Xbox.",
+    "cambios": [
+      {"servicio": "XblAuthManager", "inicio": "deshabilitado"},
+      {"servicio": "XblGameSave", "inicio": "deshabilitado"},
+      {"servicio": "XboxNetApiSvc", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-ubicacion", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Ubicación",
+    "descripcion": "Da tu posición a Windows y a las apps.",
+    "efecto": "Fallarán «Encontrar mi dispositivo», la zona horaria automática y las apps que usan tu ubicación.",
+    "cambios": [
+      {"servicio": "lfsvc", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "svc-errores", "categoria": "Servicios", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Informe de errores",
+    "descripcion": "Envía a Microsoft datos de los programas que se cierran por un fallo.",
+    "efecto": "Será más difícil averiguar por qué falla un programa. Microsoft recomienda no desactivarlo.",
+    "fuente": "https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services",
+    "cambios": [
+      {"servicio": "WerSvc", "inicio": "deshabilitado"}
+    ]
+  },
+  {
+    "id": "app-opiniones", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Centro de opiniones",
+    "descripcion": "App para enviar comentarios a Microsoft.",
+    "efecto": "Puedes volver a instalarla desde Microsoft Store.",
+    "cambios": [
+      {"app": "Microsoft.WindowsFeedbackHub"}
+    ]
+  },
+  {
+    "id": "app-noticias", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Noticias y El tiempo",
+    "descripcion": "Las dos apps de Microsoft con contenido de MSN.",
+    "efecto": "Puedes volver a instalarlas desde Microsoft Store.",
+    "cambios": [
+      {"app": "Microsoft.BingNews"},
+      {"app": "Microsoft.BingWeather"}
+    ]
+  },
+  {
+    "id": "app-solitario", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Solitario",
+    "descripcion": "Colección de juegos de cartas con anuncios.",
+    "efecto": "Puedes perder el progreso que no esté guardado en tu cuenta.",
+    "cambios": [
+      {"app": "Microsoft.MicrosoftSolitaireCollection"}
+    ]
+  },
+  {
+    "id": "app-clipchamp", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Clipchamp",
+    "descripcion": "Editor de vídeo de Microsoft.",
+    "efecto": "Puedes perder los proyectos guardados solo en este equipo.",
+    "cambios": [
+      {"app": "Clipchamp.Clipchamp"}
+    ]
+  },
+  {
+    "id": "app-office-hub", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Microsoft 365 Copilot",
+    "descripcion": "Portal de Microsoft 365. No es Word, Excel ni PowerPoint, que siguen instalados.",
+    "efecto": "Puedes volver a instalarla desde Microsoft Store.",
+    "cambios": [
+      {"app": "Microsoft.MicrosoftOfficeHub"}
+    ]
+  },
+  {
+    "id": "app-outlook", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Outlook nuevo",
+    "descripcion": "App de correo incluida en Windows. No quita el Outlook clásico de Office.",
+    "efecto": "Si es tu app de correo, tendrás que instalarla y configurar tus cuentas otra vez.",
+    "cambios": [
+      {"app": "Microsoft.OutlookForWindows"}
+    ]
+  },
+  {
+    "id": "app-teams", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Microsoft Teams",
+    "descripcion": "Chat y videollamadas.",
+    "efecto": "No la quites si la usas para clases o trabajo.",
+    "cambios": [
+      {"app": "MSTeams"}
+    ]
+  },
+  {
+    "id": "app-enlace-movil", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Enlace Móvil",
+    "descripcion": "Conecta tu teléfono con Windows.",
+    "efecto": "No verás las notificaciones, mensajes ni fotos de tu teléfono en el equipo.",
+    "cambios": [
+      {"app": "Microsoft.YourPhone"}
+    ]
+  },
+  {
+    "id": "app-devhome", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "Dev Home",
+    "descripcion": "Panel para programadores que Microsoft ya retiró.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"app": "Microsoft.Windows.DevHome"}
+    ]
+  },
+  {
+    "id": "app-linkedin", "categoria": "Apps incluidas", "riesgo": "seguro", "recomendado": true, "reinicio": "ninguno",
+    "titulo": "LinkedIn",
+    "descripcion": "App que viene promocionada en algunos equipos.",
+    "efecto": "Puedes usar LinkedIn en la web. Puedes volver a instalarla desde Microsoft Store.",
+    "cambios": [
+      {"app": "7EE7776C.LinkedInforWindows"}
+    ]
+  },
+  {
+    "id": "app-power-automate", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Power Automate",
+    "descripcion": "Crea tareas automáticas en tu equipo.",
+    "efecto": "Dejarán de ejecutarse los flujos que tengas creados.",
+    "cambios": [
+      {"app": "Microsoft.PowerAutomateDesktop"}
+    ]
+  },
+  {
+    "id": "app-todo", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Microsoft To Do",
+    "descripcion": "Lista de tareas.",
+    "efecto": "Las tareas siguen en tu cuenta, pero no te llegarán avisos aquí.",
+    "cambios": [
+      {"app": "Microsoft.Todos"}
+    ]
+  },
+  {
+    "id": "app-asistencia", "categoria": "Apps incluidas", "riesgo": "moderado", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Asistencia rápida",
+    "descripcion": "Permite que otra persona controle tu equipo a distancia. Los estafadores la usan mucho.",
+    "efecto": "Nadie de confianza podrá ayudarte con ella hasta que la instales otra vez.",
+    "cambios": [
+      {"app": "MicrosoftCorporationII.QuickAssist"}
+    ]
+  },
+  {
+    "id": "tema-oscuro", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Usar el tema oscuro",
+    "descripcion": "Windows y las apps compatibles se ven oscuros.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "valores": {"AppsUseLightTheme": 0, "SystemUsesLightTheme": 0}}
+    ]
+  },
+  {
+    "id": "barra-izquierda", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Barra de tareas a la izquierda",
+    "descripcion": "El botón Inicio vuelve a su sitio clásico.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"TaskbarAl": 0}}
+    ]
+  },
+  {
+    "id": "vista-tareas", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Ocultar el botón Vista de tareas",
+    "descripcion": "Deja más espacio en la barra de tareas.",
+    "efecto": "Puedes seguir abriéndola con Win + Tab.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"ShowTaskViewButton": 0}}
+    ]
+  },
+  {
+    "id": "buscador-icono", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Mostrar el buscador solo como icono",
+    "descripcion": "Cambia el cuadro de búsqueda de la barra de tareas por una lupa.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "valores": {"SearchboxTaskbarMode": 1}, "acepta": {"SearchboxTaskbarMode": [0]}}
+    ]
+  },
+  {
+    "id": "ultimo-clic", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Un clic abre la última ventana usada",
+    "descripcion": "Al pulsar un programa con varias ventanas, vuelves a la última.",
+    "efecto": "Para ver las miniaturas, deja el ratón encima del icono.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"LastActiveClick": 1}}
+    ]
+  },
+  {
+    "id": "este-equipo", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "ninguno",
+    "titulo": "Abrir el Explorador en «Este equipo»",
+    "descripcion": "Verás tus discos en vez de los archivos recientes.",
+    "efecto": "No pierdes ninguna función.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"LaunchTo": 1}}
+    ]
+  },
+  {
+    "id": "archivos-ocultos", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Mostrar los archivos ocultos",
+    "descripcion": "Verás las carpetas que Windows esconde.",
+    "efecto": "No borres archivos ocultos si no sabes qué son.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"Hidden": 1}}
+    ]
+  },
+  {
+    "id": "inicio-movil", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Quitar el panel del móvil del menú Inicio",
+    "descripcion": "Oculta la columna de Enlace Móvil.",
+    "efecto": "No verás la batería ni los mensajes del móvil en el menú Inicio.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe", "valores": {"IsEnabled": 0}}
+    ]
+  },
+  {
+    "id": "menu-clasico", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Recuperar el menú completo del clic derecho",
+    "descripcion": "Muestra todas las opciones sin pasar por «Mostrar más opciones».",
+    "efecto": "Pierdes el menú nuevo, con sus iconos de copiar y pegar.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "valores": {"": ""}},
+      {"reg": "HKCU\\Software\\Classes\\CLSID\\{51668040-5e31-4023-bbe3-149163bd80f1}\\InprocServer32", "valores": {"": ""}}
+    ]
+  },
+  {
+    "id": "explorador-galeria", "categoria": "Personalización", "riesgo": "seguro", "recomendado": false, "reinicio": "sesion",
+    "titulo": "Quitar Galería del Explorador",
+    "descripcion": "Desaparece del panel izquierdo.",
+    "efecto": "No pierdes fotos. Siguen en la carpeta Imágenes.",
+    "cambios": [
+      {"reg": "HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "valores": {"System.IsPinnedToNameSpaceTree": 0}}
+    ]
+  }
+]

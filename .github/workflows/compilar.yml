@@ -1,0 +1,19 @@
+name: Compilar
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas
+        shell: powershell
+        run: ./compilar.ps1 -Pruebas
+      - name: App
+        shell: powershell
+        run: ./compilar.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SinixZero
+          path: dist/SinixZero.exe

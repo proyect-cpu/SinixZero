@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Management;
+using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using Microsoft.Win32;
+
+namespace SinixZero
+{
+    /// <summary>
+    /// Recuerda cuándo vio bien cada ajuste por última vez. Así se sabe cuáles se deshicieron después y entre qué fechas.
+    /// Solo sirve para mostrar avisos: los valores originales están en Copia.
+    /// </summary>
+    public class Memoria
+    {
+        const string Ignorado = "ignorado";
+        readonly string clave;     // null: solo en memoria
+        readonly Dictionary<string, string> datos = new Dictionary<string, string>();
+
+        public Memoria(string sid)
+        {
+            if (sid == null) return;
+            clave = sid + @"\Software\SinixZero\Vistos";
+            using (var k = Registry.Users.OpenSubKey(clave))
+                if (k != null) foreach (var n in k.GetValueNames()) datos[n] = Convert.ToString(k.GetValue(n));
+        }
+
+        public DateTime? Visto(string id)
+        {
+            string v;
+            DateTime f;
+            return datos.TryGetValue(id, out v) && DateTime.TryParseExact(v, "s", CultureInfo.InvariantCulture, DateTimeStyles.None, out f) ? f : (DateTime?)null;
+        }
+
+        public void Ver(string id, DateTime cuando) { Guardar(id, cuando.ToString("s", CultureInfo.InvariantCulture)); }
+        public void Ignorar(string id) { Guardar(id, Ignorado); }
+
+        public void Olvidar(string id)
+        {
+            if (!datos.Remove(id) || clave == null) return;
+            using (var k = Registry.Users.CreateSubKey(clave)) k.DeleteValue(id, false);
+        }
+
+        void Guardar(string id, string valor)
+        {
+            datos[id] = valor;
+            if (clave == null) return;
+            using (var k = Registry.Users.CreateSubKey(clave)) k.SetValue(id, valor);
+        }
+    }
+
+    public class Actualizacion
+    {
+        public string Titulo { get; set; }
+        public DateTime Fecha;
+        public int Resultado, Error, Fallos;
+        public bool Bien { get { return Resultado == 2 || Resultado == 3; } }
+        public string RiesgoTexto { get { return Bien ? "Instalada" : "Falló"; } }
+        public string Cuando { get { return Fecha.ToString("d MMM yyyy, HH:mm", new CultureInfo("es-ES")) + (Bien && Fallos > 0 ? ". Falló antes " + (Fallos == 1 ? "una vez" : Fallos + " veces") : ""); } }
+        public string Motivo { get { return Bien ? null : WindowsUpdate.Explicar(Error); } }
+        public bool TieneMotivo { get { return !Bien; } }
+    }
+
+    public static class WindowsUpdate
+    {
+        /// <summary>Historial de Windows, de más nuevo a más viejo, sin las definiciones diarias del antivirus.</summary>
+        public static List<Actualizacion> Leer()
+        {
+            var l = new List<Actualizacion>();
+            dynamic sesion = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session"));
+            try
+            {
+                dynamic b = sesion.CreateUpdateSearcher();
+                int n = b.GetTotalHistoryCount();
+                if (n == 0) return l;
+                dynamic h = b.QueryHistory(0, Math.Min(n, 300));
+                for (int i = 0; i < (int)h.Count; i++)
+                {
+                    dynamic x = h.Item(i);
+                    if ((int)x.Operation != 1) continue;
+                    l.Add(new Actualizacion { Titulo = (string)x.Title, Fecha = ((DateTime)x.Date).ToLocalTime(), Resultado = (int)x.ResultCode, Error = (int)x.HResult });
+                }
+            }
+            finally { Marshal.ReleaseComObject(sesion); }
+            return Resumir(l);
+        }
+
+        /// <summary>Un reintento que acaba bien cuenta como instalada, no como fallo.</summary>
+        public static List<Actualizacion> Resumir(IEnumerable<Actualizacion> todas)
+        {
+            return todas.Where(x => !string.IsNullOrEmpty(x.Titulo) && !x.Titulo.Contains("KB2267602") && x.Resultado >= 2)
+                .GroupBy(x => x.Titulo)
+                .Select(g =>
+                {
+                    var o = g.OrderByDescending(x => x.Fecha).ToList();
+                    var ultima = o.FirstOrDefault(x => x.Bien) ?? o[0];
+                    ultima.Fallos = o.Count(x => !x.Bien);
+                    return ultima;
+                })
+                .OrderByDescending(x => x.Fecha).ToList();
+        }
+
+        /// <summary>Actualizaciones que entraron después de ver bien un ajuste. Es una sospecha, no una prueba.</summary>
+        public static List<Actualizacion> Sospechosas(IEnumerable<Actualizacion> historial, DateTime desde)
+        {
+            var l = historial.Where(x => x.Bien && x.Fecha > desde && !Regex.IsMatch(x.Titulo, "KB890830|KB4052623|KB5007651")).ToList();
+            // Las de Windows llevan su número de compilación entre paréntesis: (26300.10251).
+            var windows = l.Where(x => Regex.IsMatch(x.Titulo, @"\(\d{5}\.\d+\)")).ToList();
+            return windows.Count > 0 ? windows : l;
+        }
+
+        public static string Explicar(int error)
+        {
+            string codigo = "0x" + error.ToString("X8");
+            switch (codigo)
+            {
+                case "0x80240034": return "No se pudo descargar. Windows suele reintentarlo solo. " + codigo;
+                case "0x80240016": return "Había otra instalación en marcha. " + codigo;
+                case "0x80070070": return "Falta espacio en el disco. Prueba la sección Limpieza. " + codigo;
+                case "0x80073712":
+                case "0x800F081F": return "Hay archivos de Windows dañados. Prueba la sección Reparar. " + codigo;
+                case "0x800F0922": return "Falló la conexión o falta sitio en la partición de arranque. " + codigo;
+                default: return "Código " + codigo;
+            }
+        }
+    }
+
+    public class Requisito
+    {
+        public string Nombre, Ayuda;
+        public bool? Bien;         // null: Windows no lo dice
+    }
+
+    /// <summary>Lo que Riot pide para Vanguard. Fuente: support.riotgames.com, «Vanguard Security Requirements».</summary>
+    public static class Vanguard
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        struct InfoTpm { public uint Estructura, Version, Interfaz, Revision; }
+
+        [DllImport("tbs.dll")]
+        static extern uint Tbsi_GetDeviceInfo(uint tam, out InfoTpm info);
+
+        public static bool Instalado()
+        {
+            using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\vgk")) return k != null;
+        }
+
+        public static List<Requisito> Leer()
+        {
+            bool? vbs = null, hvci = null, iommu = null, tpm = null;
+            try
+            {
+                using (var b = new ManagementObjectSearcher(@"root\Microsoft\Windows\DeviceGuard", "SELECT * FROM Win32_DeviceGuard"))
+                    foreach (ManagementObject o in b.Get())
+                    {
+                        vbs = Convert.ToInt32(o["VirtualizationBasedSecurityStatus"]) == 2;
+                        hvci = Contiene(o["SecurityServicesRunning"], 2);
+                        iommu = Contiene(o["AvailableSecurityProperties"], 3);
+                    }
+            }
+            catch (ManagementException) { }
+            catch (COMException) { }
+            try
+            {
+                InfoTpm i;
+                tpm = Tbsi_GetDeviceInfo(16, out i) == 0 && i.Version == 2;
+            }
+            catch (DllNotFoundException) { }
+            object s = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled", null);
+            const string bios = "Se activa en la BIOS de tu placa.";
+            return new List<Requisito>
+            {
+                new Requisito { Nombre = "TPM 2.0", Bien = tpm, Ayuda = bios },
+                new Requisito { Nombre = "Arranque seguro (Secure Boot)", Bien = s == null ? (bool?)null : 1.Equals(s), Ayuda = bios },
+                new Requisito { Nombre = "Integridad de memoria (HVCI)", Bien = hvci, Ayuda = "Se activa en Seguridad de Windows, Aislamiento del núcleo." },
+                new Requisito { Nombre = "Seguridad basada en virtualización (VBS)", Bien = vbs, Ayuda = "Se activa junto con la integridad de memoria." },
+                new Requisito { Nombre = "Protección de memoria IOMMU", Bien = iommu, Ayuda = bios + " Suele llamarse VT-d o AMD-Vi." }
+            };
+        }
+
+        static bool Contiene(object lista, uint n)
+        {
+            var l = lista as uint[];
+            return l != null && l.Contains(n);
+        }
+    }
+}

@@ -1,0 +1,61 @@
+# SinixZero 0.6.0 beta 1
+
+Primera versión de prueba para Windows 11, creada por sinixmo. Funciona, pero **se ha probado en pocos equipos**: un PC con Windows 11 Home y dos equipos desechables de GitHub, con Windows 11 Enterprise (ARM) y Windows Server 2025. En el tuyo puede fallar algo que aquí no falló.
+
+## Antes de empezar
+
+1. Descomprime el `.zip` y abre `SinixZero.exe`. No se instala.
+2. Windows puede avisarte de que no conoce la app, porque **no está firmada**. Comprueba primero que el archivo coincide con su `SHA256`. Si no te convence, compílala tú con `compilar.ps1`.
+3. Para mirar sin cambiar nada, abre `SinixZero.exe --demo` desde una terminal.
+4. Deja marcado **Crear antes un punto de restauración** y haz copia de lo que no quieras perder.
+
+## Qué incluye
+
+- 99 ajustes con su nivel de riesgo, lo que pierdes con cada uno y un botón para deshacerlo.
+- Modos **Recomendado** y **Juego**, que protege lo que Vanguard necesita.
+- Limpieza de Windows, navegadores, juegos y programas. También archivos grandes, duplicados y desinstalación.
+- Aviso de los ajustes que cambiaron después de una actualización de Windows.
+- Control de los programas de inicio y reparaciones de Microsoft.
+- Liberación de memoria, con un modo en segundo plano que usa unos 17 MB y no puede pasar de 67. Viene apagado. También puede liberar al entrar en un juego y soltar lo que llevas 10 minutos sin usar. Un historial apunta cada vez.
+- La ventana ocupa de 60 a 75 MB y la rueda del ratón se desliza sin saltos.
+- Inicio con el procesador, la memoria y el disco en vivo, y lo siguiente que conviene hacer.
+
+## Qué se ha probado de verdad
+
+| Parte | Estado |
+| --- | --- |
+| Ajustes | 83 de 99 aplicados y deshechos en Windows, uno a uno y muchos a la vez, con los valores iguales al terminar |
+| Apps incluidas | 11 de 14 quitadas de verdad |
+| Limpieza | Unos 3,5 GB borrados. Historial, contraseñas y cookies quedaron iguales. En Temp borró la basura y respetó los trabajos de prueba |
+| Memoria en segundo plano | Con la RAM al 80 %, hizo que un programa en reposo soltara 4 GB a los 15 segundos. Se abre y se cierra bien, y no deja rastro al apagarlo |
+| Programas olvidados | En un PC con 16 GB en uso normal, soltó 750 MB él solo a los 15 minutos de abrirse |
+| Servicios de otros programas | Uno de prueba pasó de 540 MB a 0. No eligió ninguno de Windows |
+| Arranque, limpieza a fondo de la memoria y punto de restauración | Funcionan |
+| Reparaciones: disco, `DISM`, `sfc`, piezas antiguas de Windows Update, DNS y red | Terminan sin errores |
+
+La prueba de los ajustes confirma que el cambio se escribe, se reconoce y se deshace. No confirma que se note el efecto de cada uno.
+
+## Fallos conocidos
+
+- **Widgets:** Windows puede impedir que una app los quite. Si pasa, hazlo en Configuración > Personalización > Barra de tareas.
+- **Trabajos guardados en Temp:** la limpieza aparta las carpetas que parecen trabajos, pero mira el tipo de archivo. Uno poco común puede escaparse. Pulsa **Ver archivos** antes de borrar.
+
+## Sin probar todavía
+
+- Quitar las apps Copilot, LinkedIn y Power Automate, y desactivar el servicio de Fax. No estaban en ningún equipo de prueba.
+- Qué pasa tras reiniciar con los dos ajustes inseguros o con la red restablecida.
+- Liberar memoria al entrar en un juego: los equipos de prueba no avisan de la pantalla completa.
+- El segundo plano durante varios días seguidos o mientras juegas.
+- Windows 11 Pro, equipos de empresa y otras versiones.
+
+## Lo que no se puede deshacer
+
+- **Lo que borra Archivos sobrantes** no va a la papelera.
+- **Las apps que quites** hay que instalarlas otra vez, y pierden sus datos locales.
+- **Si borras** `C:\ProgramData\SinixZero\originales.json`, se pierde la copia con la que funciona **Deshacer**.
+
+## Si algo va mal
+
+1. Pulsa **Deshacer** en el ajuste.
+2. Si no basta, busca «Restaurar sistema» en Windows y elige el punto llamado **SinixZero**.
+3. Cuenta qué pasó en la pestaña **Issues** del proyecto, con tu versión de Windows y el nombre del ajuste.
