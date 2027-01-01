@@ -17,10 +17,10 @@ Made by <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="https:/
 ## What it does
 
 - **99 explained tweaks.** Each one shows what changes, what you lose, and whether it is safe, moderate or unsafe.
-- **Undo.** The original value is saved before every change. Removed apps have to be reinstalled.
+- **Undo, one by one or all at once.** The original value is saved before every change, and a before/after page shows each one. Removed apps have to be reinstalled.
 - **Disk cleanup.** Windows, browser, game and app leftovers, large files, duplicates and installed programs.
 - **Memory cleaner.** It only trims idle processes, never the app in front of you, and measures how long the gain lasts.
-- **Windows Update watch.** It tells you which tweaks were reverted after an update.
+- **Windows Update watch.** It tells you which tweaks were reverted after an update. With the background mode on, it also notifies you.
 - **Vanguard aware.** Game mode blocks the tweaks that Valorant and League of Legends may need.
 - **Light.** One `.exe` with no installer: about 76 MB when opened, 17 MB in the background.
 

@@ -13,7 +13,8 @@ Creado por <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="http
 ![Recorrido por SinixZero](docs/demo.webp)
 
 - **99 ajustes explicados.** Cada uno dice qué cambia, qué pierdes y si es seguro, moderado o inseguro.
-- **Se puede deshacer.** Guarda el valor original antes de cada cambio.
+- **Se puede deshacer, también todo de una vez.** Guarda el valor original antes de cada cambio y te enseña el antes y el después.
+- **Vigila.** Si una actualización de Windows deshace un ajuste, te avisa.
 - **Limpia el disco y la memoria**, y te enseña qué va a borrar antes de hacerlo.
 - **Pesa poco.** Es un solo `.exe`, sin instalar nada: unos 76 MB al abrirlo y 17 MB en segundo plano.
 
@@ -46,10 +47,10 @@ Creado por <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="http
 - **Inicio:** cuántas cosas te quedan para llegar a cero, el procesador, la memoria y el disco en vivo, y lo siguiente que conviene hacer.
 - **Ajustes:** telemetría, Copilot e IA, Edge, anuncios, rendimiento, juegos, servicios, apps y personalización.
 - **Windows Update:** qué ajustes se deshicieron, qué valor cambió y qué se instaló justo después de verlo bien por última vez. También muestra qué actualizaciones fallaron y por qué.
-- **Arranque:** apaga los programas que se abren con Windows.
+- **Arranque:** apaga los programas que se abren con Windows, también los de la Tienda.
 - **Limpieza:** borra restos de Windows, navegadores, juegos y programas. También encuentra archivos grandes, duplicados y programas que ocupan mucho.
 - **Memoria:** cómo se reparte la RAM, qué programa la ocupa y cuánto se gana al liberarla. Puede vigilarla en segundo plano con unos 17 MB.
-- **Reparar:** abre las herramientas de reparación de Microsoft.
+- **Reparar:** deshace todos los ajustes de una vez, guarda una página con cada valor de antes y de ahora, y abre las herramientas de reparación de Microsoft.
 
 ## Modos
 
@@ -84,7 +85,7 @@ El modo **Recomendado** marca los ajustes seguros que convienen en tu equipo. No
 2. Pulsa **Dejarlo en cero**, elige un perfil o marca ajustes uno a uno. **Ver qué cambia** muestra cada valor exacto.
 3. Acepta el permiso de administrador y pulsa **Aplicar**.
 
-Para volver atrás, pulsa **Deshacer** en el ajuste. SinixZero guarda el valor original antes de cada cambio en `C:\ProgramData\SinixZero\originales.json`. No borres ese archivo si quieres poder deshacer.
+Para volver atrás, pulsa **Deshacer** en el ajuste, o **Reparar > Deshacer todo**. SinixZero guarda el valor original antes de cada cambio en `C:\ProgramData\SinixZero\originales.json`. No borres ese archivo si quieres poder deshacer.
 
 Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otra vez desde Microsoft Store, y sus datos locales se pierden.
 
@@ -120,7 +121,7 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 - **Últimas liberaciones** apunta cuándo se liberó, cuánto y por qué.
 - **Liberar al entrar en un juego** lo hace una vez, cuando algo se pone a pantalla completa y queda menos de la mitad de la memoria. El juego no se toca. Necesita el segundo plano.
 - **La memoria de la gráfica integrada** sale aparte, en total y por programa. Está en la RAM, pero no se puede soltar: solo vuelve al cerrar el programa.
-- **Seguir en segundo plano** deja un icono junto al reloj aunque cierres la ventana, y se abre con Windows. Viene apagado.
+- **Seguir en segundo plano** deja un icono junto al reloj aunque cierres la ventana, y se abre con Windows. Dos veces al día, y nunca durante un juego, comprueba si algo deshizo tus ajustes y te avisa. Viene apagado.
 - Si un programa crece sin parar, te avisa: suele ser una fuga y solo se arregla reiniciándolo.
 
 Soltar un programa no lo cierra. Al volver a él puede tardar un momento, porque Windows recupera lo que necesita. Si te sobra memoria, liberar no acelera nada, y la app te lo dice.
@@ -153,6 +154,14 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 - **El desplazamiento**, con rueda o panel táctil, sigue a la pantalla: de 49 a 56 imágenes por segundo a 60 Hz en un portátil sin enchufar. Solo se dibuja la franja que aparece (`src/Rueda.cs`).
 - **Los cambios de página van a unas 120 imágenes por segundo**, porque los mueve el compositor de Windows (`src/Velo.cs`).
 - Las luces de Inicio se paran a los 6 segundos sin mover el ratón.
+
+## Atajos de teclado
+
+| Teclas | Qué hacen |
+| --- | --- |
+| `Ctrl` + `1` a `7` | Cambia de página |
+| `Ctrl` + `F` | Busca un ajuste, o un programa si estás en Programas |
+| `Esc` | Borra la búsqueda |
 
 ## Compilar
 

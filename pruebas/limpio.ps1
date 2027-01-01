@@ -121,6 +121,14 @@ if ($Parte -eq 'memoria') {
     else { Di "al entrar en un juego: sin probar, este equipo no avisa de la pantalla completa (estado $e)" }
     if (!$j.HasExited) { $j.Kill() }
     [SinixZero.Fondo]::Activar($false, $true); $c.Kill()
+    # El segundo plano comprueba los ajustes él solo a los 3 minutos.
+    $m = [SinixZero.Memoria]::new($sid); $falta = $cat | Where-Object { "$([SinixZero.Motor]::new($sis, [SinixZero.Copia]::new([NullString]::Value, $false)).EstadoDe($_))" -eq 'Pendiente' } | Select-Object -First 1; $m.Ver($falta.Id, (Get-Date).AddDays(-1))
+    $clave = 'HKCU:\Software\SinixZero'; Remove-ItemProperty $clave Avisados -ErrorAction SilentlyContinue
+    try { [SinixZero.Fondo]::Activar($true, $true) } catch { [SinixZero.Fondo]::Activar($true, $false) }
+    $visto = $null; for ($i = 0; $i -lt 230 -and !$visto; $i++) { Start-Sleep 1; $visto = (Get-ItemProperty $clave).PSObject.Properties['Avisados'].Value }
+    if ($visto -ne $falta.Id) { Fallo "el segundo plano no comprobó los ajustes: '$visto'" } else { Di "el segundo plano vio que falta $visto a los $i s" }
+    Start-Sleep 20; if (![SinixZero.Fondo]::Abierto) { Fallo 'el segundo plano se cerró al avisar' } else { Di "después del aviso: $(Mb ([SinixZero.Fondo]::Gasto()))" }
+    [SinixZero.Fondo]::Activar($false, $true); $m.Olvidar($falta.Id)
     Di "gráfica integrada: $(Mb ([SinixZero.Ram]::LeerGraficos([SinixZero.Ram]::Programas())))"
 }
 elseif ($Parte -eq 'ajustes') {

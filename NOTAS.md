@@ -1,6 +1,26 @@
-# SinixZero 0.6.0 beta 1
+# SinixZero 0.6.1 beta 1
 
-Primera versión de prueba para Windows 11, creada por sinixmo. Funciona, pero **se ha probado en pocos equipos**: un PC con Windows 11 Home y dos equipos desechables de GitHub, con Windows 11 Enterprise (ARM) y Windows Server 2025. En el tuyo puede fallar algo que aquí no falló.
+> **Si usas la 0.6.0, cámbiala por esta.** Al limpiar **Caché de internet de Windows**, la 0.6.0 podía borrar los adjuntos que abriste y editaste desde Outlook clásico sin guardarlos en otra carpeta. Esta versión ya no toca esa carpeta.
+
+## Novedades
+
+- **Deshacer todo** desde Reparar, y una página con cada valor de antes y de ahora para guardar o compartir.
+- **Aviso si algo deshace tus ajustes**, con el segundo plano encendido.
+- **Arranque** muestra también las apps de la Tienda.
+- Portadas nuevas: el cero se completa por piezas, una por cada cosa que arreglas, y el logo se cierra contigo.
+- Atajos de teclado y mejores nombres para los lectores de pantalla.
+
+## Fallos arreglados
+
+- La limpieza de Temp respeta más trabajos: archivos `.zip`, `.txt`, `.js`, `.css` y bases de datos.
+- Duplicados ya no cuenta como copia un enlace al mismo archivo, ni ofrece borrar piezas de programas. Comprueba otra vez la copia que se queda antes de borrar.
+- Dos ventanas de SinixZero a la vez ya no pueden pisarse los valores originales que permiten deshacer.
+- Si das el permiso de administrador con otra cuenta, las preferencias se guardan en la tuya.
+- Deshacer un servicio ya no lo enciende si estaba parado.
+
+## Lo básico
+
+Versión de prueba para Windows 11, creada por sinixmo. Funciona, pero **se ha probado en pocos equipos**: un PC con Windows 11 Home y dos equipos desechables de GitHub, con Windows 11 Enterprise (ARM) y Windows Server 2025. En el tuyo puede fallar algo que aquí no falló.
 
 ## Antes de empezar
 
@@ -30,6 +50,7 @@ Primera versión de prueba para Windows 11, creada por sinixmo. Funciona, pero *
 | Memoria en segundo plano | Con la RAM al 80 %, hizo que un programa en reposo soltara 4 GB a los 15 segundos. Se abre y se cierra bien, y no deja rastro al apagarlo |
 | Programas olvidados | En un PC con 16 GB en uso normal, soltó 750 MB él solo a los 15 minutos de abrirse |
 | Servicios de otros programas | Uno de prueba pasó de 540 MB a 0. No eligió ninguno de Windows |
+| Aviso de ajustes deshechos | Reconoció el ajuste cambiado, avisó una sola vez y no dio falsos avisos. Falta ver el globo en un equipo de diario |
 | Arranque, limpieza a fondo de la memoria y punto de restauración | Funcionan |
 | Reparaciones: disco, `DISM`, `sfc`, piezas antiguas de Windows Update, DNS y red | Terminan sin errores |
 
@@ -56,6 +77,6 @@ La prueba de los ajustes confirma que el cambio se escribe, se reconoce y se des
 
 ## Si algo va mal
 
-1. Pulsa **Deshacer** en el ajuste.
+1. Pulsa **Deshacer** en el ajuste, o **Reparar > Deshacer todo**.
 2. Si no basta, busca «Restaurar sistema» en Windows y elige el punto llamado **SinixZero**.
 3. Cuenta qué pasó en la pestaña **Issues** del proyecto, con tu versión de Windows y el nombre del ajuste.
