@@ -91,7 +91,7 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 
 ## Memoria
 
-![Memoria](memoria.png)
+![Memoria](memoria.webp)
 
 **Liberar memoria** mira un segundo qué procesos trabajan y suelta solo los que están en reposo. Lo decide proceso a proceso: una pestaña ocupada no impide soltar las otras veinte. Si SinixZero está abierto como administrador, además junta las páginas repetidas, compacta el Registro en memoria y guarda en disco lo pendiente. Después mide lo ganado, y a los 10 segundos comprueba cuánto dura.
 

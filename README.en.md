@@ -5,7 +5,6 @@
   <a href="https://github.com/proyect-cpu/SinixZero/releases"><img src="https://img.shields.io/github/v/release/proyect-cpu/SinixZero?include_prereleases&style=for-the-badge&label=beta&labelColor=0b1220&color=3b82f6" alt="Latest beta"></a>
   <img src="https://img.shields.io/badge/Windows-11-4d96ff?style=for-the-badge&labelColor=0b1220" alt="Windows 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7c6cff?style=for-the-badge&labelColor=0b1220" alt="MIT"></a>
-  <a href="https://github.com/proyect-cpu/SinixZero/stargazers"><img src="https://img.shields.io/github/stars/proyect-cpu/SinixZero?style=for-the-badge&label=%E2%98%85&labelColor=0b1220&color=f5b942" alt="Stars"></a>
 </p>
 
 <p align="center">
@@ -36,36 +35,36 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/ajustes.png"><img src="docs/ajustes.png" alt="99 explained tweaks"></a>
+      <a href="docs/ajustes.webp"><img src="docs/tarjeta-ajustes.webp" alt="99 explained tweaks"></a>
       <h3>99 explained tweaks</h3>
       <p>Telemetry, Copilot, Edge, ads, services, apps and games, with search and a risk filter: safe, moderate or unsafe.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/limpieza.png"><img src="docs/limpieza.png" alt="Deep cleaning"></a>
+      <a href="docs/limpieza.webp"><img src="docs/tarjeta-limpieza.webp" alt="Deep cleaning"></a>
       <h3>Deep cleaning</h3>
       <p>Windows, browsers, games, and even apps it has never heard of: it recognizes the shape of their cache. Large files and duplicates too.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/memoria.png"><img src="docs/memoria.png" alt="Honest memory cleaner"></a>
+      <a href="docs/memoria.webp"><img src="docs/tarjeta-memoria.webp" alt="Honest memory cleaner"></a>
       <h3>Honest memory cleaner</h3>
       <p>It tells you how much it will free, measures it again 10 seconds later, and says what it left alone and why.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/juego.png"><img src="docs/juego.png" alt="Game mode"></a>
+      <a href="docs/juego.webp"><img src="docs/tarjeta-juego.webp" alt="Game mode"></a>
       <h3>Game mode</h3>
       <p>While you play, background apps go into efficiency mode, and back to normal when you quit. Vanguard, calls and recording are left alone.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/update.png"><img src="docs/update.png" alt="Windows Update watch"></a>
+      <a href="docs/update.webp"><img src="docs/tarjeta-update.webp" alt="Windows Update watch"></a>
       <h3>Windows Update watch</h3>
       <p>If an update reverts a tweak, you see which one, which value changed and what was installed.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/reparar.png"><img src="docs/reparar.png" alt="Undo anything"></a>
+      <a href="docs/reparar.webp"><img src="docs/tarjeta-reparar.webp" alt="Undo anything"></a>
       <h3>Undo anything</h3>
       <p>The original value is saved before each change. Undo one tweak or all of them. Removed apps must be reinstalled from the Store.</p>
     </td>

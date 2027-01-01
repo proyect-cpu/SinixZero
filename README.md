@@ -5,7 +5,6 @@
   <a href="https://github.com/proyect-cpu/SinixZero/releases"><img src="https://img.shields.io/github/v/release/proyect-cpu/SinixZero?include_prereleases&style=for-the-badge&label=beta&labelColor=0b1220&color=3b82f6" alt="Última beta"></a>
   <img src="https://img.shields.io/badge/Windows-11-4d96ff?style=for-the-badge&labelColor=0b1220" alt="Windows 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-7c6cff?style=for-the-badge&labelColor=0b1220" alt="MIT"></a>
-  <a href="https://github.com/proyect-cpu/SinixZero/stargazers"><img src="https://img.shields.io/github/stars/proyect-cpu/SinixZero?style=for-the-badge&label=%E2%98%85&labelColor=0b1220&color=f5b942" alt="Estrellas"></a>
 </p>
 
 <p align="center">
@@ -43,36 +42,36 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/ajustes.png"><img src="docs/ajustes.png" alt="99 ajustes explicados"></a>
+      <a href="docs/ajustes.webp"><img src="docs/tarjeta-ajustes.webp" alt="99 ajustes explicados"></a>
       <h3>99 ajustes explicados</h3>
       <p>Telemetría, Copilot, Edge, anuncios, servicios, apps y juegos. Con buscador y filtro por riesgo: seguro, moderado o inseguro.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/limpieza.png"><img src="docs/limpieza.png" alt="Limpieza a fondo"></a>
+      <a href="docs/limpieza.webp"><img src="docs/tarjeta-limpieza.webp" alt="Limpieza a fondo"></a>
       <h3>Limpieza a fondo</h3>
       <p>Windows, navegadores, juegos y programas que ni conoce: los reconoce por la forma de su caché. También archivos grandes y duplicados.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/memoria.png"><img src="docs/memoria.png" alt="Memoria que dice la verdad"></a>
+      <a href="docs/memoria.webp"><img src="docs/tarjeta-memoria.webp" alt="Memoria que dice la verdad"></a>
       <h3>Memoria que dice la verdad</h3>
       <p>Anuncia cuánto va a soltar, lo mide a los 10 segundos y te dice qué no tocó y por qué. Nunca el programa que tienes delante.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/juego.png"><img src="docs/juego.png" alt="Modo Juego"></a>
+      <a href="docs/juego.webp"><img src="docs/tarjeta-juego.webp" alt="Modo Juego"></a>
       <h3>Modo Juego</h3>
       <p>Mientras juegas, pone lo de fondo en modo eficiencia y lo devuelve al salir. Respeta Vanguard, las llamadas y lo que graba.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <a href="docs/update.png"><img src="docs/update.png" alt="Vigila Windows Update"></a>
+      <a href="docs/update.webp"><img src="docs/tarjeta-update.webp" alt="Vigila Windows Update"></a>
       <h3>Vigila Windows Update</h3>
       <p>Si una actualización deshace un ajuste, te enseña cuál, qué valor cambió y qué se instaló justo antes.</p>
     </td>
     <td width="50%" valign="top">
-      <a href="docs/reparar.png"><img src="docs/reparar.png" alt="Vuelve atrás cuando quieras"></a>
+      <a href="docs/reparar.webp"><img src="docs/tarjeta-reparar.webp" alt="Vuelve atrás cuando quieras"></a>
       <h3>Vuelve atrás cuando quieras</h3>
       <p>Guarda el valor original de cada cambio. Deshaz uno o todo de una vez, y compara el antes con el después.</p>
     </td>
@@ -83,9 +82,9 @@
 <summary><b>Más capturas</b>: Inicio, Arranque y tema claro</summary>
 <br>
 
-![Inicio](docs/inicio.png)
-![Arranque](docs/arranque.png)
-![Tema claro](docs/claro.png)
+![Inicio](docs/inicio.webp)
+![Arranque](docs/arranque.webp)
+![Tema claro](docs/claro.webp)
 
 </details>
 
@@ -93,7 +92,7 @@
 
 En un portátil con un Core Ultra 7 155H y 16 GB, sin enchufar.
 
-| | |
+| Qué | Cuánto |
 | --- | --- |
 | **Abrir la app** | De 0,9 a 1,6 segundos |
 | **Buscar entre los 99 ajustes** | Menos de 50 ms |
