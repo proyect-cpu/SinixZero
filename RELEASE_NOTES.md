@@ -1,10 +1,16 @@
-# SinixZero 0.7.0 beta 1
+# SinixZero 0.7.1 beta 1
 
 [Español](docs/NOTAS.md)
 
 > If you are on 0.6.0, please update. Cleaning "Windows internet cache" in that version could delete attachments opened and edited from classic Outlook.
 
-## What's new
+> Some antivirus programs flag SinixZero. VirusTotal showed [11 of 64](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) for 0.7.0, with generic names. I believe they are false positives and I'm reporting them. Don't turn off your antivirus to use it. [More about this](https://github.com/proyect-cpu/SinixZero#antivirus-warnings).
+
+## What's new in 0.7.1
+
+- The commands it sends to PowerShell, to remove apps and create the restore point, are no longer encoded and no longer bypass the execution policy. They did nothing hidden, but malware often does the same and it made the program look suspicious.
+
+## What's new in 0.7.0
 
 - The app is now in English too. It follows the language of Windows, and a button in the sidebar switches it. The command line also accepts English: `--apply recommended`.
 - Much lower memory use. On the same laptop, with the window idle, Task Manager went from 58 MB to between 8 and 17. After visiting every page it went from 85 to 11 MB, once you stop using it.

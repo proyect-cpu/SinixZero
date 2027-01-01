@@ -340,11 +340,12 @@ namespace SinixZero
                 + "$p = Get-ComputerRestorePoint | Select-Object -Last 1; if (-not $p -or $p.ConvertToDateTime($p.CreationTime) -lt (Get-Date).AddHours(-25)) { throw 'sin punto' }", 240000) == 0;
         }
 
-        static int PowerShell(string orden, int espera)
+        /// <summary>La orden va a la vista, para que tú, Windows y tu antivirus podáis leerla. Sin comillas dobles: las pone quien la envuelve.</summary>
+        public static int PowerShell(string orden, int espera)
         {
+            if (orden.Contains("\"")) throw new ArgumentException(orden);
             string completa = "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; try { " + orden + "; exit 0 } catch { exit 1 }";
-            return Ejecutar(@"WindowsPowerShell\v1.0\powershell.exe", "-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand "
-                + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(completa)), espera);
+            return Ejecutar(@"WindowsPowerShell\v1.0\powershell.exe", "-NoProfile -NonInteractive -Command \"" + completa + "\"", espera);
         }
 
         static int Ejecutar(string programa, string argumentos, int espera)

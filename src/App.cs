@@ -24,8 +24,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SinixZero")]
 [assembly: AssemblyDescription("Quita telemetría, Copilot, anuncios y servicios innecesarios de Windows 11")]
 [assembly: AssemblyProduct("SinixZero")]
-[assembly: AssemblyVersion("0.7.0.0")]
-[assembly: AssemblyInformationalVersion("0.7.0-beta.1")]
+[assembly: AssemblyVersion("0.7.1.0")]
+[assembly: AssemblyInformationalVersion("0.7.1-beta.1")]
 
 namespace SinixZero
 {

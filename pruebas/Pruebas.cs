@@ -740,6 +740,14 @@ static class Pruebas
             finally { Idioma.Poner("es"); }
         });
 
+        Prueba("las órdenes a PowerShell van a la vista y avisan si fallan", () =>
+        {
+            Cierto(SistemaWindows.PowerShell("if (@(Get-AppxPackage | Select-Object -First 1).Count -ne 1) { throw 'nada' }", 60000) == 0, "no ve las apps");
+            Cierto(SistemaWindows.PowerShell("$p = 1; if ($p -eq 1) { throw 'a propósito' }", 60000) == 1, "no avisa del fallo");
+            string src = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\src");
+            if (Directory.Exists(src)) foreach (var f in Directory.GetFiles(src, "*.cs")) Cierto(!System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(f), "-Enc|ExecutionPolicy|DownloadString", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "orden escondida en " + Path.GetFileName(f));
+        });
+
         Prueba("sin ventana solo aplica lo seguro, salvo que se pida", () =>
         {
             var m = new Motor(new SistemaSimulado(catalogo), new Copia(null, false));

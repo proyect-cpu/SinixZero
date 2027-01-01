@@ -90,6 +90,16 @@ Es normal desconfiar de un programa que pide permiso de administrador. Esto es l
 - Cada cambio en el código se [compila y se prueba a la vista](https://github.com/proyect-cpu/SinixZero/actions). Las pruebas aplican, deshacen y limpian de verdad en equipos desechables.
 - Se compila con lo que ya trae Windows, así que no tienes que fiarte de la descarga.
 
+### Avisos de antivirus
+
+Algunos antivirus marcan SinixZero. El 1 de enero de 2027, [VirusTotal](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) daba 11 de 64 para la versión 0.7.0, entre ellos Microsoft. Los nombres son genéricos («Variant», «ML», «Anomalous»), no un virus conocido. El Defender de mi PC analizó el mismo archivo y no encontró nada.
+
+Creo que son falsas alarmas. El programa es nuevo, no está firmado y cambia el Registro, los servicios y otros procesos, que es también lo que hace un virus. Lo estoy reclamando a los fabricantes, y la 0.7.1 deja de usar una orden de PowerShell codificada que no ayudaba.
+
+No desactives tu antivirus para usarlo. Si el tuyo lo bloquea y no lo tienes claro, espera, o lee el código y [compílalo tú](GUIA.md#compilar).
+
+### Pruebas
+
 Sigue siendo nuevo y se ha probado en pocos equipos. Si te funciona, o si no, [cuéntamelo](https://github.com/proyect-cpu/SinixZero/issues/new/choose).
 
 ## Cuánto gasta

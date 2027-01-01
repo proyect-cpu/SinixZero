@@ -90,6 +90,16 @@ It's reasonable to be wary of a program that asks for administrator rights, so h
 - Each change to the code is [built and tested in public](https://github.com/proyect-cpu/SinixZero/actions). The tests apply, undo and clean for real on throwaway machines.
 - It builds with the compiler that comes with Windows, so you don't have to take the download on faith.
 
+### Antivirus warnings
+
+Some antivirus programs flag SinixZero. On January 1, 2027, [VirusTotal](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) showed 11 of 64 for version 0.7.0, Microsoft among them. The names are generic ("Variant", "ML", "Anomalous") rather than a known virus. Defender on my own PC scanned the same file and found nothing.
+
+I believe these are false positives. The program is new, it isn't signed, and it changes the Registry, services and other processes, which is also what malware does. I'm reporting it to the vendors, and 0.7.1 stops using an encoded PowerShell command that didn't help.
+
+Don't turn off your antivirus to use it. If yours blocks the file and you aren't sure, wait, or read the source and [build it yourself](docs/GUIDE.md#building).
+
+### Testing
+
 It is still new and has been tested on few PCs. If it works on yours, or doesn't, [let me know](https://github.com/proyect-cpu/SinixZero/issues/new/choose).
 
 ## Resource use

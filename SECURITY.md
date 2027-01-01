@@ -29,4 +29,4 @@ Each release includes `SHA256SUMS.txt`. Compare it with your file:
 Get-FileHash .\SinixZero.exe -Algorithm SHA256
 ```
 
-The program isn't code-signed yet, so Windows may warn you the first time you open it.
+The program isn't code-signed yet, so Windows may warn you the first time you open it. Some antivirus programs also flag it. See [what is known about that](README.md#antivirus-warnings).

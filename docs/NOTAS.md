@@ -1,10 +1,16 @@
-# SinixZero 0.7.0 beta 1
+# SinixZero 0.7.1 beta 1
 
 [English](../RELEASE_NOTES.md)
 
 > Si usas la 0.6.0, actualiza. Al limpiar «Caché de internet de Windows», esa versión podía borrar adjuntos abiertos y editados desde Outlook clásico.
 
-## Novedades
+> Algunos antivirus marcan SinixZero. VirusTotal daba [11 de 64](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) para la 0.7.0, con nombres genéricos. Creo que son falsas alarmas y las estoy reclamando. No desactives tu antivirus para usarlo. [Más sobre esto](README.es.md#avisos-de-antivirus).
+
+## Novedades de la 0.7.1
+
+- Las órdenes que manda a PowerShell, para quitar apps y crear el punto de restauración, ya no van codificadas ni se saltan la política de ejecución. No escondían nada, pero es algo habitual en los virus y hacía sospechoso al programa.
+
+## Novedades de la 0.7.0
 
 - La app también está en inglés. Sigue el idioma de Windows y se cambia con un botón del menú. Las órdenes también valen en inglés: `--apply recommended`.
 - Gasta mucha menos memoria. En el mismo portátil, con la ventana quieta, el Administrador de tareas pasó de 58 MB a entre 8 y 17. Tras recorrer todas las páginas, de 85 a 11 MB cuando dejas de usarla.
