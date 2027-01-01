@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -79,6 +80,11 @@ namespace SinixZero
         static Rueda activa;     // mientras algo se desliza, los pasos son suyos
         /// <summary>Mientras algo se desliza, lo que no corre prisa espera.</summary>
         public static bool Moviendo { get { return activa != null; } }
+        /// <summary>Avisa al empezar y al parar, para que las animaciones de adorno descansen entre medias.</summary>
+        public static event Action Cambia;
+
+        /// <summary>Espera a que se pare lo que se está deslizando, para pintar entonces lo que haya llegado.</summary>
+        public static async Task Quieta() { while (Moviendo) await Task.Delay(40); }
 
         static Rueda Bajo(Window ventana, Point p)
         {
@@ -107,6 +113,7 @@ namespace SinixZero
             if (rueda) return;
             rueda = true;
             activa = this;
+            if (Cambia != null) Cambia();
             // Mientras se mueve no hace falta saber qué pasa bajo el cursor: averiguarlo costaba más que dibujar.
             if (Mouse.Captured == null) visor.CaptureMouse();
             reloj.Restart();
@@ -125,13 +132,40 @@ namespace SinixZero
             {
                 if (DwmFlush() != 0) Thread.Sleep(8);
                 visor.Dispatcher.Invoke(DispatcherPriority.Send, new Action(Paso));
+                if (rueda) visor.Dispatcher.Invoke(DispatcherPriority.Loaded, new Action(Dibujado));
             }
+        }
+
+        static readonly BindingFlags todos = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        static object canal;
+        static MethodInfo vaciar;
+        static bool buscado;
+
+        /// <summary>
+        /// Espera a que el paso anterior esté dibujado. Si al hilo de dibujo se le juntan dos, WPF deja de mover en bloque
+        /// y repinta la página entera: tres imágenes perdidas, que además hacen que se junten los siguientes.
+        /// </summary>
+        static void Dibujado()
+        {
+            try
+            {
+                if (!buscado)
+                {
+                    buscado = true;
+                    var t = typeof(Visual).Assembly.GetType("System.Windows.Media.MediaContext");
+                    var c = t.GetMethod("From", todos).Invoke(null, new object[] { Dispatcher.CurrentDispatcher });
+                    canal = t.GetProperty("Channel", todos).GetValue(c, null);
+                    vaciar = canal.GetType().GetMethod("SyncFlush", todos);
+                }
+                if (vaciar != null) vaciar.Invoke(canal, null);
+            }
+            catch (Exception) { vaciar = null; }     // sin esto solo se pierde suavidad
         }
 
         void Paso()
         {
             if (!rueda) return;
-            double ahora = reloj.Elapsed.TotalMilliseconds, ms = Math.Min(50, ahora - antes);
+            double ahora = reloj.Elapsed.TotalMilliseconds, ms = Math.Min(24, ahora - antes);     // tras una imagen lenta, un salto doble pediría pintar el doble
             antes = ahora;
             var p = PresentationSource.FromVisual(visor);
             if (p == null) { Parar(); return; }
@@ -152,7 +186,7 @@ namespace SinixZero
         void Parar()
         {
             rueda = false;
-            if (activa == this) activa = null;
+            if (activa == this) { activa = null; if (Cambia != null) Cambia(); }
             if (visor.IsMouseCaptured) visor.ReleaseMouseCapture();
             var m = visor.Content as Movil;
             if (m != null) m.Asentar();
@@ -280,7 +314,7 @@ namespace SinixZero
             mas = () =>
             {
                 if (c.ItemsSource != filas) return;     // ya se está mostrando otra lista
-                for (int n = 0; n < 3 && filas.Count < l.Count; n++) filas.Add(l[filas.Count]);
+                for (int n = Rueda.Moviendo ? 2 : 0; n < 3 && filas.Count < l.Count; n++) filas.Add(l[filas.Count]);
                 if (filas.Count == l.Count) return;
                 if (filas.Count < 100 || visor == null) { c.Dispatcher.BeginInvoke(DispatcherPriority.Background, mas); return; }
                 ScrollChangedEventHandler cerca = null;

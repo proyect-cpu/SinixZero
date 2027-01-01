@@ -150,7 +150,7 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 
 - **El segundo plano no puede pasar de 67 MB:** lo impide un límite de Windows. Si llegara a 50 MB, se cerraría y se abriría de nuevo. En un Windows 11 con procesador ARM usó 34 MB.
 - **La ventana se dibuja sin la tarjeta gráfica.** Con ella ocupaba entre 430 y 750 MB en esa pantalla. Tampoco carga su controlador, que WPF abre siempre: está en `src/app.manifest`.
-- **El desplazamiento**, con rueda o panel táctil, sigue a la pantalla: de 52 a 57 imágenes por segundo a 60 Hz y de 95 a 112 a 120 Hz. Solo se dibuja la franja que aparece (`src/Rueda.cs`).
+- **El desplazamiento**, con rueda o panel táctil, sigue a la pantalla: de 49 a 56 imágenes por segundo a 60 Hz en un portátil sin enchufar. Solo se dibuja la franja que aparece (`src/Rueda.cs`).
 - **Los cambios de página van a unas 120 imágenes por segundo**, porque los mueve el compositor de Windows (`src/Velo.cs`).
 - Las luces de Inicio se paran a los 6 segundos sin mover el ratón.
 

@@ -112,6 +112,16 @@ namespace SinixZero
         public double Grosor { get; set; }
         bool gira;
 
+        /// <summary>Se guarda dibujado: con el degradado y los halos, calcularlo en cada paso de la rueda costaba más que toda la página.</summary>
+        public Cero()
+        {
+            Loaded += delegate
+            {
+                var f = PresentationSource.FromVisual(this);
+                CacheMode = new BitmapCache(f == null ? 1 : f.CompositionTarget.TransformToDevice.M11) { SnapsToDevicePixels = true };
+            };
+        }
+
         static DependencyProperty Prop(string n)
         {
             return DependencyProperty.Register(n, typeof(double), typeof(Cero), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
@@ -288,11 +298,11 @@ namespace SinixZero
     /// </summary>
     public class Aurora : FrameworkElement
     {
-        // Un degradado borroso no necesita más: se pinta a la cuarta parte y se estira. A tamaño completo ocupaba 15 MB.
-        const double Parte = 0.25;
+        // Se guarda pintado a su tamaño exacto, con el fondo y las esquinas: al deslizar solo hay que copiarlo.
+        // Estirar una versión pequeña costaba el doble de tiempo por imagen y daba tirones con la batería.
         BitmapSource foto;
 
-        public Aurora() { IsHitTestVisible = false; SizeChanged += delegate { Repintar(); }; }
+        public Aurora() { IsHitTestVisible = false; RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.NearestNeighbor); SizeChanged += delegate { Repintar(); }; }
 
         public void Repintar() { foto = null; InvalidateVisual(); }
 
@@ -300,22 +310,31 @@ namespace SinixZero
         {
             if (ActualWidth < 1 || ActualHeight < 1) return;
             if (foto == null) foto = Pintar();
-            d.DrawRoundedRectangle(new ImageBrush(foto) { Stretch = Stretch.Fill }, null, new Rect(RenderSize), 19, 19);
+            d.DrawImage(foto, new Rect(RenderSize));
         }
 
         BitmapSource Pintar()
         {
+            var fuente = PresentationSource.FromVisual(this);
+            double escala = fuente == null ? 1 : fuente.CompositionTarget.TransformToDevice.M11;
             var v = new DrawingVisual();
             using (var d = v.RenderOpen())
             {
-                d.PushTransform(new ScaleTransform(Parte, Parte));
+                var forma = new RectangleGeometry(new Rect(RenderSize), 19, 19);
+                d.DrawGeometry((Brush)FindResource("Heroe"), null, forma);
+                d.PushClip(forma);
                 // Color, centro (de 0 a 1), tamaño
                 Luz(d, "Luz1", 0.12, 0.2, 560); Luz(d, "Luz2", 0.62, 1.0, 640); Luz(d, "Luz3", 1.0, 0.0, 520);
             }
-            var b = new RenderTargetBitmap((int)Math.Ceiling(ActualWidth * Parte), (int)Math.Ceiling(ActualHeight * Parte), 96, 96, PixelFormats.Pbgra32);
+            var b = new RenderTargetBitmap((int)Math.Round(ActualWidth * escala), (int)Math.Round(ActualHeight * escala), 96 * escala, 96 * escala, PixelFormats.Pbgra32);
             b.Render(v);
-            b.Freeze();
-            return b;
+            // El lienzo de dibujo guarda dos copias. Se pasa a una imagen normal y se suelta.
+            int fila = b.PixelWidth * 4;
+            var puntos = new byte[fila * b.PixelHeight];
+            b.CopyPixels(puntos, fila, 0);
+            var f = BitmapSource.Create(b.PixelWidth, b.PixelHeight, b.DpiX, b.DpiY, PixelFormats.Pbgra32, null, puntos, fila);
+            f.Freeze();
+            return f;
         }
 
         void Luz(DrawingContext d, string color, double x, double y, double lado)

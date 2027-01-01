@@ -191,9 +191,10 @@ namespace SinixZero
         /// <summary>Toma los valores nuevos sin perder la fila, para que no se mueva bajo el ratón.</summary>
         public void Copiar(GrupoRam g)
         {
+            bool igual = Uso == g.Uso && Nota == g.Nota && Protegido == g.Protegido && Excluido == g.Excluido && ConVentana == g.ConVentana && Ruta == g.Ruta;
             Bytes = g.Bytes; Reservado = g.Reservado; Procesador = g.Procesador; EnPantalla = g.EnPantalla; Procesos = g.Procesos; Detalle = g.Detalle; Graficos = g.Graficos;
             Ruta = g.Ruta; Nota = g.Nota; Parte = g.Parte; Protegido = g.Protegido; Excluido = g.Excluido; ConVentana = g.ConVentana;
-            if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(null));
+            if (!igual && PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(null));
         }
     }
 

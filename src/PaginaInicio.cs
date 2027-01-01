@@ -100,6 +100,7 @@ namespace SinixZero
             // Las luces solo se mueven mientras usas la ventana. Quieta, no gasta.
             descansoFondo.Tick += delegate { descansoFondo.Stop(); moviendo = false; Ambiente(); };
             descansoFondo.Start();
+            Rueda.Cambia += Ambiente;
             ventana.PreviewMouseMove += delegate
             {
                 if (menu.SelectedIndex != 0) return;

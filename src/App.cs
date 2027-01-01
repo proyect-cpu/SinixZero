@@ -458,6 +458,7 @@ namespace SinixZero
                 try { historial = await h; }
                 catch (Exception e) { error = e.Message; }
             }
+            await Rueda.Quieta();
             MostrarDatos(grafica);
             MostrarVanguard();
             MostrarUpdate();
@@ -539,7 +540,7 @@ namespace SinixZero
         /// <summary>Los fondos solo se mueven si se están viendo: con la ventana detrás no gastan nada.</summary>
         void Ambiente()
         {
-            bool v = Animacion.Activa && ventana.IsActive && ventana.WindowState != WindowState.Minimized && menu.SelectedIndex == 0 && moviendo;
+            bool v = Animacion.Activa && ventana.IsActive && ventana.WindowState != WindowState.Minimized && menu.SelectedIndex == 0 && moviendo && !Rueda.Moviendo;
             orbita.Viva = v;
         }
 
@@ -693,9 +694,48 @@ namespace SinixZero
             };
         }
 
+        const string SitioSobra = @"HKEY_CURRENT_USER\Software\SinixZero";
+        volatile bool sinPrisa;
+
+        /// <summary>
+        /// Medir de verdad ocupa el procesador varios segundos. Al abrir basta con lo último que se midió hoy;
+        /// si no hay nada, se mide después y sin prisa. Al entrar en Limpieza se mide siempre.
+        /// </summary>
+        public async Task MedirAlAbrir()
+        {
+            if (demo || menu.SelectedIndex == Limpian) { await Medir(); return; }
+            var t = (Registry.GetValue(SitioSobra, "Sobra", null) as string ?? "").Split('|');
+            DateTime d;
+            long b;
+            if (t.Length == 2 && DateTime.TryParseExact(t[0], "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d.Date == DateTime.Today && long.TryParse(t[1], out b))
+            {
+                sobra = b;
+                Buscar<TextBlock>("HEspacio").Text = b == 0 ? "Nada que limpiar" : Residuo.Texto(b) + " de sobra";
+                MostrarPasos();
+                return;
+            }
+            Buscar<TextBlock>("HEspacio").Text = "Calculando…";
+            await Task.Delay(20000);
+            if (medido || midiendo) return;
+            sinPrisa = true;
+            await Medir();
+        }
+
+        void MedirTodo()
+        {
+            var t = System.Threading.Thread.CurrentThread;
+            var p = t.Priority;
+            t.Priority = System.Threading.ThreadPriority.BelowNormal;
+            int i = 0;
+            try { for (; i < residuos.Count && sinPrisa; i++) limpieza.Medir(residuos[i]); }
+            finally { t.Priority = p; }
+            // Si entras en Limpieza, lo que falte va a toda velocidad.
+            Parallel.ForEach(residuos.Skip(i), new ParallelOptions { MaxDegreeOfParallelism = 4 }, limpieza.Medir);
+        }
+
         public async Task Medir()
         {
-            if (midiendo) return;
+            if (midiendo) { sinPrisa = false; giroLimpieza.Gira = true; return; }
             midiendo = true;
             var titulo = Buscar<TextBlock>("LTitulo");
             var nota = Buscar<TextBlock>("LNota");
@@ -708,7 +748,7 @@ namespace SinixZero
             Buscar<Grid>("LFranja").Children.Clear();
             Buscar<WrapPanel>("LLeyenda").Children.Clear();
             lista.ItemsSource = null;
-            giroLimpieza.Gira = true;
+            giroLimpieza.Gira = menu.SelectedIndex == Limpian;
             if (demo)
             {
                 await Task.Delay(600);
@@ -722,13 +762,16 @@ namespace SinixZero
                     residuos[i].Bytes = (i * 7 % 9 + 1) * 60L << 20;
                 }
             }
-            else await Task.Run(() => Parallel.ForEach(residuos, new ParallelOptions { MaxDegreeOfParallelism = 4 }, limpieza.Medir));
+            else await Task.Run(() => MedirTodo());
+            sinPrisa = false;
+            await Rueda.Quieta();
             giroLimpieza.Gira = false;
 
             var hay = residuos.Where(x => x.Bytes > 0).ToList();
             long total = hay.Sum(x => x.Bytes);
             Buscar<TextBlock>("HEspacio").Text = total == 0 ? "Nada que limpiar" : Residuo.Texto(total) + " de sobra";
             sobra = total;
+            if (!demo) Registry.SetValue(SitioSobra, "Sobra", DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "|" + total);
             MostrarPasos();
             if (total == 0) titulo.Text = "No queda nada que limpiar";
             else Animacion.Contar(titulo, 0, total, x => "Puedes liberar hasta " + Residuo.Texto((long)x));
@@ -1314,7 +1357,7 @@ namespace SinixZero
                     p.IrA(pagina);
                     if (opcion("--parte") != null) ((ListBox)p.Ventana.FindName("LPartes")).SelectedIndex = int.Parse(opcion("--parte"));
                     p.Entrada();
-                    await Task.WhenAll(p.Completar(), p.Medir(), p.Latir());
+                    await Task.WhenAll(p.Completar(), p.MedirAlAbrir(), p.Latir());
                     // Construir la ventana deja memoria que ya no hace falta.
                     GC.Collect();
                 };

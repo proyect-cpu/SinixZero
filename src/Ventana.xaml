@@ -491,7 +491,7 @@
       <Grid Grid.Column="1">
         <ScrollViewer CanContentScroll="True" x:Name="PInicio" VerticalScrollBarVisibility="Auto" Focusable="False"><s:Movil>
           <StackPanel x:Name="Inicio" Margin="22,24,28,24">
-            <Border CornerRadius="20" Background="{DynamicResource Heroe}" BorderBrush="{DynamicResource Borde}" BorderThickness="1">
+            <Border CornerRadius="20" BorderBrush="{DynamicResource Borde}" BorderThickness="1">
               <Grid>
                 <Grid x:Name="Luces" Margin="1"/>
                 <Grid Margin="44,28,34,28">

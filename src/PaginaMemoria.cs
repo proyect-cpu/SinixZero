@@ -121,6 +121,7 @@ namespace SinixZero
             relojRam.IsEnabled = delante || ajustesRam.Sola && !ajustesRam.SegundoPlano;
         }
 
+        double parteRam = -1;
         long graficosRam;
         DateTime ultimosGraficos = DateTime.MinValue;
         Dictionary<string, long> graficosDe = new Dictionary<string, long>();
@@ -205,8 +206,10 @@ namespace SinixZero
             Buscar<TextBlock>("RConsejo").Text = Ram.Consejo(f);
             Buscar<TextBlock>("RPedida").Text = "Tus programas han pedido " + Residuo.Texto(f.Comprometida) + ". Windows puede dar hasta " + Residuo.Texto(f.Limite) + ", contando el archivo de paginación.";
             double parte = 1 - f.ParteLibre;
-            if (Animacion.Activa) giroMemoria.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(parte, TimeSpan.FromMilliseconds(700)) { EasingFunction = Animacion.Suave });
+            if (Math.Abs(parte - parteRam) < 0.005) { }     // no se notaría, y animarlo cuesta
+            else if (Animacion.Activa) giroMemoria.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(parte, TimeSpan.FromMilliseconds(700)) { EasingFunction = Animacion.Suave });
             else giroMemoria.Hecho = parte;
+            if (Math.Abs(parte - parteRam) >= 0.005) parteRam = parte;
             var valores = new[] { f.EnUso, f.Modificada, f.Cache, f.Libre };
             for (int i = 0; i < 4; i++)
             {
