@@ -95,7 +95,7 @@ namespace SinixZero
         {
             Buscar<ToggleButton>("RFrenar").IsChecked = si;
             if (!si || ajustesRam.SegundoPlano) return;
-            if (!await Preguntar("¿Frenar lo demás mientras juegas?", "El modo Juego puede poner en modo eficiencia los programas de fondo mientras haya un juego a pantalla completa, y devolverlos al salir. No cierra nada ni toca el juego, las llamadas o lo que graba.\n\nPara eso SinixZero tiene que seguir en segundo plano: un icono junto al reloj, unos 17 MB, que se abre con Windows.", "Activarlo", "Ahora no", false)) return;
+            if (!await Preguntar(Idioma.De("¿Frenar lo demás mientras juegas?"), Idioma.De("El modo Juego puede poner en modo eficiencia los programas de fondo mientras haya un juego a pantalla completa, y devolverlos al salir. No cierra nada ni toca el juego, las llamadas o lo que graba.\n\nPara eso SinixZero tiene que seguir en segundo plano: un icono junto al reloj, unos 17 MB, que se abre con Windows."), "Activarlo", Idioma.De("Ahora no"), false)) return;
             Buscar<ToggleButton>("RFondo").IsChecked = true;
         }
 
@@ -110,7 +110,7 @@ namespace SinixZero
             }
             ajustesRam.SegundoPlano = si;
             GuardarRam();
-            if (error != null) { await Preguntar("No se pudo abrir en segundo plano", error, "Entendido", null, false); return; }
+            if (error != null) { await Preguntar(Idioma.De("No se pudo abrir en segundo plano"), error, Idioma.De("Entendido"), null, false); return; }
             if (si) await Task.Delay(1500);
             MostrarGasto();
         }
@@ -121,13 +121,13 @@ namespace SinixZero
             Buscar<ToggleButton>("RFrenar").IsEnabled = Buscar<ToggleButton>("RJugar").IsEnabled = Buscar<ToggleButton>("ROlvido").IsEnabled = ajustesRam.SegundoPlano;
             var hoy = DateTime.Today;
             Buscar<TextBlock>("RDiario").Text = DiarioRam.Resumen(demo ? new[] { DiarioRam.Linea(hoy.AddHours(9.4), 740L << 20, "programas olvidados"), DiarioRam.Linea(hoy.AddHours(12.1), 1320L << 20, "al entrar en un juego"), DiarioRam.Linea(hoy.AddHours(18.6), 910L << 20, "quedaba poca") } : DiarioRam.Leer(), DateTime.Now);
-            string ultimo = demo ? Freno.Resumen(hoy.AddHours(-2.8).ToString("yyyy-MM-dd HH:mm") + "|Juego de ejemplo|42|63") : Freno.Ultimo();
+            string ultimo = demo ? Freno.Resumen(hoy.AddHours(-2.8).ToString("yyyy-MM-dd HH:mm") + Idioma.De("|Juego de ejemplo|42|63")) : Freno.Ultimo();
             Buscar<TextBlock>("RUltimo").Text = ultimo;
             Buscar<TextBlock>("RUltimo").Visibility = ultimo == null ? Visibility.Collapsed : Visibility.Visible;
             long g = !ajustesRam.SegundoPlano ? 0 : demo ? 17L << 20 : Fondo.Gasto();
             var t = Buscar<TextBlock>("RGasto");
             t.Visibility = g > 0 ? Visibility.Visible : Visibility.Collapsed;
-            t.Text = "Abierto. Ahora usa " + Residuo.Texto(g) + ".";
+            t.Text = Idioma.De("Abierto. Ahora usa ") + Residuo.Texto(g) + ".";
         }
 
         /// <summary>Solo se lee a menudo si se está viendo. En segundo plano basta con mirar de vez en cuando, y solo si lo pediste.</summary>
@@ -177,12 +177,12 @@ namespace SinixZero
                 {
                     demoRam = new List<GrupoRam>();
                     Action<string, int, int, bool, bool> poner = (n, mb, procesos, protegido, ventana) => demoRam.Add(new GrupoRam { Clave = n, Nombre = n, Bytes = (long)mb << 20, Reservado = (long)(mb * 1.3) << 20, Procesos = Enumerable.Range(demoRam.Count * 100 + 1, procesos).ToList(), Protegido = protegido, ConVentana = ventana });
-                    poner("Juego de ejemplo", 4300, 1, false, true);
-                    poner("Navegador de ejemplo", 2650, 24, false, true);
-                    poner("Windows y sus servicios", 1240, 96, true, false);
-                    poner("Chat de ejemplo", 780, 6, false, true);
-                    poner("Tienda de juegos de ejemplo", 610, 9, false, false);
-                    poner("Música de ejemplo", 390, 5, false, true);
+                    poner(Idioma.De("Juego de ejemplo"), 4300, 1, false, true);
+                    poner(Idioma.De("Navegador de ejemplo"), 2650, 24, false, true);
+                    poner(Idioma.De("Windows y sus servicios"), 1240, 96, true, false);
+                    poner(Idioma.De("Chat de ejemplo"), 780, 6, false, true);
+                    poner(Idioma.De("Tienda de juegos de ejemplo"), 610, 9, false, false);
+                    poner(Idioma.De("Música de ejemplo"), 390, 5, false, true);
                     foreach (var g in demoRam) foreach (int p in g.Procesos) g.Detalle[p] = new Medida { Bytes = g.Bytes / g.Procesos.Count };
                     demoRam[1].Graficos = 900L << 20;
                 }
@@ -214,7 +214,7 @@ namespace SinixZero
             {
                 // Hay equipos con los contadores de Windows dañados: se dice y no se insiste.
                 relojRam.Stop();
-                Buscar<TextBlock>("RTitulo").Text = "No se puede leer la memoria";
+                Buscar<TextBlock>("RTitulo").Text = Idioma.De("No se puede leer la memoria");
                 Buscar<TextBlock>("RConsejo").Text = e.Message;
             }
             finally { leyendoRam = false; }
@@ -223,12 +223,12 @@ namespace SinixZero
 
         void MostrarRam(FotoRam f)
         {
-            Buscar<TextBlock>("HRamTexto").Text = Residuo.Texto(f.Disponible) + " disponibles";
+            Buscar<TextBlock>("HRamTexto").Text = Residuo.Texto(f.Disponible) + Idioma.De(" disponibles");
             if (menu.SelectedIndex != Memoriza) return;
             Buscar<TextBlock>("RParte").Text = Math.Round(100 - f.ParteLibre * 100) + " %";
-            Buscar<TextBlock>("RTitulo").Text = Residuo.Texto(f.Disponible) + " disponibles de " + Math.Ceiling(f.Total / (double)(1L << 30)) + " GB";
+            Buscar<TextBlock>("RTitulo").Text = Residuo.Texto(f.Disponible) + Idioma.De(" disponibles de ") + Math.Ceiling(f.Total / (double)(1L << 30)) + " GB";
             Buscar<TextBlock>("RConsejo").Text = Ram.Consejo(f);
-            Buscar<TextBlock>("RPedida").Text = "Tus programas han pedido " + Residuo.Texto(f.Comprometida) + ". Windows puede dar hasta " + Residuo.Texto(f.Limite) + ", contando el archivo de paginación.";
+            Buscar<TextBlock>("RPedida").Text = Idioma.De("Tus programas han pedido ") + Residuo.Texto(f.Comprometida) + Idioma.De(". Windows puede dar hasta ") + Residuo.Texto(f.Limite) + Idioma.De(", contando el archivo de paginación.");
             double parte = 1 - f.ParteLibre;
             if (Math.Abs(parte - parteRam) < 0.005) { }     // no se notaría, y animarlo cuesta
             else if (Animacion.Activa) giroMemoria.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(parte, TimeSpan.FromMilliseconds(700)) { EasingFunction = Animacion.Suave });
@@ -246,21 +246,21 @@ namespace SinixZero
         void MostrarReparto(List<GrupoRam> l, FotoRam f)
         {
             long programas = l.Where(g => g.Clave != "*" && g.Clave != "Memory Compression").Sum(g => g.Bytes), resto = Math.Max(0, f.EnUso - programas - graficosRam);
-            Buscar<TextBlock>("RReparto").Text = "En uso: " + Residuo.Texto(programas) + " de programas" + (graficosRam > 0 ? ", " + Residuo.Texto(graficosRam) + " de la gráfica integrada" : "") + " y " + Residuo.Texto(resto) + " de Windows, sus servicios, los controladores y lo que comparten los programas.";
+            Buscar<TextBlock>("RReparto").Text = Idioma.De("En uso: ") + Residuo.Texto(programas) + Idioma.De(" de programas") + (graficosRam > 0 ? ", " + Residuo.Texto(graficosRam) + Idioma.De(" de la gráfica integrada") : "") + Idioma.De(" y ") + Residuo.Texto(resto) + Idioma.De(" de Windows, sus servicios, los controladores y lo que comparten los programas.");
             var g1 = Ram.MuchosGraficos(l);
             var aviso = Buscar<TextBlock>("RGraficos");
             aviso.Visibility = g1 == null ? Visibility.Collapsed : Visibility.Visible;
-            if (g1 != null) aviso.Text = g1.Nombre + " tiene hasta " + Residuo.Texto(g1.Graficos) + " de RAM reservada para gráficos. Eso no se puede soltar: solo vuelve si lo cierras.";
+            if (g1 != null) aviso.Text = g1.Nombre + Idioma.De(" tiene hasta ") + Residuo.Texto(g1.Graficos) + Idioma.De(" de RAM reservada para gráficos. Eso no se puede soltar: solo vuelve si lo cierras.");
         }
 
         void CrearFranjaRam()
         {
-            var nombres = new[] { "En uso", "Por guardar", "Caché", "Libre" };
+            var nombres = new[] { Idioma.De("En uso"), Idioma.De("Por guardar"), Idioma.De("Caché"), Idioma.De("Libre") };
             var notas = new[] {
-                "Lo que usan ahora los programas y Windows.",
-                "Cambios que Windows aún tiene que escribir en el disco.",
-                "Archivos que Windows guarda por si vuelves a abrirlos. Si un programa necesita ese espacio, se lo da al instante.",
-                "Vacía del todo." };
+                Idioma.De("Lo que usan ahora los programas y Windows."),
+                Idioma.De("Cambios que Windows aún tiene que escribir en el disco."),
+                Idioma.De("Archivos que Windows guarda por si vuelves a abrirlos. Si un programa necesita ese espacio, se lo da al instante."),
+                Idioma.De("Vacía del todo.") };
             var colores = new[] { "Acento", "Moderado", "MarcaB", "Pista" };
             var franja = Buscar<Grid>("RFranja");
             var leyenda = Buscar<System.Windows.Controls.Primitives.UniformGrid>("RLeyenda");
@@ -312,7 +312,7 @@ namespace SinixZero
             }
             lecturaRam = todos.Select(g => new GrupoRam { Clave = g.Clave, Detalle = new Dictionary<int, Medida>(g.Detalle) }).ToList();
             horaLectura = DateTime.Now;
-            if (!liberandoRam && suma >= 0) Buscar<Button>("RLiberar").Content = suma >= 30L << 20 ? "Liberar unos " + Residuo.Texto(suma / (10L << 20) * (10L << 20)) : "Liberar memoria";
+            if (!liberandoRam && suma >= 0) Buscar<Button>("RLiberar").Content = suma >= 30L << 20 ? Idioma.De("Liberar unos ") + Residuo.Texto(suma / (10L << 20) * (10L << 20)) : Idioma.De("Liberar memoria");
         }
 
         void MostrarProgramasRam(List<GrupoRam> todos, FotoRam f)
@@ -325,12 +325,12 @@ namespace SinixZero
                 long crecio = g.Reservado - antes;
                 g.Parte = 100.0 * g.Bytes / f.Total;
                 g.Excluido = ajustesRam.NoTocar.Contains(g.Clave);
-                g.Nota = (g.Procesos.Count == 1 ? "1 proceso" : g.Procesos.Count + " procesos")
-                    + (g.Graficos >= 50L << 20 ? ". Además, hasta " + Residuo.Texto(g.Graficos) + " para gráficos" : "")
+                g.Nota = (g.Procesos.Count == 1 ? Idioma.De("1 proceso") : g.Procesos.Count + Idioma.De(" procesos"))
+                    + (g.Graficos >= 50L << 20 ? Idioma.De(". Además, hasta ") + Residuo.Texto(g.Graficos) + Idioma.De(" para gráficos") : "")
                     // Un programa que crece sin parar suele tener una fuga: reiniciarlo es lo único que lo arregla.
-                    + (crecio > 300L << 20 && crecio > antes * 0.3 ? ". Ha crecido " + Residuo.Texto(crecio) + " desde que lo miro: si sigue así, reinícialo" : "")
-                    + (g.Protegido ? ". Protegido: SinixZero no lo toca" : g.Excluido ? ". Elegiste no tocarlo"
-                        : g.Soltable < 0 || g.Bytes < 100L << 20 ? "" : g.Soltable == 0 ? ". Trabajando ahora: al liberar no se toca" : g.Soltable < g.Bytes / 2 ? ". En reposo, " + Residuo.Texto(g.Soltable) : ". En reposo");
+                    + (crecio > 300L << 20 && crecio > antes * 0.3 ? Idioma.De(". Ha crecido ") + Residuo.Texto(crecio) + Idioma.De(" desde que lo miro: si sigue así, reinícialo") : "")
+                    + (g.Protegido ? Idioma.De(". Protegido: SinixZero no lo toca") : g.Excluido ? Idioma.De(". Elegiste no tocarlo")
+                        : g.Soltable < 0 || g.Bytes < 100L << 20 ? "" : g.Soltable == 0 ? Idioma.De(". Trabajando ahora: al liberar no se toca") : g.Soltable < g.Bytes / 2 ? Idioma.De(". En reposo, ") + Residuo.Texto(g.Soltable) : Idioma.De(". En reposo"));
             }
             var ver = todos.Where(g => g.Bytes >= 20L << 20).Take(15).ToList();
             var control = Buscar<ItemsControl>("ListaRam");
@@ -372,7 +372,7 @@ namespace SinixZero
                 return;
             }
             if ((string)b.Tag == "soltar") { await LiberarRam(g, false); return; }
-            if (!await Preguntar("¿Cerrar " + g.Nombre + "?", "Es como pulsar la X de sus ventanas. Si tienes algo sin guardar, el programa te lo preguntará.\n\nAlgunos siguen abiertos junto al reloj.", "Cerrar programa", "Cancelar", false)) return;
+            if (!await Preguntar(Idioma.De("¿Cerrar ") + g.Nombre + "?", Idioma.De("Es como pulsar la X de sus ventanas. Si tienes algo sin guardar, el programa te lo preguntará.\n\nAlgunos siguen abiertos junto al reloj."), Idioma.De("Cerrar programa"), Idioma.De("Cancelar"), false)) return;
             if (demo) demoRam.RemoveAll(x => x.Clave == g.Clave);
             else await Task.Run(() => Ram.Cerrar(g));
             await Task.Delay(1500);
@@ -391,7 +391,7 @@ namespace SinixZero
             boton.IsEnabled = false;
             giroMemoria.Gira = true;
             resultado.Visibility = Visibility.Visible;
-            resultado.Text = uno == null ? "Miro qué programas están en reposo…" : "Pido a " + uno.Nombre + " que suelte lo que no usa…";
+            resultado.Text = uno == null ? Idioma.De("Miro qué programas están en reposo…") : Idioma.De("Pido a ") + uno.Nombre + Idioma.De(" que suelte lo que no usa…");
             string cierre = "", soltado = "";
             try
             {
@@ -411,7 +411,7 @@ namespace SinixZero
                         if (s != null) quietos.Add(s);
                     }
                 }
-                if (quietos.Count == 0) { cierre = "No hay programas en reposo que soltar. Lo que ocupa memoria se está usando." + NoTocados(ocupados); return; }
+                if (quietos.Count == 0) { cierre = Idioma.De("No hay programas en reposo que soltar. Lo que ocupa memoria se está usando.") + NoTocados(ocupados); return; }
 
                 var antes = await Task.Run(() => FotoSegura());
                 var pesaban = quietos.ToDictionary(g => g.Clave, g => g.Bytes);
@@ -419,7 +419,7 @@ namespace SinixZero
                 else await Task.Run(() => Ram.Soltar(quietos));
                 if (admin && !demo && uno == null && !sola)
                 {
-                    resultado.Text = "Junto páginas repetidas y compacto lo que queda…";
+                    resultado.Text = Idioma.De("Junto páginas repetidas y compacto lo que queda…");
                     await Task.Run(() => Ram.Compactar());
                 }
                 await Task.Delay(500);
@@ -428,7 +428,7 @@ namespace SinixZero
                 // Mirar solo al medio segundo daba menos de la mitad de lo ganado.
                 for (int i = 0; i < 14 && !demo && justo.Modificada > antes.Modificada + (60L << 20); i++)
                 {
-                    resultado.Text = "Ganados " + Residuo.Texto(Math.Max(0, justo.Disponible - antes.Disponible)) + ". Windows está guardando el resto…";
+                    resultado.Text = Idioma.De("Ganados ") + Residuo.Texto(Math.Max(0, justo.Disponible - antes.Disponible)) + Idioma.De(". Windows está guardando el resto…");
                     await Task.Delay(500);
                     justo = await Task.Run(() => FotoSegura());
                 }
@@ -441,12 +441,12 @@ namespace SinixZero
                 if (ajenos != null) tras[Ram.Servicios] = programas.Where(g => g.Clave == "*").SelectMany(g => g.Detalle).Where(p => ajenos.Detalle.ContainsKey(p.Key)).Sum(p => p.Value.Bytes);
                 // Copia de lo que ocupaban: en la demo son los mismos objetos y ya han cambiado.
                 var soltaron = quietos.Where(g => tras.ContainsKey(g.Clave)).Select(g => new { g.Nombre, g.Clave, Menos = pesaban[g.Clave] - tras[g.Clave] }).Where(x => x.Menos > 20L << 20).OrderByDescending(x => x.Menos).Take(3).ToList();
-                string quienes = uno != null || soltaron.Count == 0 ? "" : " Los que más: " + string.Join(", ", soltaron.Select(x => x.Nombre + " (" + Residuo.Texto(x.Menos) + ")")) + ".";
-                string quien = uno != null ? uno.Nombre : quietos.Count == 1 ? "1 programa en reposo" : quietos.Count + " programas en reposo";
-                if (ganado < 20L << 20) { cierre = quien + ": no había casi nada que soltar." + NoTocados(ocupados); return; }
+                string quienes = uno != null || soltaron.Count == 0 ? "" : Idioma.De(" Los que más: ") + string.Join(", ", soltaron.Select(x => x.Nombre + " (" + Residuo.Texto(x.Menos) + ")")) + ".";
+                string quien = uno != null ? uno.Nombre : quietos.Count == 1 ? Idioma.De("1 programa en reposo") : quietos.Count + Idioma.De(" programas en reposo");
+                if (ganado < 20L << 20) { cierre = quien + Idioma.De(": no había casi nada que soltar.") + NoTocados(ocupados); return; }
                 if (Animacion.Activa && menu.SelectedIndex == Memoriza) giroMemoria.Celebrar();
-                resultado.Text = "Ganaste " + Residuo.Texto(ganado) + " (" + quien + "). En 10 segundos compruebo cuánto dura.";
-                Buscar<TextBlock>("VRamQuien").Text = soltado = "Ganaste " + Residuo.Texto(ganado);
+                resultado.Text = Idioma.De("Ganaste ") + Residuo.Texto(ganado) + " (" + quien + Idioma.De("). En 10 segundos compruebo cuánto dura.");
+                Buscar<TextBlock>("VRamQuien").Text = soltado = Idioma.De("Ganaste ") + Residuo.Texto(ganado);
                 // Mientras tanto se puede seguir usando la página.
                 boton.IsEnabled = true;
                 liberandoRam = false;
@@ -460,13 +460,13 @@ namespace SinixZero
                 long dura = (await Task.Run(() => FotoSegura())).Disponible - antes.Disponible;
                 if (dura >= 20L << 20 && !demo) DiarioRam.Apuntar(dura, sola ? "quedaba poca" : uno != null ? uno.Nombre : "desde la ventana");
                 MostrarGasto();
-                cierre = (sola ? "A las " + DateTime.Now.ToString("HH:mm") + " quedaba poca memoria. " : "") + "Ganaste " + Residuo.Texto(ganado) + " (" + quien + "). "
-                    + (dura < 20L << 20 ? "A los 10 segundos ya se había vuelto a usar: esos programas la necesitan." : "A los 10 segundos la ganancia era de " + Residuo.Texto(dura) + ".") + quienes + NoTocados(ocupados);
+                cierre = (sola ? Idioma.De("A las ") + DateTime.Now.ToString("HH:mm") + Idioma.De(" quedaba poca memoria. ") : "") + Idioma.De("Ganaste ") + Residuo.Texto(ganado) + " (" + quien + "). "
+                    + (dura < 20L << 20 ? Idioma.De("A los 10 segundos ya se había vuelto a usar: esos programas la necesitan.") : Idioma.De("A los 10 segundos la ganancia era de ") + Residuo.Texto(dura) + ".") + quienes + NoTocados(ocupados);
             }
             finally
             {
                 if (cierre != "") resultado.Text = cierre;
-                if (cierre != "" && soltado == "") Buscar<TextBlock>("VRamQuien").Text = "Nada que soltar";
+                if (cierre != "" && soltado == "") Buscar<TextBlock>("VRamQuien").Text = Idioma.De("Nada que soltar");
                 if (vez == vezRam)
                 {
                     giroMemoria.Gira = false;
@@ -478,20 +478,20 @@ namespace SinixZero
 
         static string NoTocados(List<GrupoRam> l)
         {
-            return l.Count == 0 ? "" : " No toqué " + string.Join(" ni ", l.Take(2).Select(g => g.Nombre + " (" + Residuo.Texto(g.Bytes) + ")")) + ", que " + (l.Count == 1 ? "está" : "están") + " trabajando: si no te hace falta, suéltalo o ciérralo desde su fila.";
+            return l.Count == 0 ? "" : Idioma.De(" No toqué ") + string.Join(Idioma.De(" ni "), l.Take(2).Select(g => g.Nombre + " (" + Residuo.Texto(g.Bytes) + ")")) + Idioma.De(", que ") + (l.Count == 1 ? Idioma.De("está") : Idioma.De("están")) + Idioma.De(" trabajando: si no te hace falta, suéltalo o ciérralo desde su fila.");
         }
 
         async Task LimpiarAFondo()
         {
-            if (liberandoRam || !await Preguntar("¿Limpiar la memoria a fondo?", "Junta las páginas repetidas entre programas, compacta el Registro en memoria, guarda en disco lo pendiente y vacía la caché de archivos.\n\nLo primero gana algo de memoria. Vaciar la caché no: Windows ya la entrega al instante, y durante un rato abrir programas irá más lento. Úsalo si un juego da tirones con la caché llena, no a diario."
-                + (admin ? "" : "\n\nHace falta permiso de administrador. SinixZero se abrirá de nuevo en esta sección para que vuelvas a pulsar el botón."), admin ? "Limpiar a fondo" : "Continuar", "Cancelar", false)) return;
+            if (liberandoRam || !await Preguntar(Idioma.De("¿Limpiar la memoria a fondo?"), Idioma.De("Junta las páginas repetidas entre programas, compacta el Registro en memoria, guarda en disco lo pendiente y vacía la caché de archivos.\n\nLo primero gana algo de memoria. Vaciar la caché no: Windows ya la entrega al instante, y durante un rato abrir programas irá más lento. Úsalo si un juego da tirones con la caché llena, no a diario.")
+                + (admin ? "" : Idioma.De("\n\nHace falta permiso de administrador. SinixZero se abrirá de nuevo en esta sección para que vuelvas a pulsar el botón.")), admin ? Idioma.De("Limpiar a fondo") : Idioma.De("Continuar"), Idioma.De("Cancelar"), false)) return;
             if (!admin) { await PedirPermiso(filas.Where(f => f.Marcado).Select(f => f.Ajuste.Id)); return; }
             liberandoRam = true;
             vezRam++;
             giroMemoria.Gira = true;
             var resultado = Buscar<TextBlock>("RResultado");
             resultado.Visibility = Visibility.Visible;
-            resultado.Text = "Limpio a fondo…";
+            resultado.Text = Idioma.De("Limpio a fondo…");
             var no = new List<string>();
             try
             {
@@ -500,13 +500,13 @@ namespace SinixZero
                 else no = await Task.Run(() => Ram.AFondo());
                 var f = await Task.Run(() => FotoDeRam());
                 MostrarRam(f);
-                resultado.Text = "La caché pasó de " + Residuo.Texto(antes.Cache) + " a " + Residuo.Texto(f.Cache) + ". Memoria disponible: antes " + Residuo.Texto(antes.Disponible) + ", ahora " + Residuo.Texto(f.Disponible) + "."
-                    + (no.Count == 0 ? "" : " Windows no dejó " + string.Join(" ni ", no) + ".");
+                resultado.Text = Idioma.De("La caché pasó de ") + Residuo.Texto(antes.Cache) + Idioma.De(" a ") + Residuo.Texto(f.Cache) + Idioma.De(". Memoria disponible: antes ") + Residuo.Texto(antes.Disponible) + Idioma.De(", ahora ") + Residuo.Texto(f.Disponible) + "."
+                    + (no.Count == 0 ? "" : Idioma.De(" Windows no dejó ") + string.Join(Idioma.De(" ni "), no) + ".");
             }
             catch (Exception e)
             {
                 if (!(e is InvalidOperationException) && !(e is System.ComponentModel.Win32Exception)) throw;
-                resultado.Text = "No se pudo limpiar: " + e.Message;
+                resultado.Text = Idioma.De("No se pudo limpiar: ") + e.Message;
             }
             finally { giroMemoria.Gira = false; liberandoRam = false; }
         }

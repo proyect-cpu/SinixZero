@@ -6,7 +6,7 @@
     <Usa Include="$(MSBuildToolsPath)\WPF\PresentationCore.dll;$(MSBuildToolsPath)\WPF\PresentationFramework.dll;$(MSBuildToolsPath)\WPF\WindowsBase.dll;$(MSBuildToolsPath)\System.Xaml.dll;$(MSBuildToolsPath)\mscorlib.dll;$(MSBuildToolsPath)\System.dll;SinixZero.exe" />
   </ItemGroup>
   <Target Name="Baml">
-    <MarkupCompilePass1 PageMarkup="Ventana.xaml;Quieta.xaml" References="@(Usa)" OutputPath="baml\" AssemblyName="SinixZero" Language="C#" OutputType="winexe" />
-    <ResourcesGenerator ResourceFiles="baml\Ventana.baml;baml\Quieta.baml" OutputPath="baml\" OutputResourcesFile="baml\SinixZero.g.resources" />
+    <MarkupCompilePass1 PageMarkup="Ventana.xaml;Quieta.xaml;VentanaEn.xaml;QuietaEn.xaml" References="@(Usa)" OutputPath="baml\" AssemblyName="SinixZero" Language="C#" OutputType="winexe" />
+    <ResourcesGenerator ResourceFiles="baml\Ventana.baml;baml\Quieta.baml;baml\VentanaEn.baml;baml\QuietaEn.baml" OutputPath="baml\" OutputResourcesFile="baml\SinixZero.g.resources" />
   </Target>
 </Project>

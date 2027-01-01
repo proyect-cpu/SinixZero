@@ -1,0 +1,1023 @@
+Telemetría	Telemetry
+Enviar solo los datos de diagnóstico obligatorios	Send only required diagnostic data
+Limita la telemetría de Windows al mínimo que admiten Home y Pro.	Limits Windows telemetry to the minimum that Home and Pro allow.
+Microsoft sigue recibiendo los datos obligatorios. El apagado total solo existe en Enterprise y Education. No podrás entrar en el programa Insider.	Microsoft still receives the required data. Turning it off completely is only possible on Enterprise and Education. You won't be able to join the Insider program.
+Desactivar el identificador de publicidad	Turn off the advertising ID
+Las apps dejan de usar un identificador tuyo para personalizar anuncios.	Apps stop using an identifier of yours to personalize ads.
+Verás la misma cantidad de anuncios en las apps, pero menos personalizados.	You'll see the same number of ads in apps, but less personalized.
+Desactivar sugerencias basadas en tu diagnóstico	Turn off suggestions based on your diagnostic data
+Windows deja de usar tus datos de diagnóstico para darte consejos y ofertas.	Windows stops using your diagnostic data to give you tips and offers.
+No pierdes ninguna función.	You don't lose any feature.
+No recopilar lo que escribes ni tu voz	Don't collect your typing or your voice
+Desactiva el diccionario personal de escritura y el reconocimiento de voz en línea.	Turns off the personal typing dictionary and online speech recognition.
+El dictado por voz (Win + H) puede dejar de funcionar y las sugerencias al escribir serán menos precisas.	Voice typing (Win + H) may stop working, and typing suggestions will be less accurate.
+No guardar ni subir el historial de actividad	Don't store or upload activity history
+Windows no registra qué apps y archivos abres para enviarlo a tu cuenta.	Windows doesn't record which apps and files you open to send it to your account.
+No podrás continuar actividades de este equipo en otro dispositivo.	You won't be able to continue activities from this PC on another device.
+Que Windows no pida tu opinión	Stop Windows from asking for feedback
+Quita las encuestas y sus tareas programadas.	Removes the surveys and their scheduled tasks.
+Desactivar tareas de mejora de la experiencia	Turn off customer experience tasks
+Detiene las tareas programadas que reúnen datos de uso de Windows y de tus dispositivos USB.	Stops the scheduled tasks that collect usage data about Windows and your USB devices.
+Desactivar el servicio de telemetría (DiagTrack)	Turn off the telemetry service (DiagTrack)
+Apaga el servicio que envía los datos de diagnóstico a Microsoft.	Shuts down the service that sends diagnostic data to Microsoft.
+El soporte de Microsoft tendrá menos información de tus fallos. Una actualización grande puede volver a activarlo.	Microsoft support will have less information about your errors. A major update may turn it back on.
+Desactivar el análisis de compatibilidad	Turn off compatibility analysis
+Detiene la tarea que revisa tus programas y a veces usa mucho disco y procesador.	Stops the task that scans your programs and sometimes uses a lot of disk and CPU.
+Windows Update puede tardar más en ofrecerte la próxima versión o no avisarte de programas incompatibles.	Windows Update may take longer to offer you the next version, or may not warn you about incompatible programs.
+Reducir la telemetría de Office	Reduce Office telemetry
+Word, Excel y los demás dejan de enviar datos de diagnóstico, tanto opcionales como obligatorios.	Word, Excel and the rest stop sending diagnostic data, both optional and required.
+Office sigue enviando los datos que necesita para funcionar, como la licencia.	Office still sends the data it needs to work, such as the license.
+No registrar qué programas abres	Don't track which programs you open
+Windows deja de anotar tus programas para ordenar el menú Inicio.	Windows stops recording your programs to sort the Start menu.
+Desaparece la lista de «más usadas», y la ventana Ejecutar (Win+R) puede dejar de recordar lo que escribes.	The "most used" list disappears, and the Run box (Win+R) may stop remembering what you type.
+No dar tu lista de idiomas a las webs	Don't share your language list with websites
+Las páginas web no reciben de Windows tus idiomas.	Web pages don't get your languages from Windows.
+Alguna web puede abrirse en otro idioma la primera vez.	Some websites may open in another language the first time.
+Que el buscador no mire en tu nube	Keep Search out of your cloud
+El buscador de Windows deja de consultar OneDrive, Outlook y otras cuentas.	Windows Search stops looking in OneDrive, Outlook and other accounts.
+Los archivos que solo están en la nube no saldrán en el buscador de Windows.	Files that are only in the cloud won't show up in Windows Search.
+Copilot e IA	Copilot and AI
+Desinstalar Copilot	Uninstall Copilot
+Quita la app Copilot de tu usuario. Es el método que funciona hoy, porque la directiva antigua no afecta a la app nueva.	Removes the Copilot app for your user. It's the method that works today, because the old policy doesn't affect the new app.
+Puedes volver a instalarla desde Microsoft Store. Se borran los datos locales de la app.	You can reinstall it from the Microsoft Store. The app's local data is deleted.
+Quitar Copilot de la barra de tareas	Remove Copilot from the taskbar
+Oculta el botón y desactiva el panel antiguo de Copilot.	Hides the button and turns off the old Copilot panel.
+Microsoft marca esta directiva como obsoleta. En versiones recientes úsala junto con «Desinstalar Copilot».	Microsoft marks this policy as obsolete. On recent versions, use it together with "Uninstall Copilot".
+Bloquear Recall	Block Recall
+Impide que Windows guarde capturas de lo que haces en pantalla.	Prevents Windows from saving snapshots of what you do on screen.
+Si ya usabas Recall, se borran las capturas guardadas y no se recuperan al revertir. Solo afecta a equipos Copilot+.	If you already used Recall, saved snapshots are deleted and undoing won't bring them back. Only affects Copilot+ PCs.
+Desactivar «Hacer clic para»	Turn off Click to Do
+Quita las acciones de IA que aparecen sobre texto e imágenes en pantalla.	Removes the AI actions that appear over text and images on screen.
+Microsoft documenta esta directiva para versiones Insider, así que en otras puede no tener efecto.	Microsoft documents this policy for Insider versions, so it may have no effect on others.
+Quitar la IA de Paint y del Bloc de notas	Remove AI from Paint and Notepad
+Desactiva reescribir textos, generar imágenes y rellenar con IA.	Turns off AI text rewriting, image generation and generative fill.
+También se desactiva «Quitar fondo» en Paint.	"Remove background" in Paint is also turned off.
+Que el servicio de IA no arranque solo	Don't start the AI service automatically
+El servicio WSAIFabricSvc pasa a inicio manual y solo se abre si una app lo pide.	The WSAIFabricSvc service switches to manual start and only runs if an app asks for it.
+Las funciones de IA de equipos Copilot+ pueden tardar más o fallar.	AI features on Copilot+ PCs may take longer or fail.
+Quitar Copilot y la IA de Edge	Remove Copilot and AI from Edge
+Oculta el botón de Copilot, la barra lateral, la ayuda para redactar y los modelos de IA locales.	Hides the Copilot button, the sidebar, the writing assistant and the local AI models.
+Pierdes también las demás herramientas de la barra lateral. Edge mostrará «Administrado por tu organización».	You also lose the other sidebar tools. Edge will show "Managed by your organization".
+Quitar la IA de Google Chrome	Remove AI from Google Chrome
+Desactiva Gemini, el modo IA, «Ayúdame a escribir» y el modelo que Chrome descarga en tu disco.	Turns off Gemini, AI mode, "Help me write" and the model Chrome downloads to your disk.
+Chrome mostrará «Tu organización gestiona tu navegador».	Chrome will show "Your browser is managed by your organization".
+Quitar Copilot de Word, Excel, PowerPoint y OneNote	Remove Copilot from Word, Excel, PowerPoint and OneNote
+Desactiva Copilot dentro de las apps de Office.	Turns off Copilot inside the Office apps.
+No podrás usar Copilot en Office, aunque lo pagues.	You won't be able to use Copilot in Office, even if you pay for it.
+Microsoft Edge	Microsoft Edge
+Que Edge deje de pedir ser el predeterminado	Stop Edge from asking to be the default
+Quita la comprobación al abrir Edge y la campaña para cambiar tu navegador y buscador.	Removes the check when Edge opens and the campaign to change your browser and search engine.
+No pierdes ninguna función. Edge mostrará «Administrado por tu organización».	You don't lose any feature. Edge will show "Managed by your organization".
+Quitar avisos, bienvenida y recomendaciones de Edge	Remove Edge prompts, welcome screens and recommendations
+Sin pantalla de bienvenida, ventanas de consejos, encuestas, Rewards, compras ni promociones.	No welcome screen, tip pop-ups, surveys, Rewards, shopping or promotions.
+Pierdes el comparador de precios y los cupones de Edge.	You lose Edge's price comparison and coupons.
+Quitar las noticias de la pestaña nueva	Remove news from the new tab page
+La pestaña nueva de Edge abre sin contenido de Microsoft ni carga anticipada.	Edge's new tab opens with no Microsoft content or preloading.
+Pierdes las noticias y el tiempo en esa página.	You lose the news and weather on that page.
+Que Edge no se quede abierto en segundo plano	Don't let Edge stay open in the background
+Desactiva el arranque anticipado y los procesos que siguen activos al cerrar Edge.	Turns off startup boost and the processes that stay active after closing Edge.
+Edge tarda un poco más en abrir. Sus extensiones no te avisan con el navegador cerrado.	Edge takes a little longer to open. Its extensions can't notify you while the browser is closed.
+Reducir la telemetría de Edge	Reduce Edge telemetry
+Edge no envía datos opcionales de uso ni usa tu historial para personalizar anuncios y noticias.	Edge doesn't send optional usage data or use your history to personalize ads and news.
+No pierdes ninguna función importante.	You don't lose any important feature.
+Anuncios y avisos	Ads and nags
+Quitar anuncios y sugerencias del menú Inicio	Remove ads and suggestions from the Start menu
+Sin apps promocionadas ni avisos sobre tu cuenta de Microsoft.	No promoted apps or notices about your Microsoft account.
+Quitar consejos y pantallas de «termina de configurar»	Remove tips and "finish setting up" screens
+Windows deja de interrumpirte con consejos, ofertas y recordatorios de configuración.	Windows stops interrupting you with tips, offers and setup reminders.
+Tampoco verás los consejos útiles ni el recordatorio de copia de seguridad.	You won't see the useful tips or the backup reminder either.
+Impedir que se instalen apps promocionadas	Prevent promoted apps from being installed
+Windows no añade por su cuenta juegos ni apps de terceros.	Windows doesn't add games or third-party apps on its own.
+No pierdes ninguna función. No quita las apps que ya tienes.	You don't lose any feature. It doesn't remove the apps you already have.
+Quitar anuncios del Explorador de archivos	Remove ads from File Explorer
+Sin promociones de OneDrive ni Microsoft 365 en las carpetas.	No OneDrive or Microsoft 365 promotions in your folders.
+OneDrive tampoco mostrará sus avisos dentro del Explorador.	OneDrive won't show its notices inside File Explorer either.
+Quitar Bing del buscador de Windows	Remove Bing from Windows Search
+El menú Inicio busca solo en tu equipo, sin resultados web ni imágenes destacadas.	The Start menu searches only your PC, with no web results or highlighted images.
+Ya no podrás buscar en internet desde el menú Inicio.	You won't be able to search the internet from the Start menu.
+Quitar consejos de la pantalla de bloqueo	Remove tips from the lock screen
+Sin datos curiosos ni sugerencias sobre la imagen.	No fun facts or suggestions about the picture.
+Quitar anuncios de Microsoft 365 en Configuración	Remove Microsoft 365 ads from Settings
+La página principal de Configuración deja de ofrecerte suscripciones.	The Settings home page stops offering you subscriptions.
+Tampoco verás ahí avisos sobre tu cuenta de Microsoft.	You won't see notices about your Microsoft account there either.
+Quitar apps de la Tienda al buscar	Remove Store apps from search
+El buscador no propone instalar apps de Microsoft Store.	Search doesn't suggest installing Microsoft Store apps.
+Para instalar apps tendrás que abrir la Tienda.	To install apps you'll have to open the Store.
+Desactivar los widgets	Turn off widgets
+Quita el panel de noticias y el tiempo de la barra de tareas y de la pantalla de bloqueo.	Removes the news and weather panel from the taskbar and the lock screen.
+Pierdes el acceso rápido al tiempo y las noticias. Las versiones recientes de Windows suelen rechazar este cambio: si falla, quítalos en Configuración > Personalización > Barra de tareas.	You lose quick access to weather and news. Recent Windows versions often reject this change: if it fails, remove them in Settings > Personalization > Taskbar.
+Impedir apps de fabricantes al conectar dispositivos	Block manufacturer apps when connecting devices
+Conectar un ratón o teclado ya no instala su programa por sorpresa.	Plugging in a mouse or keyboard no longer installs its software by surprise.
+Si quieres esa app, tendrás que descargarla de la web del fabricante.	If you want that app, you'll have to download it from the manufacturer's website.
+Quitar los extras de Brave	Remove Brave's extras
+Desactiva la cartera, las recompensas, la VPN, las noticias, Talk y la IA del navegador Brave.	Turns off the wallet, rewards, VPN, news, Talk and AI in the Brave browser.
+Si guardas criptomonedas en la cartera de Brave, copia antes sus palabras de recuperación. Brave mostrará que está administrado.	If you keep crypto in Brave's wallet, back up its recovery phrase first. Brave will show that it is managed.
+Quitar el icono «Más información sobre esta imagen»	Remove the "Learn about this picture" icon
+Desaparece del escritorio cuando usas fondos de Contenido destacado.	It disappears from the desktop when you use Windows Spotlight backgrounds.
+No pierdes ninguna función. El fondo sigue cambiando.	You don't lose any feature. The background keeps changing.
+Ocultar «Recomendaciones» del menú Inicio	Hide "Recommended" in the Start menu
+Deja más sitio para tus apps ancladas.	Leaves more room for your pinned apps.
+No verás tus archivos recientes en el menú Inicio. Algunas ediciones de Windows ignoran este ajuste.	You won't see your recent files in the Start menu. Some Windows editions ignore this setting.
+Rendimiento y sistema	Performance and system
+Que Windows Update no reinicie mientras lo usas	Don't let Windows Update restart while you're using the PC
+Las actualizaciones se instalan, pero Windows no reinicia con tu sesión abierta.	Updates are installed, but Windows doesn't restart while you're signed in.
+Acuérdate de reiniciar: algunos parches de seguridad no protegen hasta entonces.	Remember to restart: some security patches don't protect you until you do.
+Abrir antes los programas de inicio	Open startup programs sooner
+Quita la espera que Windows añade antes de abrir tus programas al arrancar.	Removes the delay Windows adds before opening your programs at startup.
+En equipos lentos, los primeros segundos pueden ir más cargados.	On slow PCs, the first few seconds may be busier.
+Añadir «Finalizar tarea» a la barra de tareas	Add "End task" to the taskbar
+Cierra un programa bloqueado con clic derecho en su icono.	Closes a frozen program by right-clicking its icon.
+Al finalizar una tarea se pierde lo que no hayas guardado.	Ending a task loses anything you haven't saved.
+Mostrar las extensiones de los archivos	Show file extensions
+Verás «foto.jpg.exe» en vez de «foto.jpg». Ayuda a detectar virus.	You'll see "photo.jpg.exe" instead of "photo.jpg". Helps you spot viruses.
+Al cambiar un nombre, no borres la extensión.	When renaming a file, don't delete the extension.
+Quitar las transparencias	Remove transparency effects
+Reduce un poco el trabajo de la tarjeta gráfica. Se nota sobre todo en equipos modestos.	Slightly reduces the work of the graphics card. Mostly noticeable on modest PCs.
+La barra de tareas y los menús se ven opacos.	The taskbar and menus look opaque.
+No compartir actualizaciones con otros equipos	Don't share updates with other PCs
+Windows no usa tu conexión para enviar actualizaciones a otras personas.	Windows doesn't use your connection to send updates to other people.
+Si tienes varios equipos en casa, cada uno descargará sus actualizaciones.	If you have several PCs at home, each one will download its own updates.
+Desactivar el inicio rápido	Turn off fast startup
+Cada apagado es completo. Ayuda si el equipo falla al encender o si usas también Linux.	Every shutdown is complete. Helps if the PC has trouble starting or if you also use Linux.
+El equipo puede tardar más en arrancar. No mejora la velocidad.	The PC may take longer to start. It doesn't make it faster.
+Desactivar las actualizaciones automáticas	Turn off automatic updates
+Windows no descarga nada hasta que tú pulsas «Buscar actualizaciones».	Windows downloads nothing until you press "Check for updates".
+Si lo olvidas, tu equipo queda sin parches de seguridad y expuesto a ataques conocidos.	If you forget, your PC is left without security patches and exposed to known attacks.
+Impedir que las apps de la Tienda sigan en segundo plano	Stop Store apps from running in the background
+Las apps de Microsoft Store solo trabajan cuando las abres.	Microsoft Store apps only work when you open them.
+No te llegarán avisos de correo, alarmas ni mensajes de esas apps mientras estén cerradas.	You won't get mail notifications, alarms or messages from those apps while they're closed.
+Que Windows Update no cambie tus controladores	Don't let Windows Update change your drivers
+Evita que sustituya el controlador de tu tarjeta gráfica o de sonido.	Prevents it from replacing your graphics or sound driver.
+Tendrás que actualizar tú los controladores, incluidos sus arreglos de seguridad.	You'll have to update drivers yourself, including their security fixes.
+Bloquear programas que instala la placa base	Block programs installed by the motherboard
+Algunos fabricantes usan la BIOS para instalar su programa en cada Windows nuevo.	Some manufacturers use the BIOS to install their software on every new Windows.
+Puede dejar de funcionar la utilidad del fabricante o un antirrobo incluido en la BIOS.	The manufacturer's utility or an anti-theft feature built into the BIOS may stop working.
+Abrir los menús más rápido	Open menus faster
+Reduce de 400 a 100 milisegundos la espera de los submenús clásicos.	Reduces the delay of classic submenus from 400 to 100 milliseconds.
+Quitar animaciones de ventanas	Remove window animations
+Las ventanas y la barra de tareas responden sin efectos.	Windows and the taskbar respond without effects.
+Windows se ve menos fluido.	Windows looks less smooth.
+Permitir rutas de archivo largas	Allow long file paths
+Evita errores con carpetas de más de 260 caracteres en los programas compatibles.	Avoids errors with folders longer than 260 characters in compatible programs.
+No recibir novedades de Windows antes de tiempo	Don't get new Windows features early
+Las funciones nuevas llegan cuando ya las ha recibido todo el mundo. Los parches de seguridad siguen llegando igual.	New features arrive once everyone else already has them. Security patches keep arriving as usual.
+Tardarás más en ver las funciones nuevas.	You'll wait longer to see new features.
+No cargar el Explorador antes de abrirlo	Don't preload File Explorer
+Libera la memoria que Windows reserva para abrir el Explorador más rápido.	Frees the memory Windows reserves to open File Explorer faster.
+El Explorador puede tardar un poco más en abrirse la primera vez.	File Explorer may take a little longer to open the first time.
+Cortar internet mientras el equipo duerme	Cut internet access while the PC sleeps
+Evita que un portátil gaste batería o se caliente en la mochila.	Keeps a laptop from draining its battery or overheating in your bag.
+No llegarán mensajes ni descargas mientras duerme. Solo afecta a equipos con suspensión moderna.	No messages or downloads will arrive during sleep. Only affects PCs with modern standby.
+Juegos	Games
+Desactivar la grabación de juegos en segundo plano	Turn off background game recording
+Apaga la captura de Xbox Game Bar, que puede restar rendimiento al jugar.	Turns off Xbox Game Bar capture, which can hurt performance while gaming.
+No podrás grabar partidas con Game Bar. Otros grabadores siguen funcionando.	You won't be able to record gameplay with Game Bar. Other recorders still work.
+Desactivar la integridad de memoria	Turn off memory integrity
+Puede dar más fotogramas en algunos juegos y equipos.	May give you more frames in some games and PCs.
+Quitas una protección contra virus que atacan el núcleo de Windows. Vanguard (Valorant y League of Legends) puede exigirla para dejarte jugar.	You remove a protection against viruses that attack the Windows kernel. Vanguard (Valorant and League of Legends) may require it to let you play.
+Activar el modo de juego	Turn on Game Mode
+Windows da prioridad al juego y no instala controladores mientras juegas.	Windows prioritizes the game and doesn't install drivers while you play.
+Quitar la aceleración del ratón	Remove mouse acceleration
+El puntero recorre siempre la misma distancia. Ayuda a apuntar en juegos.	The pointer always travels the same distance. Helps with aiming in games.
+Al principio el ratón se sentirá distinto.	The mouse will feel different at first.
+Quitar el aviso al pulsar Mayús cinco veces	Remove the prompt when pressing Shift five times
+No interrumpe tus partidas con la ventana de teclas especiales.	Keeps the Sticky Keys window from interrupting your games.
+Si usas teclas especiales por accesibilidad, no lo marques.	If you use Sticky Keys for accessibility, don't select this.
+Programación de GPU por hardware	Hardware-accelerated GPU scheduling
+La tarjeta gráfica organiza su propia memoria. Hace falta para generar fotogramas con DLSS.	The graphics card manages its own memory. Needed for DLSS frame generation.
+En algunos equipos causa tirones. Requiere una tarjeta compatible.	Causes stutter on some PCs. Requires a compatible card.
+Que el mando no abra la barra de juegos	Don't let the controller open the Game Bar
+El botón central del mando deja de abrir Xbox Game Bar.	The controller's center button no longer opens Xbox Game Bar.
+Tendrás que abrir la barra con Windows + G.	You'll have to open the bar with Windows + G.
+Servicios	Services
+Modo demostración de tiendas	Retail demo mode
+Servicio para equipos en exposición. En casa no sirve de nada.	Service for display PCs in stores. Useless at home.
+Registro remoto	Remote Registry
+Permite a otros equipos cambiar tu Registro. Apagado estás más seguro.	Lets other PCs change your Registry. You're safer with it off.
+Solo lo necesitan algunos administradores de empresa.	Only some company administrators need it.
+Mapas sin conexión	Offline maps
+Mantiene al día los mapas descargados.	Keeps downloaded maps up to date.
+Las apps que usen mapas de Windows sin conexión no podrán abrirlos.	Apps that use offline Windows maps won't be able to open them.
+Fax	Fax
+Envía y recibe faxes con un módem.	Sends and receives faxes with a modem.
+No podrás usar un fax conectado a este equipo.	You won't be able to use a fax connected to this PC.
+Programa Windows Insider	Windows Insider program
+Solo hace falta para recibir versiones de prueba de Windows.	Only needed to receive test versions of Windows.
+No recibirás versiones Insider.	You won't receive Insider builds.
+Compartir música de Windows Media Player	Windows Media Player music sharing
+Comparte la biblioteca del reproductor antiguo con otros equipos de la red.	Shares the old player's library with other devices on the network.
+Una tele o consola no podrá abrir esa biblioteca.	A TV or console won't be able to open that library.
+SysMain (carga anticipada de programas)	SysMain (program preloading)
+Prepara en memoria los programas que más usas. Apágalo solo si ves que ocupa el disco sin parar.	Keeps your most used programs ready in memory. Turn it off only if you see it hammering the disk.
+Tus programas pueden abrir más lento, sobre todo con un disco duro. En un SSD apenas se nota. Microsoft recomienda no desactivarlo.	Your programs may open more slowly, especially on a hard drive. Barely noticeable on an SSD. Microsoft recommends leaving it on.
+Índice de búsqueda	Search index
+Mantiene un índice de tus archivos y puede usar bastante disco en equipos lentos.	Keeps an index of your files and can use a lot of disk on slow PCs.
+Buscar archivos será mucho más lento y Outlook puede no encontrar correos.	Searching for files will be much slower, and Outlook may not find emails.
+Cola de impresión	Print spooler
+Apágalo solo si nunca imprimes.	Turn it off only if you never print.
+No podrás imprimir, ni siquiera con «Imprimir en PDF».	You won't be able to print, not even with "Print to PDF".
+Servicios de Xbox	Xbox services
+Inicio de sesión, partidas guardadas y juego en red de Xbox.	Xbox sign-in, saved games and online play.
+Dejarán de funcionar Game Pass, Minecraft y otros juegos con cuenta de Xbox.	Game Pass, Minecraft and other games with an Xbox account will stop working.
+Ubicación	Location
+Da tu posición a Windows y a las apps.	Gives your position to Windows and apps.
+Fallarán «Encontrar mi dispositivo», la zona horaria automática y las apps que usan tu ubicación.	"Find my device", automatic time zone and apps that use your location will fail.
+Informe de errores	Error reporting
+Envía a Microsoft datos de los programas que se cierran por un fallo.	Sends Microsoft data about programs that crash.
+Será más difícil averiguar por qué falla un programa. Microsoft recomienda no desactivarlo.	It will be harder to find out why a program crashes. Microsoft recommends leaving it on.
+Apps incluidas	Built-in apps
+Centro de opiniones	Feedback Hub
+App para enviar comentarios a Microsoft.	App for sending feedback to Microsoft.
+Puedes volver a instalarla desde Microsoft Store.	You can reinstall it from the Microsoft Store.
+Noticias y El tiempo	News and Weather
+Las dos apps de Microsoft con contenido de MSN.	Microsoft's two apps with MSN content.
+Puedes volver a instalarlas desde Microsoft Store.	You can reinstall them from the Microsoft Store.
+Solitario	Solitaire
+Colección de juegos de cartas con anuncios.	Collection of card games with ads.
+Puedes perder el progreso que no esté guardado en tu cuenta.	You may lose any progress not saved to your account.
+Clipchamp	Clipchamp
+Editor de vídeo de Microsoft.	Microsoft's video editor.
+Puedes perder los proyectos guardados solo en este equipo.	You may lose projects saved only on this PC.
+Microsoft 365 Copilot	Microsoft 365 Copilot
+Portal de Microsoft 365. No es Word, Excel ni PowerPoint, que siguen instalados.	Microsoft 365 portal. It isn't Word, Excel or PowerPoint, which stay installed.
+Outlook nuevo	New Outlook
+App de correo incluida en Windows. No quita el Outlook clásico de Office.	Mail app included with Windows. Doesn't remove the classic Outlook from Office.
+Si es tu app de correo, tendrás que instalarla y configurar tus cuentas otra vez.	If it's your mail app, you'll have to reinstall it and set up your accounts again.
+Microsoft Teams	Microsoft Teams
+Chat y videollamadas.	Chat and video calls.
+No la quites si la usas para clases o trabajo.	Don't remove it if you use it for school or work.
+Enlace Móvil	Phone Link
+Conecta tu teléfono con Windows.	Connects your phone to Windows.
+No verás las notificaciones, mensajes ni fotos de tu teléfono en el equipo.	You won't see your phone's notifications, messages or photos on the PC.
+Dev Home	Dev Home
+Panel para programadores que Microsoft ya retiró.	Developer dashboard that Microsoft already retired.
+LinkedIn	LinkedIn
+App que viene promocionada en algunos equipos.	App that comes promoted on some PCs.
+Puedes usar LinkedIn en la web. Puedes volver a instalarla desde Microsoft Store.	You can use LinkedIn on the web. You can reinstall it from the Microsoft Store.
+Power Automate	Power Automate
+Crea tareas automáticas en tu equipo.	Creates automated tasks on your PC.
+Dejarán de ejecutarse los flujos que tengas creados.	Any flows you've created will stop running.
+Microsoft To Do	Microsoft To Do
+Lista de tareas.	Task list.
+Las tareas siguen en tu cuenta, pero no te llegarán avisos aquí.	Your tasks stay in your account, but you won't get reminders here.
+Asistencia rápida	Quick Assist
+Permite que otra persona controle tu equipo a distancia. Los estafadores la usan mucho.	Lets another person control your PC remotely. Scammers use it a lot.
+Nadie de confianza podrá ayudarte con ella hasta que la instales otra vez.	No one you trust will be able to help you with it until you reinstall it.
+Personalización	Personalization
+Usar el tema oscuro	Use dark theme
+Windows y las apps compatibles se ven oscuros.	Windows and compatible apps look dark.
+Barra de tareas a la izquierda	Taskbar on the left
+El botón Inicio vuelve a su sitio clásico.	The Start button goes back to its classic spot.
+Ocultar el botón Vista de tareas	Hide the Task View button
+Deja más espacio en la barra de tareas.	Leaves more room on the taskbar.
+Puedes seguir abriéndola con Win + Tab.	You can still open it with Win + Tab.
+Mostrar el buscador solo como icono	Show search as an icon only
+Cambia el cuadro de búsqueda de la barra de tareas por una lupa.	Replaces the search box on the taskbar with a magnifying glass.
+Un clic abre la última ventana usada	One click opens the last window used
+Al pulsar un programa con varias ventanas, vuelves a la última.	Clicking a program with several windows takes you back to the last one.
+Para ver las miniaturas, deja el ratón encima del icono.	To see the thumbnails, hover over the icon.
+Abrir el Explorador en «Este equipo»	Open File Explorer to "This PC"
+Verás tus discos en vez de los archivos recientes.	You'll see your drives instead of recent files.
+Mostrar los archivos ocultos	Show hidden files
+Verás las carpetas que Windows esconde.	You'll see the folders Windows hides.
+No borres archivos ocultos si no sabes qué son.	Don't delete hidden files if you don't know what they are.
+Quitar el panel del móvil del menú Inicio	Remove the phone panel from the Start menu
+Oculta la columna de Enlace Móvil.	Hides the Phone Link column.
+No verás la batería ni los mensajes del móvil en el menú Inicio.	You won't see your phone's battery or messages in the Start menu.
+Recuperar el menú completo del clic derecho	Bring back the full right-click menu
+Muestra todas las opciones sin pasar por «Mostrar más opciones».	Shows every option without going through "Show more options".
+Pierdes el menú nuevo, con sus iconos de copiar y pegar.	You lose the new menu, with its copy and paste icons.
+Quitar Galería del Explorador	Remove Gallery from File Explorer
+Desaparece del panel izquierdo.	It disappears from the left panel.
+No pierdes fotos. Siguen en la carpeta Imágenes.	You don't lose photos. They're still in the Pictures folder.
+Windows	Windows
+Archivos temporales	Temporary files
+Restos de programas con más de 2 días.	Program leftovers older than 2 days.
+Temporales del sistema	System temporary files
+Restos de instaladores y servicios con más de 2 días.	Leftovers from installers and services older than 2 days.
+Informes de fallos	Crash reports
+Copias de memoria de programas que se cerraron.	Memory copies of programs that crashed.
+Volcados de pantallazos azules	Blue screen dumps
+Solo sirven para investigar un pantallazo. Se conservan los de los últimos 7 días.	Only useful for investigating a blue screen. Those from the last 7 days are kept.
+Descargas de Windows Update	Windows Update downloads
+Instaladores con más de 7 días. Si falta alguno, Windows lo baja otra vez.	Installers older than 7 days. If one is missing, Windows downloads it again.
+Actualizaciones para compartir	Updates to share
+Copias que Windows guarda para enviarlas a otros equipos.	Copies Windows keeps to send to other PCs.
+Registros de Windows	Windows logs
+Diarios de instalación con más de 7 días.	Setup logs older than 7 days.
+Caché de internet de Windows	Windows internet cache
+Archivos que guardan los programas al conectarse.	Files that programs store when they go online.
+Miniaturas	Thumbnails
+Vistas previas de fotos y vídeos. Las carpetas tardarán más la primera vez.	Photo and video previews. Folders will take longer the first time.
+Archivos recientes	Recent files
+Borra la lista de archivos abiertos, no los archivos.	Clears the list of opened files, not the files.
+Papelera de reciclaje	Recycle Bin
+Revísala antes: lo que borres de aquí no se recupera.	Check it first: what you delete here can't be recovered.
+Navegadores	Browsers
+Caché de Firefox	Firefox cache
+Las webs la vuelven a crear.	Websites create it again.
+Cookies de Firefox	Firefox cookies
+Tendrás que iniciar sesión otra vez en todas las webs.	You'll have to sign in again on every website.
+Caché de gráficos	Graphics cache
+Los juegos la vuelven a crear y pueden ir a tirones la primera vez.	Games create it again and may stutter the first time.
+Instaladores de NVIDIA	NVIDIA installers
+Controladores ya instalados, con más de 7 días.	Drivers already installed, older than 7 days.
+Steam	Steam
+Caché de la tienda y diarios. No toca tus juegos, tus partidas ni tu sesión.	Store cache and logs. Doesn't touch your games, saves or session.
+Epic Games	Epic Games
+Caché de la tienda y diarios. No toca tus juegos.	Store cache and logs. Doesn't touch your games.
+Riot Games	Riot Games
+Diarios del cliente con más de 2 días.	Client logs older than 2 days.
+Battle.net	Battle.net
+Caché y diarios. No toca tus juegos.	Cache and logs. Doesn't touch your games.
+Programas	Programs
+Discord	Discord
+Imágenes y vídeos ya vistos. No borra mensajes ni cierra tu sesión.	Images and videos already viewed. Doesn't delete messages or sign you out.
+Spotify	Spotify
+Caché de la ventana. No toca tu música descargada.	Window cache. Doesn't touch your downloaded music.
+Canciones guardadas de Spotify	Songs saved by Spotify
+Incluye las descargadas para oír sin conexión: tendrás que bajarlas otra vez.	Includes those downloaded for offline listening: you'll have to download them again.
+Visual Studio Code	Visual Studio Code
+Caché y diarios. No toca tus proyectos ni extensiones.	Cache and logs. Doesn't touch your projects or extensions.
+Slack	Slack
+Imágenes y archivos ya vistos. No cierra tu sesión.	Images and files already viewed. Doesn't sign you out.
+Imágenes y páginas ya vistas. No cierra tu sesión.	Images and pages already viewed. Doesn't sign you out.
+Vistas previas de Adobe	Adobe previews
+Premiere y After Effects las crean otra vez al abrir un proyecto.	Premiere and After Effects create them again when you open a project.
+Programación	Development
+npm	npm
+Paquetes ya instalados. Se descargan otra vez si hacen falta.	Packages already installed. They're downloaded again if needed.
+pip	pip
+Paquetes de Python ya instalados. Se descargan otra vez si hacen falta.	Python packages already installed. They're downloaded again if needed.
+Gradle y NuGet	Gradle and NuGet
+La próxima compilación tardará más y necesitará internet.	The next build will take longer and will need internet.
+Diarios de Roblox y Fortnite	Roblox and Fortnite logs
+Registros de partidas con más de 2 días. No toca tus juegos ni tus partidas.	Game logs older than 2 days. Doesn't touch your games or saves.
+Diarios de Razer y Discord	Razer and Discord logs
+Registros con más de 2 días que solo sirven para buscar fallos.	Logs older than 2 days that are only useful for finding errors.
+Yarn, pnpm, uv y Go	Yarn, pnpm, uv and Go
+Paquetes ya descargados. Se vuelven a bajar cuando un proyecto los pida.	Packages already downloaded. They're downloaded again when a project needs them.
+Instaladores de HP	HP installers
+Controladores ya instalados, con más de 30 días. Si hicieran falta, se vuelven a bajar de su web.	Drivers already installed, older than 30 days. If needed, they can be downloaded again from HP's website.
+Descargas de Codex y otras apps de la Tienda	Downloads from Codex and other Store apps
+Paquetes de pip, npm y Electron que guardan por su cuenta. Se vuelven a bajar.	pip, npm and Electron packages they keep on their own. They're downloaded again.
+SinixZero	SinixZero
+Ver qué cambia	See what changes
+Ocultar detalle	Hide details
+Moderado	Moderate
+Inseguro	Unsafe
+Falló	Failed
+Qué pierdes: 	What you lose: 
+Ver qué cambia: {0}	See what changes: {0}
+Cambios exactos	Exact changes
+Leer la documentación oficial	Read the official documentation
+Deshacer	Undo
+Deshacer: {0}	Undo: {0}
+Abrir en la Tienda	Open in the Store
+Abrir en la Tienda: {0}	Open in the Store: {0}
+Sinix	Sinix
+Zero	Zero
+Cambiar a tema claro	Switch to light theme
+Secciones	Sections
+Inicio	Home
+Ajustes	Tweaks
+Windows Update	Windows Update
+Arranque	Startup
+Limpieza	Cleanup
+Memoria	Memory
+Reparar	Repair
+Revisar uno a uno	Review one by one
+Procesador	Processor
+Ver qué arranca	See what starts
+Mirando…	Checking…
+Mirando quién lo usa…	Checking who's using it…
+Liberar	Free up
+Disco	Disk
+Limpiar	Clean
+Disco usado	Disk used
+Lo siguiente	What's next
+Mirando tu equipo…	Checking your PC…
+Cómo elige SinixZero	How SinixZero chooses
+Modo Recomendado	Recommended mode
+Recomendado	Recommended
+Todo lo seguro que conviene en tu equipo.	Everything safe that suits your PC.
+Modo Juego	Game mode
+Juego	Game
+Frena lo que tienes de fondo mientras juegas, añade ajustes para jugar y protege lo que Vanguard necesita.	Slows down background apps while you play, adds gaming tweaks and protects what Vanguard needs.
+Tu Windows por partes	Your Windows, part by part
+Tu equipo	Your PC
+Vanguard	Vanguard
+Otras selecciones	Other selections
+Crear antes un punto de restauración	Create a restore point first
+Buscar ajustes	Search tweaks
+Categorías	Categories
+Cualquier riesgo	Any risk
+Seguro	Safe
+Marcar recomendados	Select recommended
+Desmarcar todo	Deselect all
+Abrir selección…	Open selection…
+Abrir una selección guardada	Open a saved selection
+Guardar selección…	Save selection…
+Guardar tu selección para otro equipo	Save your selection for another PC
+Ver qué pasó	See what happened
+Ningún ajuste coincide. Prueba con otra palabra o elige «Cualquier riesgo».	No tweak matches. Try another word or choose "Any risk".
+Abrir Windows Update	Open Windows Update
+Desinstalar una actualización	Uninstall an update
+Dejarlo así	Leave it
+Dejarlo así: {0}	Leave it: {0}
+Deja de avisarte de este ajuste	Stop warning you about this tweak
+Qué cambió	What changed
+Lo que instaló Windows Update	What Windows Update installed
+Programas que se abren con Windows	Programs that open with Windows
+Apaga los que no necesites al encender el equipo. No se desinstalan y puedes activarlos cuando quieras. Deja encendido tu antivirus.	Turn off the ones you don't need when the PC starts. They aren't uninstalled, and you can turn them back on anytime. Leave your antivirus on.
+Ningún programa se abre con Windows.	No programs open with Windows.
+Tipos de limpieza	Types of cleanup
+Archivos sobrantes	Leftover files
+Archivos grandes	Large files
+Duplicados	Duplicates
+Marcar todo lo seguro	Select everything safe
+Analizar otra vez	Scan again
+Analizar como administrador	Scan as administrator
+Windows guarda más restos que solo puede ver un administrador.	Windows keeps more leftovers that only an administrator can see.
+Ver apartadas	See set aside
+Ver archivos	See files
+Ver archivos: {0}	See files: {0}
+Marcar copias sobrantes	Select extra copies
+Abrir carpeta	Open folder
+Abrir carpeta de {0}	Open folder of {0}
+Qué busca	What it looks for
+Qué deja fuera	What it leaves out
+Dónde acaba	Where it goes
+Eliges tú qué se borra y va a la papelera: lo recuperas si te equivocas.	You choose what to delete, and it goes to the Recycle Bin: you can get it back if you make a mistake.
+Buscar programas	Search programs
+Los que más ocupan aparecen primero. Se abre el desinstalador de cada programa.	The largest ones come first. Each program's own uninstaller opens.
+Desinstalar	Uninstall
+Desinstalar {0}	Uninstall {0}
+en uso	in use
+Leyendo la memoria…	Reading memory…
+Liberar memoria	Free up memory
+Limpieza a fondo…	Deep clean…
+Liberar cuando quede poca	Free up when memory is low
+Suelta los procesos en reposo, como mucho cada 5 minutos. Si un programa recupera enseguida lo que soltó, lo deja en paz media hora.	Trims idle processes, at most every 5 minutes. If a program quickly takes back what it released, it's left alone for half an hour.
+Si queda menos del	If less than this is left:
+Seguir en segundo plano	Keep running in the background
+Deja un icono junto al reloj que vigila la memoria aunque cierres esta ventana, y se abre con Windows. Pulsa el icono para volver aquí, o con el botón derecho para liberar. También te avisa si una actualización deshace alguno de tus ajustes.	Keeps an icon next to the clock that watches memory even if you close this window, and opens with Windows. Click the icon to come back here, or right-click it to free up memory. It also warns you if an update reverts one of your tweaks.
+Frenar lo demás mientras juegas	Slow down everything else while you play
+Pone los programas de fondo en modo eficiencia y los devuelve al salir. No cierra nada, y deja en paz el juego, las llamadas, el sonido, lo que graba y Vanguard. Se nota si tienes cosas abiertas trabajando; si no, no cambia nada. Necesita el segundo plano.	Puts background programs in efficiency mode and restores them when you quit. It closes nothing, and leaves alone the game, calls, sound, recording and Vanguard. You'll notice it if you have things working in the background; if not, nothing changes. Needs background mode.
+Liberar al entrar en un juego	Free up when a game starts
+Una vez, cuando algo se pone a pantalla completa y queda menos de la mitad de la memoria. El juego no se toca. Necesita el segundo plano.	Once, when something goes full screen and less than half the memory is left. The game isn't touched. Needs background mode.
+Soltar lo que dejas olvidado	Trim what you've forgotten
+Poco a poco, lo que lleva 10 minutos sin hacer nada, si queda menos de la mitad de la memoria. Así no hay que esperar a que falte. Necesita el segundo plano.	Little by little, whatever has done nothing for 10 minutes, if less than half the memory is left. No need to wait until you run short. Needs background mode.
+Últimas liberaciones	Latest releases
+Qué ocupa la memoria	What's using memory
+Liberar no toca el programa que tienes delante, los que están trabajando, los de Windows ni los de Riot. Soltar uno no lo cierra: puede tardar un momento en responder cuando vuelvas a él.	Freeing up doesn't touch the program in front of you, those that are working, Windows' own or Riot's. Trimming a program doesn't close it: it may take a moment to respond when you go back to it.
+Al liberar toda la memoria, SinixZero no lo tocará	When freeing up all memory, SinixZero won't touch it
+Soltar	Trim
+Soltar {0}	Trim {0}
+Cerrar	Close
+Cerrar {0}	Close {0}
+Deshacer todo	Undo all
+Ver antes y después	See before and after
+Si Windows falla	If Windows fails
+Prueba en este orden. Son las herramientas de la propia Microsoft. Cada una se abre en su ventana: espera a que termine antes de cerrarla.	Try them in this order. They're Microsoft's own tools. Each one opens in its own window: wait for it to finish before closing it.
+Iniciar	Run
+Iniciar: {0}	Run: {0}
+Entiendo los riesgos y quiero continuar	I understand the risks and want to continue
+ de 	 of 
+Ya está aplicado	Already applied
+1 ajuste pendiente	1 tweak pending
+ ajustes pendientes	 tweaks pending
+Vanguard lo necesita activado: deshazlo	Vanguard needs it on: undo it
+Vanguard lo necesita: actívalo en Seguridad de Windows	Vanguard needs it: turn it on in Windows Security
+Bloqueado: lo necesita Vanguard	Blocked: Vanguard needs it
+Algo deshizo este ajuste	Something reverted this tweak
+Aplicado con SinixZero	Applied with SinixZero
+Ya estaba así	It was already like this
+Aplicado en parte	Partly applied
+No está instalada	Not installed
+No existe en tu equipo	Doesn't exist on your PC
+Sin aplicar, recomendado	Not applied, recommended
+Sin aplicar	Not applied
+Procesador de ejemplo	Sample processor
+Windows pasó de la compilación 26300.1000 a la 26300.1100 desde la última vez que abriste SinixZero.	Windows went from build 26300.1000 to 26300.1100 since you last opened SinixZero.
+Windows pasó de la compilación 	Windows went from build 
+ a la 	 to 
+ desde la última vez que abriste SinixZero.	 since you last opened SinixZero.
+Algo ha fallado	Something went wrong
+\n\nLos valores originales siguen guardados. Puedes continuar o cerrar SinixZero.	\n\nThe original values are still saved. You can continue or close SinixZero.
+Modo demostración: no cambia nada en tu equipo	Demo mode: changes nothing on your PC
+, por sinixmo	, by sinixmo
+Quitar animaciones	Turn off animations
+Activar animaciones	Turn on animations
+Un ajuste que aplicaste ya no está activo.	A tweak you applied is no longer active.
+ ajustes que aplicaste ya no están activos.	 tweaks you applied are no longer active.
+ más	 more
+Estaba bien el 	It was fine on 
+d 'de' MMMM, HH:mm	MMMM d, HH:mm
+Después no consta ninguna actualización: pudo ser otro programa o tú.	No update is recorded after that: it may have been another program, or you.
+Después se instaló 	Installed after that: 
+Windows Update no ha deshecho nada	Windows Update hasn't reverted anything
+1 ajuste se deshizo	1 tweak was reverted
+ ajustes se deshicieron	 tweaks were reverted
+Cuando una actualización cambie algo que aplicaste, aparecerá aquí con el valor exacto.	When an update changes something you applied, it will show up here with the exact value.
+Los tenías aplicados y han vuelto a cambiar. Revisa cada uno o recupéralos todos.	You had them applied and they've changed back. Review each one or restore them all.
+Recuperar los 	Restore all 
+Windows no dejó leer el historial: 	Windows didn't allow reading the history: 
+Leyendo el historial…	Reading the history…
+El historial de Windows está vacío	Windows' history is empty
+ actualizaciones, 	 updates, 
+ninguna pendiente por fallo	none pending because of errors
+1 no se llegó a instalar	1 didn't get installed
+ no se llegaron a instalar	 didn't get installed
+Todo en su sitio	Everything in place
+Deshizo 1 ajuste	Reverted 1 tweak
+Se deshicieron 	Tweaks reverted: 
+Gráfica de ejemplo	Sample graphics
+Actualización de seguridad de ejemplo (KB0000001) (26300.1100)	Sample security update (KB0000001) (26300.1100)
+Controlador de ejemplo	Sample driver
+Integridad de memoria (HVCI)	Memory integrity (HVCI)
+Nada arranca solo	Nothing starts on its own
+Ver 1 programa de arranque	View 1 startup program
+Ver 	View 
+ programas de arranque	 startup programs
+Tarjeta gráfica	Graphics card
+Listo para jugar	Ready to play
+Falta 1 requisito	1 requirement missing
+Faltan 	Missing 
+ requisitos	 requirements
+Vanguard está instalado. Riot puede pedir esto para dejarte jugar:	Vanguard is installed. Riot may require this to let you play:
+No tienes Vanguard. Si algún día juegas a Valorant o League of Legends, Riot puede pedirte esto:	You don't have Vanguard. If you ever play Valorant or League of Legends, Riot may require this:
+: activo	: on
+: apagado. 	: off. 
+: Windows no lo dice	: Windows doesn't say
+SinixZero no toca el servicio de Vanguard en ningún modo. En modo Juego, además, bloquea los ajustes que apagan algo de esta lista.	SinixZero doesn't touch the Vanguard service in any mode. In Game mode, it also blocks the tweaks that turn off something on this list.
+Requisitos de Vanguard	Vanguard requirements
+Abrir Seguridad de Windows	Open Windows Security
+Tienes aplicados los 	All 
+ ajustes que recomiendo para tu equipo.	 tweaks I recommend for your PC are applied.
+ Otro más no existe en este Windows.	 One more doesn't exist on this Windows.
+ Otros 	 Another 
+ no existen en este Windows.	 don't exist on this Windows.
+\n\nEl modo Juego deja fuera 	\n\nGame mode leaves out 
+ que Vanguard necesita.	 that Vanguard needs.
+\n\nQuedan 	\n\nStill available: 
+1 ajuste seguro	1 safe tweak
+ ajustes seguros	 safe tweaks
+ más. No los recomiendo a todo el mundo porque dependen de tus gustos. ¿Los marco para que los revises?	. I don't recommend them to everyone because they depend on your taste. Shall I select them for you to review?
+Ya tienes todo lo recomendado	You already have everything recommended
+Marcar 	Select 
+ese ajuste	that tweak
+los 	all 
+Privacidad total	Full privacy
+Todo contra telemetría, IA y anuncios. Incluye moderados.	Everything against telemetry, AI and ads. Includes moderate tweaks.
+Todo lo seguro	Everything safe
+Cada ajuste seguro, también los de apariencia y gustos.	Every safe tweak, including appearance and taste.
+Cero. Tu Windows está limpio.	Zero. Your Windows is clean.
+Te queda 1 cosa para llegar a cero	1 thing left to reach zero
+Te quedan 	You have 
+ cosas para llegar a cero	 things left to reach zero
+Ya tienes aplicado todo lo que recomiendo para tu equipo. Vuelve a abrir SinixZero después de una actualización grande de Windows.	Everything I recommend for your PC is already applied. Open SinixZero again after a major Windows update.
+Son avisos, anuncios, envío de datos y servicios que Windows tiene activos sin que los necesites. Todos son ajustes seguros, elegidos para tu equipo.	These are prompts, ads, data collection and services Windows keeps on without you needing them. All of them are safe tweaks, chosen for your PC.
+Modo Juego: el fondo se frena mientras juegas	Game mode: background apps slow down while you play
+Modo Juego: Vanguard queda protegido	Game mode: Vanguard stays protected
+Ver más ajustes	See more tweaks
+Dejarlo en cero	Take it to zero
+Dejarlo en cero como administrador	Take it to zero as administrator
+Recomendados: todo aplicado	Recommended: all applied
+Marcar recomendados (	Select recommended (
+Chat de ejemplo	Sample chat
+Música de ejemplo	Sample music
+Tienda de juegos de ejemplo	Sample game store
+Nube de ejemplo	Sample cloud
+Tu usuario	Your user
+Nada se abre con Windows	Nothing opens with Windows
+1 programa se abre con Windows	1 program opens with Windows
+ programas se abren con Windows	 programs open with Windows
+¿Apagar Vanguard al inicio?	Turn off Vanguard at startup?
+Es el icono de Vanguard. Riot puede pedirte que reinicies antes de jugar.	This is the Vanguard icon. Riot may ask you to restart before playing.
+Hace falta permiso	Permission needed
+» se abre para todos los usuarios. SinixZero tiene que volver a abrirse como administrador para cambiarlo.	" opens for all users. SinixZero has to reopen as administrator to change it.
+No se pudo cambiar	Couldn't change it
+Nada que limpiar	Nothing to clean
+ de sobra	 to clean up
+Calculando…	Calculating…
+Buscando archivos sobrantes…	Looking for leftover files…
+Reviso Windows, navegadores, juegos y programas. Todavía no se borra nada.	Checking Windows, browsers, games and programs. Nothing is deleted yet.
+Parece un proyecto: contiene .git	Looks like a project: contains .git
+Contiene 86 imágenes	Contains 86 images
+No queda nada que limpiar	Nothing left to clean
+Puedes liberar hasta 	You can free up to 
+Lo que borres aquí no se puede recuperar. Se saltan los archivos en uso y no se tocan tus documentos.	What you delete here can't be recovered. Files in use are skipped and your documents aren't touched.
+ Hasta hoy has liberado 	 So far you've freed 
+Liberar 	Free up 
+Marca algo para limpiar	Select something to clean
+: los archivos más grandes	: the largest files
+Ya no hay archivos.	There are no files left.
+\n\nY 	\n\nAnd 
+ más pequeñas.	 smaller ones.
+Lo que no se borra	What isn't deleted
+Revísalo tú: si algo ya no te sirve, bórralo desde el Explorador.\n\n	Check it yourself: if you no longer need something, delete it from File Explorer.\n\n
+Abrir la carpeta	Open the folder
+Hay un programa abierto	A program is open
+Hay 	
+ programas abiertos	 programs are open
+Mientras están abiertos, su caché no se puede borrar:\n\n	While they're open, their cache can't be deleted:\n\n
+\n\nPuedo pedirles que se cierren, como si pulsaras la X. Guarda antes lo que tengas a medias.	\n\nI can ask them to close, as if you clicked the X. Save anything unfinished first.
+Cerrarlos y limpiar	Close and clean
+Cerrando programas	Closing programs
+Siguen abiertos y no se limpian: 	Still open and not cleaned: 
+No queda nada que pueda limpiar ahora	There's nothing left I can clean right now
+\n\nCiérralos del todo, también junto al reloj, y vuelve a pulsar. O marca otra cosa: abajo tienes lo que no está marcado.	\n\nClose them completely, also next to the clock, and try again. Or select something else: what isn't selected is listed below.
+Estos archivos no se pueden recuperar.	These files can't be recovered.
+¿Borrar 	Delete 
+No se pudieron borrar 	Couldn't delete 
+ porque algún programa los tiene en uso: 	 because a program is using them: 
+Ya no quedaba nada que borrar en lo que marcaste.	There was nothing left to delete in what you selected.
+No se pudo borrar nada	Nothing could be deleted
+Has liberado 	You freed 
+Buscando…	Searching…
+Encuentra lo que más ocupa	Find what takes up the most space
+Encuentra archivos repetidos	Find repeated files
+No hay archivos de más de 100 MB	No files larger than 100 MB
+No hay duplicados	No duplicates
+ archivos ocupan 	 files take up 
+Las copias ocupan 	The copies take up 
+Archivos tuyos de más de 100 MB. Lo que borres va a la papelera.	Your files larger than 100 MB. What you delete goes to the Recycle Bin.
+Archivos tuyos de más de 1 MB con el mismo contenido, aunque cambie el nombre. Lo que borres va a la papelera.	Your files larger than 1 MB with the same content, even if the name differs. What you delete goes to the Recycle Bin.
+Buscar otra vez	Search again
+Archivos de más de 100 MB en tus carpetas: vídeos, copias, instaladores y juegos descargados a mano.	Files larger than 100 MB in your folders: videos, backups, installers and games downloaded by hand.
+Archivos de más de 1 MB con el mismo contenido, byte a byte. El nombre y la fecha dan igual.	Files larger than 1 MB with the same content, byte by byte. Name and date don't matter.
+Carpetas de programas, enlaces y lo que solo está en la nube.	Program folders, links and anything that's only in the cloud.
+Programas, enlaces y lo que solo está en la nube. Nunca deja un archivo sin ninguna copia.	Programs, links and anything that's only in the cloud. It never leaves a file without a copy.
+A la papelera: 	To Recycle Bin: 
+3 copias de video 1.mp4, 400 MB cada una	3 copies of video 1.mp4, 400 MB each
+No se pudo terminar la búsqueda	The search couldn't finish
+Deja al menos una copia	Keep at least one copy
+De algún archivo no quedaría ninguna copia igual: las has marcado todas o la que dejas ha cambiado. Desmarca una o busca otra vez.	Some file would be left without an identical copy: you've selected them all, or the one you're keeping has changed. Deselect one or search again.
+¿Enviar este archivo a la papelera?	Send this file to the Recycle Bin?
+¿Enviar 	Send 
+ archivos a la papelera?	 files to the Recycle Bin?
+\n\nPodrás recuperarlos desde la papelera. El espacio se libera al vaciarla.	\n\nYou can recover them from the Recycle Bin. The space is freed when you empty it.
+Enviar a la papelera	Send to Recycle Bin
+La copia que ibas a conservar ha cambiado	The copy you were going to keep has changed
+No se ha borrado nada. Busca otra vez para comparar los archivos como están ahora.	Nothing was deleted. Search again to compare the files as they are now.
+Algunos archivos siguen ahí	Some files are still there
+ archivo no se pudo borrar	 file couldn't be deleted
+ archivos no se pudieron borrar	 files couldn't be deleted
+. Puede estar en uso o protegido, haber cambiado desde la búsqueda, tener una ruta demasiado larga o que lo cancelaras.	. It may be in use or protected, have changed since the search, have a path that's too long, or you may have canceled it.
+Programa de ejemplo	Sample program
+Empresa de ejemplo, 1.0	Sample company, 1.0
+1 programa instalado	1 program installed
+ programas instalados	 programs installed
+¿Desinstalar 	Uninstall 
+Se abrirá su desinstalador. Sigue sus pasos y después vuelve a esta lista.	Its uninstaller will open. Follow its steps and then come back to this list.
+No se pudo abrir el desinstalador	Couldn't open the uninstaller
+Solo es una demostración	This is only a demo
+Aquí se abriría «	This is where "
+» en su propia ventana. Para usarlo, abre SinixZero sin la demo.	" would open in its own window. To use it, open SinixZero without the demo.
+1 ajuste	1 tweak
+ ajustes	 tweaks
+Aplicar 	Apply 
+Continuar como administrador	Continue as administrator
+Marca los ajustes que quieras aplicar.	Select the tweaks you want to apply.
+Marcados: 	Selected: 
+Desinstalar 	Uninstall 
+Podrás deshacer los ajustes desde SinixZero. Las apps no: tendrás que instalarlas otra vez desde la Tienda.	You'll be able to undo the tweaks from SinixZero. Not the apps: you'll have to reinstall them from the Store.
+Podrás deshacer cada ajuste desde SinixZero.	You'll be able to undo every tweak from SinixZero.
+¿Aplicar este ajuste?	Apply this tweak?
+¿Aplicar 	Apply 
+ ajustes?	 tweaks?
+Creando un punto de restauración	Creating a restore point
+Puede tardar un par de minutos.	It may take a couple of minutes.
+No se pudo crear el punto de restauración	Couldn't create the restore point
+Seguramente la protección del sistema está desactivada en Windows. SinixZero guarda igualmente el valor original de cada ajuste.\n\n¿Quieres continuar sin el punto de restauración?	System protection is probably turned off in Windows. SinixZero still saves the original value of every tweak.\n\nDo you want to continue without a restore point?
+Aplicando ajustes	Applying tweaks
+¿Deshacer este ajuste?	Undo this tweak?
+\n\nVolverá a estar como antes de usar SinixZero.	\n\nIt will go back to how it was before using SinixZero.
+No hay nada que deshacer	There's nothing to undo
+1 ajuste se puede deshacer	1 tweak can be undone
+ ajustes se pueden deshacer	 tweaks can be undone
+Cuando apliques un ajuste, aquí podrás volver atrás de una vez y ver cada valor de antes y de ahora.	Once you apply a tweak, you can go back all at once from here and see every value before and now.
+SinixZero guardó cómo estaba cada valor antes de tocarlo. Puedes devolverlos todos de una vez o ver qué cambió exactamente.	SinixZero saved how every value was before touching it. You can restore them all at once or see exactly what changed.
+Windows volverá a estar como antes de usar SinixZero en esto:\n\n	Windows will go back to how it was before using SinixZero in this:\n\n
+\nLas apps que quitaste no vuelven solas: puedes instalarlas otra vez desde la Tienda.	\nThe apps you removed don't come back on their own: you can reinstall them from the Store.
+¿Deshacer el ajuste?	Undo the tweak?
+¿Deshacer los 	Undo all 
+Página web|*.html	Web page|*.html
+No se pudo guardar	Couldn't save
+Reinicia el equipo para terminar.	Restart the PC to finish.
+Cierra sesión y vuelve a entrar para terminar.	Sign out and back in to finish.
+Cierra y vuelve a abrir Edge.	Close and reopen Edge.
+Cierra y vuelve a abrir Chrome.	Close and reopen Chrome.
+Los cambios ya están activos.	The changes are already active.
+No se completó:	Not completed:
+No se pudo completar	Couldn't complete it
+1 ajuste 	1 tweak 
+ ajustes 	 tweaks 
+Para cambiar Windows hace falta permiso de administrador. No se ha cambiado nada.	Changing Windows needs administrator permission. Nothing has been changed.
+SinixZero no tiene permiso	SinixZero doesn't have permission
+Selección de SinixZero|*.json	SinixZero selection|*.json
+1 ajuste marcado	1 tweak selected
+ ajustes marcados	 tweaks selected
+Revísalos antes de aplicar. Los que ya están activos o no existen en este equipo no se marcan.	Review them before applying. The ones already active or that don't exist on this PC aren't selected.
+No se pudo abrir	Couldn't open it
+El archivo no es una selección de SinixZero.	The file isn't a SinixZero selection.
+Cambiar a tema oscuro	Switch to dark theme
+SinixZero solo funciona en Windows 11.	SinixZero only works on Windows 11.
+El Explorador no responde. SinixZero se abrirá en segundo plano la próxima vez que inicies sesión.	File Explorer isn't responding. SinixZero will open in the background next time you sign in.
+SinixZero\nMemoria al 	SinixZero\nMemory at 
+ disponibles	 available
+\nJugando: 	\nPlaying: 
+ procesos frenados	 processes slowed down
+Error: 	Error: 
+al entrar en un juego	when a game started
+quedaba poca	memory was low
+programas olvidados	forgotten programs
+no había casi nada que soltar	there was almost nothing to free
+Memoria liberada	Memory freed
+. Medido 10 segundos después.	. Measured 10 seconds later.
+Algo deshizo 1 ajuste	Something reverted 1 tweak
+Algo deshizo 	Tweaks reverted: 
+Suele pasar tras una actualización de Windows. Pulsa aquí para ver qué cambió y recuperarlo.	It usually happens after a Windows update. Click here to see what changed and restore it.
+Memoria al 	Memory at 
+Liberar memoria ahora	Free up memory now
+Liberar sola si queda menos del 	Free up automatically below 
+Abrir SinixZero	Open SinixZero
+desde el icono	from the icon
+Tu equipo no lo necesita	Your PC doesn't need it
+No lo recomiendo: tienes la app Xbox	Not recommended: you have the Xbox app
+No lo recomiendo: usas Windows Insider	Not recommended: you use Windows Insider
+Todos los usuarios	All users
+Tu carpeta de inicio	Your startup folder
+Carpeta de inicio común	Common startup folder
+App de la Tienda	Store app
+Reparar la imagen de Windows	Repair the Windows image
+Hasta 20 min	Up to 20 min
+Descarga de Microsoft las piezas dañadas. Haz esto primero.	Downloads the damaged parts from Microsoft. Do this first.
+Reparar archivos del sistema	Repair system files
+Unos 10 min	About 10 min
+Busca archivos de Windows dañados y los sustituye.	Looks for damaged Windows files and replaces them.
+Buscar errores en el disco	Look for disk errors
+Unos 2 min	About 2 min
+Revisa el disco de Windows sin tener que reiniciar. «NoErrorsFound» significa que está bien.	Checks the Windows disk without restarting. "NoErrorsFound" means it's fine.
+Quitar piezas antiguas de Windows Update	Remove old Windows Update parts
+Suele liberar varios GB. No podrás desinstalar las actualizaciones que ya fueron sustituidas.	Usually frees several GB. You won't be able to uninstall updates that have already been replaced.
+Quitar la instalación anterior de Windows	Remove the previous Windows installation
+Unos 5 min	About 5 min
+Abre el Liberador de espacio de Microsoft. Marca «Instalaciones anteriores de Windows» y acepta. Ya no podrás volver a esa versión.	Opens Microsoft's Disk Cleanup. Select "Previous Windows installation(s)" and accept. You won't be able to go back to that version.
+Vaciar la caché de DNS	Clear the DNS cache
+Al momento	Instant
+Útil si una web no abre en este equipo y sí en otro.	Useful if a website doesn't open on this PC but does on another.
+Restablecer la conexión de red	Reset the network connection
+Al momento, y reiniciar	Instant, then restart
+Reinicia los ajustes de red. Tendrás que reiniciar y quizá configurar otra vez tu VPN.	Resets the network settings. You'll have to restart and maybe set up your VPN again.
+Windows deshizo 1 ajuste	Windows reverted 1 tweak
+Windows deshizo 	Windows reverted 
+Los tenías aplicados y han vuelto a cambiar.	You had them applied and they've changed back.
+Queda poco sitio en el disco	Your disk is running low on space
+Windows va peor con menos del 10 % libre.	Windows runs worse with less than 10% free.
+ Puedes recuperar 	 You can recover 
+ de archivos sobrantes	 of leftover files
+Temporales y cachés que Windows y tus programas vuelven a crear si los necesitan.	Temporary files and caches that Windows and your programs create again if they need them.
+Queda poca memoria	Memory is running low
+Suelta los programas en reposo o cierra alguno.	Trim idle programs or close one.
+Ver memoria	See memory
+Falta 1 requisito de Vanguard	1 Vanguard requirement missing
+ requisitos de Vanguard	 Vanguard requirements
+Riot puede no dejarte jugar.	Riot may not let you play.
+Ver cuáles	See which
+Apaga los que no uses a diario para encender antes.	Turn off the ones you don't use daily to start faster.
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Antes y después, SinixZero</title><style>	<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Before and after, SinixZero</title><style>
+ de SinixZero</h1><p>	 from SinixZero</h1><p>
+1 valor de Windows	1 Windows value
+ valores de Windows	 Windows values
+, antes y después.</p><p class="s">	, before and after.</p><p class="s">
+d MMMM yyyy, HH:mm	MMMM d, yyyy, HH:mm
+<table><tr><th>Qué</th><th>Antes</th><th>Ahora</th></tr>	<table><tr><th>What</th><th>Before</th><th>Now</th></tr>
+<footer>Hecho con <a href="https://github.com/proyect-cpu/SinixZero">SinixZero</a>, de sinixmo. Puedes deshacer cada ajuste, o todos, desde la app.</footer></main></body></html>	<footer>Made with <a href="https://github.com/proyect-cpu/SinixZero">SinixZero</a>, by sinixmo. You can undo each tweak, or all of them, from the app.</footer></main></body></html>
+La última vez: 	Last time: 
+, el 	, on 
+d MMM 'a las' HH:mm	MMM d 'at' HH:mm
+Menos de un minuto	Less than a minute
+1 minuto	1 minute
+ minutos	 minutes
+ con 	 with 
+1 proceso frenado.	1 process slowed down.
+ procesos frenados.	 processes slowed down.
+No se tocan 	Not touching 
+ elemento	 item
+ elementos	 items
+) que parecen trabajos o están en uso.	) that look like work or are in use.
+Está abierto: hay que cerrarlo para limpiarlo.	It's open: close it to clean it.
+Vacío	Empty
+No se encontró la carpeta de tu usuario.	Your user folder wasn't found.
+Las webs la vuelven a crear. No borra contraseñas ni cierra sesiones.	Websites create it again. Doesn't delete passwords or sign you out.
+Borra de este equipo las webs visitadas y la lista de descargas, no los archivos.	Deletes from this PC the websites visited and the download list, not the files.
+Más programas de tu equipo	More programs on your PC
+Copias de páginas e imágenes que el programa vuelve a crear. No cierra sesiones.	Copies of pages and images that the program creates again. Doesn't sign you out.
+Es un archivo 	It's a file of type 
+Contiene 	Contains 
+una imagen	one image
+ imágenes	 images
+Contiene archivos 	Contains files of type 
+Parece un proyecto: contiene 	Looks like a project: contains 
+Se ha usado hace poco	Used recently
+No se pudo revisar entera	Couldn't be checked completely
+Revisando tus carpetas	Checking your folders
+Buscando archivos del mismo tamaño	Looking for files of the same size
+Comparados 	Compared 
+ grupos	 groups
+ copias de 	 copies of 
+ cada una	 each
+Sin datos	No data
+Registro: 	Registry: 
+(Predeterminado)	(Default)
+(vacío)	(empty)
+Servicio: 	Service: 
+Tarea programada: 	Scheduled task: 
+ → deshabilitada	 → disabled
+App: desinstalar 	App: uninstall 
+ para tu usuario	 for your user
+Cambio desconocido en 	Unknown change in 
+La copia de tus valores originales está dañada: 	The copy of your original values is damaged: 
+La copia de tus valores originales está vacía: 	The copy of your original values is empty: 
+La app volvió a instalarse: 	The app was reinstalled: 
+\n   Ahora: 	\n   Now: 
+ (guardado como 	 (stored as 
+Servicio 	Service 
+Tarea 	Task 
+no existía	didn't exist
+no existe	doesn't exist
+Windows no aceptó el cambio.	Windows didn't accept the change.
+Windows protege este valor y no deja que otros programas lo cambien. No se ha cambiado nada en él.	Windows protects this value and doesn't let other programs change it. Nothing in it was changed.
+Acceso denegado.	Access denied.
+Más usa: 	Top app: 
+ GB libres de 	 GB free of 
+Nada urgente ahora mismo.	Nothing urgent right now.
+¿Frenar lo demás mientras juegas?	Slow down everything else while you play?
+El modo Juego puede poner en modo eficiencia los programas de fondo mientras haya un juego a pantalla completa, y devolverlos al salir. No cierra nada ni toca el juego, las llamadas o lo que graba.\n\nPara eso SinixZero tiene que seguir en segundo plano: un icono junto al reloj, unos 17 MB, que se abre con Windows.	Game mode can put background programs in efficiency mode while a game is full screen, and restore them when you quit. It closes nothing and doesn't touch the game, calls or recording.\n\nFor that, SinixZero has to keep running in the background: an icon next to the clock, about 17 MB, that opens with Windows.
+Ahora no	Not now
+No se pudo abrir en segundo plano	Couldn't open in the background
+|Juego de ejemplo|42|63	|Sample game|42|63
+Abierto. Ahora usa 	Running. Now using 
+Juego de ejemplo	Sample game
+Navegador de ejemplo	Sample browser
+Windows y sus servicios	Windows and its services
+No se puede leer la memoria	Memory can't be read
+ disponibles de 	 available of 
+Tus programas han pedido 	Your programs have requested 
+. Windows puede dar hasta 	. Windows can give up to 
+, contando el archivo de paginación.	, counting the page file.
+En uso: 	In use: 
+ de programas	 by programs
+ de la gráfica integrada	 by the integrated graphics
+ de Windows, sus servicios, los controladores y lo que comparten los programas.	 by Windows, its services, drivers and what programs share.
+ tiene hasta 	 has up to 
+ de RAM reservada para gráficos. Eso no se puede soltar: solo vuelve si lo cierras.	 of RAM reserved for graphics. That can't be freed: it only comes back if you close it.
+En uso	In use
+Por guardar	To be saved
+Caché	Cache
+Lo que usan ahora los programas y Windows.	What programs and Windows are using now.
+Cambios que Windows aún tiene que escribir en el disco.	Changes Windows still has to write to disk.
+Archivos que Windows guarda por si vuelves a abrirlos. Si un programa necesita ese espacio, se lo da al instante.	Files Windows keeps in case you open them again. If a program needs that space, it gets it instantly.
+Vacía del todo.	Completely empty.
+Liberar unos 	Free up about 
+1 proceso	1 process
+ procesos	 processes
+. Además, hasta 	. Plus up to 
+ para gráficos	 for graphics
+. Ha crecido 	. Has grown by 
+ desde que lo miro: si sigue así, reinícialo	 since I've been watching: if it keeps going, restart it
+. Protegido: SinixZero no lo toca	. Protected: SinixZero doesn't touch it
+. Elegiste no tocarlo	. You chose not to touch it
+. Trabajando ahora: al liberar no se toca	. Working now: freeing up won't touch it
+. En reposo, 	. Idle: 
+. En reposo	. Idle
+¿Cerrar 	Close 
+Es como pulsar la X de sus ventanas. Si tienes algo sin guardar, el programa te lo preguntará.\n\nAlgunos siguen abiertos junto al reloj.	It's like clicking the X on its windows. If you have anything unsaved, the program will ask you.\n\nSome stay open next to the clock.
+Cerrar programa	Close program
+Miro qué programas están en reposo…	Checking which programs are idle…
+Pido a 	Asking 
+ que suelte lo que no usa…	 to release what it isn't using…
+No hay programas en reposo que soltar. Lo que ocupa memoria se está usando.	There are no idle programs to trim. The memory in use is really being used.
+Junto páginas repetidas y compacto lo que queda…	Merging repeated pages and compacting the rest…
+Ganados 	Gained 
+. Windows está guardando el resto…	. Windows is saving the rest…
+ Los que más: 	 The biggest: 
+1 programa en reposo	1 idle program
+ programas en reposo	 idle programs
+: no había casi nada que soltar.	: there was almost nothing to release.
+Ganaste 	You gained 
+). En 10 segundos compruebo cuánto dura.	). In 10 seconds I'll check how long it lasts.
+desde la ventana	from the window
+A las 	At 
+ quedaba poca memoria. 	 memory was low. 
+A los 10 segundos ya se había vuelto a usar: esos programas la necesitan.	After 10 seconds it was already in use again: those programs need it.
+A los 10 segundos la ganancia era de 	After 10 seconds the gain was 
+Nada que soltar	Nothing to free
+ No toqué 	 I didn't touch 
+ ni 	 or 
+, que 	, which 
+está	is
+están	are
+ trabajando: si no te hace falta, suéltalo o ciérralo desde su fila.	 working: if you don't need it, trim or close it from its row.
+¿Limpiar la memoria a fondo?	Deep clean the memory?
+Junta las páginas repetidas entre programas, compacta el Registro en memoria, guarda en disco lo pendiente y vacía la caché de archivos.\n\nLo primero gana algo de memoria. Vaciar la caché no: Windows ya la entrega al instante, y durante un rato abrir programas irá más lento. Úsalo si un juego da tirones con la caché llena, no a diario.	Merges repeated pages between programs, compacts the Registry in memory, writes pending data to disk and empties the file cache.\n\nThe first part gains some memory. Emptying the cache doesn't: Windows already hands it over instantly, and for a while opening programs will be slower. Use it if a game stutters with the cache full, not every day.
+\n\nHace falta permiso de administrador. SinixZero se abrirá de nuevo en esta sección para que vuelvas a pulsar el botón.	\n\nAdministrator permission is needed. SinixZero will reopen in this section so you can press the button again.
+Limpiar a fondo	Deep clean
+Limpio a fondo…	Deep cleaning…
+La caché pasó de 	The cache went from 
+. Memoria disponible: antes 	. Available memory: before 
+, ahora 	, now 
+ Windows no dejó 	 Windows didn't allow it to 
+No se pudo limpiar: 	Couldn't clean: 
+Aún no se ha liberado nada.	Nothing has been freed yet.
+Hoy, ninguna.	Today, none.
+Hoy, 	Today, 
+1 vez	once
+ veces	 times
+. La mayor, de 	. The largest, 
+d MMM, 	MMM d, 
+Volver a incluir	Include again
+No tocar	Don't touch
+Servicios de otros programas	Services from other programs
+Tus programas piden más memoria de la que tienes y Windows usa el disco para compensar. Cerrar alguno ayuda más que liberar.	Your programs ask for more memory than you have, and Windows uses the disk to make up for it. Closing one helps more than freeing up.
+Queda poca. Suelta lo que está en reposo o cierra algún programa.	Memory is low. Trim what's idle or close a program.
+Vas algo justo. Liberar puede ayudar antes de abrir un juego.	It's a bit tight. Freeing up may help before opening a game.
+Tienes de sobra. Ahora mismo liberar no hará que el equipo vaya más rápido.	You have plenty. Right now, freeing up won't make the PC faster.
+Windows no deja leer el estado de la memoria (0x	Windows doesn't allow reading the memory state (0x
+Windows no deja leer los programas abiertos (0x	Windows doesn't allow reading the open programs (0x
+Memoria comprimida por Windows	Memory compressed by Windows
+juntar páginas iguales	merge identical pages
+compactar el Registro	compact the Registry
+guardar los cambios pendientes	save pending changes
+reducir la caché del sistema	reduce the system cache
+vaciar la caché de archivos	empty the file cache
+Desconocido: 	Unknown: 
+Saltado, es 	Skipped, it's 
+Saltado, Vanguard lo necesita: 	Skipped, Vanguard needs it: 
+Ya estaba: 	Already applied: 
+No existe en este equipo: 	Doesn't exist on this PC: 
+Falta un valor o no se entiende: 	Missing value or not understood: 
+No se entiende: 	Not understood: 
+El riesgo puede ser seguro, moderado o inseguro.	The risk can be safe, moderate or unsafe.
+Ábrelo como administrador.	Run it as administrator.
+No se pudo crear el punto de restauración y no se ha cambiado nada. Para seguir sin él, añade --sin-punto.	Couldn't create the restore point, so nothing was changed. To continue without it, add --no-restore-point.
+Aplicado: 	Applied: 
+Falló: 	Failed: 
+Aplicados 	Applied 
+, fallidos 	, failed 
+. Reinicia para que todo surta efecto.	. Restart for everything to take effect.
+Usuario no válido.	Invalid user.
+Tipo de inicio no admitido: 	Unsupported startup type: 
+Windows rechazó el cambio (código 	Windows rejected the change (code 
+Tu cuenta no es de administrador, así que desde aquí se quitaría la app de la otra cuenta. Quítala en Configuración > Aplicaciones.	Your account isn't an administrator, so from here the app would be removed from the other account. Remove it in Settings > Apps.
+Windows no pudo desinstalar la app (código 	Windows couldn't uninstall the app (code 
+Windows tardó demasiado en responder.	Windows took too long to respond.
+d MMM yyyy, HH:mm	MMM d, yyyy, HH:mm
+. Falló antes 	. Failed before 
+una vez	once
+No se pudo descargar. Windows suele reintentarlo solo. 	Couldn't be downloaded. Windows usually retries on its own. 
+Había otra instalación en marcha. 	Another installation was in progress. 
+Falta espacio en el disco. Prueba la sección Limpieza. 	Not enough disk space. Try the Cleanup section. 
+Hay archivos de Windows dañados. Prueba la sección Reparar. 	Some Windows files are damaged. Try the Repair section. 
+Falló la conexión o falta sitio en la partición de arranque. 	The connection failed or there isn't enough room on the boot partition. 
+Código 	Code 
+Se activa en la BIOS de tu placa.	It's turned on in your motherboard's BIOS.
+Arranque seguro (Secure Boot)	Secure Boot
+Se activa en Seguridad de Windows, Aislamiento del núcleo.	It's turned on in Windows Security, Core isolation.
+Seguridad basada en virtualización (VBS)	Virtualization-based security (VBS)
+Se activa junto con la integridad de memoria.	It's turned on together with memory integrity.
+Protección de memoria IOMMU	IOMMU memory protection
+Entendido	Got it
+Recuperarlo	Restore it
+Apagar	Turn off
+Cancelar	Cancel
+Continuar	Continue
+Saltarlos	Skip them
+Borrar	Delete
+Limpiando	Cleaning
+Detener	Stop
+Deshaciendo	Undoing
+Salir	Exit
+Desconocida	Unknown
+Revisar	Review
+Elegir	Choose
+Todos	All
+aplicado	applied
+deshecho	undone
+Buscar	Search
+Aplicar	Apply
+Instalada	Installed
+Libre	Free
+«	"
+»	"
+Caché de {0}	{0} cache
+Historial de {0}	{0} history
+Cookies de {0}	{0} cookies
+¿	
+English	Español
+Completo	Done
+\n… y 	\n… and 
+ y 	 and 
+ a 	 to 

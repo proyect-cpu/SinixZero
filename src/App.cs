@@ -24,24 +24,28 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SinixZero")]
 [assembly: AssemblyDescription("Quita telemetría, Copilot, anuncios y servicios innecesarios de Windows 11")]
 [assembly: AssemblyProduct("SinixZero")]
-[assembly: AssemblyVersion("0.6.1.0")]
-[assembly: AssemblyInformationalVersion("0.6.1-beta.1")]
+[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyInformationalVersion("0.7.0-beta.1")]
 
 namespace SinixZero
 {
     public class Categoria
     {
         public string Nombre { get; set; }
+        /// <summary>Lo que se ve. Nombre sigue en español: es también la clave del catálogo.</summary>
+        public string Rotulo { get { return Idioma.De(Nombre); } }
         public string Cuenta { get; set; }
     }
 
     public class Parte
     {
         public string Nombre { get; set; }
+        /// <summary>Lo que se ve. Nombre sigue en español: es también la clave del catálogo.</summary>
+        public string Rotulo { get { return Idioma.De(Nombre); } }
         public int Hechos { get; set; }
         public int Total { get; set; }
         public double Hecha { get { return Total == 0 ? 1 : Hechos / (double)Total; } }
-        public string Resumen { get { return Hechos == Total ? "Completo" : Hechos + " de " + Total; } }
+        public string Resumen { get { return Hechos == Total ? Idioma.De("Completo") : Hechos + Idioma.De(" de ") + Total; } }
     }
 
     public class Perfil
@@ -50,7 +54,7 @@ namespace SinixZero
         public string Nota { get; set; }
         public string Icono { get; set; }
         public int Cuenta;
-        public string CuentaTexto { get { return Cuenta == 0 ? "Ya está aplicado" : Cuenta == 1 ? "1 ajuste pendiente" : Cuenta + " ajustes pendientes"; } }
+        public string CuentaTexto { get { return Cuenta == 0 ? Idioma.De("Ya está aplicado") : Cuenta == 1 ? Idioma.De("1 ajuste pendiente") : Cuenta + Idioma.De(" ajustes pendientes"); } }
         public Func<Fila, bool> Incluye;
     }
 
@@ -84,7 +88,7 @@ namespace SinixZero
         public string Titulo { get { return Ajuste.Titulo; } }
         public string Descripcion { get { return Ajuste.Descripcion; } }
         public string Efecto { get { return Ajuste.Efecto; } }
-        public string RiesgoTexto { get { return Ajuste.Riesgo.ToString(); } }
+        public string RiesgoTexto { get { return Idioma.De(Ajuste.Riesgo.ToString()); } }
         public string Detalle { get { return string.Join("\n", Ajuste.Cambios.Select(c => c.Describir())); } }
         public bool TieneFuente { get { return Ajuste.Fuente != null; } }
         public bool SePuedeMarcar { get { return !Bloqueado && (Estado == Estado.Pendiente || Estado == Estado.Parcial); } }
@@ -114,14 +118,14 @@ namespace SinixZero
         {
             get
             {
-                if (Bloqueado) return Estado == Estado.Aplicado ? (PuedeRevertir ? "Vanguard lo necesita activado: deshazlo" : "Vanguard lo necesita: actívalo en Seguridad de Windows") : "Bloqueado: lo necesita Vanguard";
-                if (Deshecho) return "Algo deshizo este ajuste";
+                if (Bloqueado) return Estado == Estado.Aplicado ? (PuedeRevertir ? Idioma.De("Vanguard lo necesita activado: deshazlo") : Idioma.De("Vanguard lo necesita: actívalo en Seguridad de Windows")) : Idioma.De("Bloqueado: lo necesita Vanguard");
+                if (Deshecho) return Idioma.De("Algo deshizo este ajuste");
                 switch (Estado)
                 {
-                    case Estado.Aplicado: return PuedeRevertir ? "Aplicado con SinixZero" : "Ya estaba así";
-                    case Estado.Parcial: return "Aplicado en parte";
-                    case Estado.NoDisponible: return Ajuste.QuitaApps ? "No está instalada" : "No existe en tu equipo";
-                    default: return Conviene ? "Sin aplicar, recomendado" : Motivo ?? "Sin aplicar";
+                    case Estado.Aplicado: return PuedeRevertir ? Idioma.De("Aplicado con SinixZero") : Idioma.De("Ya estaba así");
+                    case Estado.Parcial: return Idioma.De("Aplicado en parte");
+                    case Estado.NoDisponible: return Ajuste.QuitaApps ? Idioma.De("No está instalada") : Idioma.De("No existe en tu equipo");
+                    default: return Conviene ? Idioma.De("Sin aplicar, recomendado") : Motivo ?? Idioma.De("Sin aplicar");
                 }
             }
         }
@@ -224,7 +228,7 @@ namespace SinixZero
                     string archivo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SinixZero", "originales.json");
                     p.Motor = new Motor(p.Sistema, new Copia(demo ? null : archivo, true));
                     if (!demo) p.Lectura = Task.Run(() => p.Leer());
-                    p.Equipo = demo ? new Equipo { Procesador = "Procesador de ejemplo", Windows = "Windows 11", MemoriaGB = 16, DiscoGB = 512, LibreGB = 180 } : apps.GetAwaiter().GetResult();
+                    p.Equipo = demo ? new Equipo { Procesador = Idioma.De("Procesador de ejemplo"), Windows = "Windows 11", MemoriaGB = 16, DiscoGB = 512, LibreGB = 180 } : apps.GetAwaiter().GetResult();
                     return p;
                 });
             }
@@ -238,7 +242,7 @@ namespace SinixZero
             this.demo = demo;
             admin = demo || SistemaWindows.EsAdministrador();
             // Ya compilada: leerla como texto costaba medio segundo. «Quieta» es la misma, con las animaciones de los estilos a cero.
-            ventana = (Window)Application.LoadComponent(new Uri("/SinixZero;component/" + (Animacion.Activa ? "ventana" : "quieta") + ".xaml", UriKind.Relative));
+            ventana = (Window)Application.LoadComponent(new Uri("/SinixZero;component/" + (Animacion.Activa ? "ventana" : "quieta") + (Idioma.Ingles ? "en" : "") + ".xaml", UriKind.Relative));
             var listo = previo.GetAwaiter().GetResult();
             var catalogo = listo.Catalogo;
             motor = listo.Motor;
@@ -279,14 +283,14 @@ namespace SinixZero
                 foreach (var c in a.Cambios.Where(c => c.Tipo == TipoCambio.Registro)) s.EscribirRegistro(c.Objetivo, c.Valor, new ValorRegistro { Clase = "DWord", Dato = 1.Equals(c.Dato) ? 0 : 1 });
                 memoria.Ver(id, DateTime.Now.AddDays(-3));
             }
-            cambioWindows = "Windows pasó de la compilación 26300.1000 a la 26300.1100 desde la última vez que abriste SinixZero.";
+            cambioWindows = Idioma.De("Windows pasó de la compilación 26300.1000 a la 26300.1100 desde la última vez que abriste SinixZero.");
         }
 
         void CompararCompilacion()
         {
             string antes = Convert.ToString(Registry.GetValue(Preferencias, "Compilacion", "")), ahora = equipo.Compilacion;
             if (antes == ahora) return;
-            if (antes != "") cambioWindows = "Windows pasó de la compilación " + antes + " a la " + ahora + " desde la última vez que abriste SinixZero.";
+            if (antes != "") cambioWindows = Idioma.De("Windows pasó de la compilación ") + antes + Idioma.De(" a la ") + ahora + Idioma.De(" desde la última vez que abriste SinixZero.");
             Registry.SetValue(Preferencias, "Compilacion", ahora);
         }
 
@@ -297,7 +301,7 @@ namespace SinixZero
             buscando = 0;
             giroLimpieza.Gira = giroArchivos.Gira = false;
             Console.Error.WriteLine(e);
-            var x = Preguntar("Algo ha fallado", e.Message + "\n\nLos valores originales siguen guardados. Puedes continuar o cerrar SinixZero.", "Entendido", null, false);
+            var x = Preguntar(Idioma.De("Algo ha fallado"), e.Message + Idioma.De("\n\nLos valores originales siguen guardados. Puedes continuar o cerrar SinixZero."), Idioma.De("Entendido"), null, false);
         }
 
         public void IrA(int pagina) { menu.SelectedIndex = pagina; }
@@ -315,8 +319,8 @@ namespace SinixZero
             fSeguro = Buscar<RadioButton>("FSeguro"); fModerado = Buscar<RadioButton>("FModerado"); fInseguro = Buscar<RadioButton>("FInseguro");
             aplicar = Buscar<Button>("Aplicar"); punto = Buscar<CheckBox>("Punto");
 
-            Buscar<TextBlock>("Equipo").Text = (demo ? "Modo demostración: no cambia nada en tu equipo" : equipo.Windows)
-                + "\nSinixZero " + ((AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(), typeof(AssemblyInformationalVersionAttribute))).InformationalVersion.Replace("-beta.", " beta ") + ", por sinixmo";
+            Buscar<TextBlock>("Equipo").Text = (demo ? Idioma.De("Modo demostración: no cambia nada en tu equipo") : equipo.Windows)
+                + "\nSinixZero " + ((AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(), typeof(AssemblyInformationalVersionAttribute))).InformationalVersion.Replace("-beta.", " beta ") + Idioma.De(", por sinixmo");
             categorias.ItemsSource = new[] { Todas }.Concat(filas.Select(f => f.Ajuste.Categoria).Distinct())
                 .Select(c => new Categoria { Nombre = c, Cuenta = filas.Count(f => c == Todas || f.Ajuste.Categoria == c).ToString() }).ToList();
 
@@ -369,12 +373,20 @@ namespace SinixZero
             recomendado.Checked += delegate { CambiarModo(false, recomendado); };
             jugar.Checked += delegate { CambiarModo(true, jugar); };
             var animacion = Buscar<Button>("CambiarAnimacion");
-            animacion.Content = Animacion.Activa ? "Quitar animaciones" : "Activar animaciones";
+            animacion.Content = Animacion.Activa ? Idioma.De("Quitar animaciones") : Idioma.De("Activar animaciones");
             animacion.Click += delegate
             {
                 // Los estilos se cargan con o sin animación, así que hace falta volver a abrir la ventana.
                 Registry.SetValue(Preferencias, "Animaciones", Animacion.Activa ? "no" : "si");
                 Reabrir(filas.Where(f => f.Marcado).Select(f => f.Ajuste.Id), !Animacion.Activa, false);
+            };
+            Buscar<Button>("CambiarIdioma").Click += delegate
+            {
+                // La ventana está traducida de antemano en los dos idiomas: hace falta volver a abrirla.
+                Idioma.Poner(Idioma.Ingles ? "es" : "en");
+                Registry.SetValue(Preferencias, "Idioma", Idioma.Codigo);
+                if (!demo) Fondo.Avisar();
+                Reabrir(filas.Where(f => f.Marcado).Select(f => f.Ajuste.Id), Animacion.Activa, false);
             };
             Buscar<Button>("HUpdate").Click += delegate { menu.SelectedIndex = Actualizan; };
             Buscar<Button>("HArranque").Click += delegate { menu.SelectedIndex = Arrancan; };
@@ -438,7 +450,7 @@ namespace SinixZero
             }
             int n = filas.Count(f => f.Deshecho);
             aviso.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;
-            avisoTexto.Text = n == 1 ? "Un ajuste que aplicaste ya no está activo." : n + " ajustes que aplicaste ya no están activos.";
+            avisoTexto.Text = n == 1 ? Idioma.De("Un ajuste que aplicaste ya no está activo.") : n + Idioma.De(" ajustes que aplicaste ya no están activos.");
             MostrarResumen();
             MostrarInicio();
             MostrarUpdate();
@@ -453,41 +465,41 @@ namespace SinixZero
             {
                 var s = WindowsUpdate.Sospechosas(historial, f.Visto.Value);
                 var d = motor.Diferencias(f.Ajuste);
-                f.Cambio = string.Join("\n", d.Take(3)) + (d.Count > 3 ? "\n… y " + (d.Count - 3) + " más" : "");
-                f.Culpable = "Estaba bien el " + f.Visto.Value.ToString("d 'de' MMMM, HH:mm", new System.Globalization.CultureInfo("es-ES")) + ". "
-                    + (s.Count == 0 ? "Después no consta ninguna actualización: pudo ser otro programa o tú." : "Después se instaló " + string.Join(" y ", s.Take(2).Select(x => x.Titulo)) + ".");
+                f.Cambio = string.Join("\n", d.Take(3)) + (d.Count > 3 ? Idioma.De("\n… y ") + (d.Count - 3) + Idioma.De(" más") : "");
+                f.Culpable = Idioma.De("Estaba bien el ") + f.Visto.Value.ToString(Idioma.De("d 'de' MMMM, HH:mm"), Idioma.Cultura) + ". "
+                    + (s.Count == 0 ? Idioma.De("Después no consta ninguna actualización: pudo ser otro programa o tú.") : Idioma.De("Después se instaló ") + string.Join(Idioma.De(" y "), s.Take(2).Select(x => x.Titulo)) + ".");
             }
-            Buscar<TextBlock>("UTitulo").Text = l.Count == 0 ? "Windows Update no ha deshecho nada" : l.Count == 1 ? "1 ajuste se deshizo" : l.Count + " ajustes se deshicieron";
+            Buscar<TextBlock>("UTitulo").Text = l.Count == 0 ? Idioma.De("Windows Update no ha deshecho nada") : l.Count == 1 ? Idioma.De("1 ajuste se deshizo") : l.Count + Idioma.De(" ajustes se deshicieron");
             Buscar<TextBlock>("UTexto").Text = (cambioWindows == null ? "" : cambioWindows + " ") + (l.Count == 0
-                ? "Cuando una actualización cambie algo que aplicaste, aparecerá aquí con el valor exacto."
-                : "Los tenías aplicados y han vuelto a cambiar. Revisa cada uno o recupéralos todos.");
+                ? Idioma.De("Cuando una actualización cambie algo que aplicaste, aparecerá aquí con el valor exacto.")
+                : Idioma.De("Los tenías aplicados y han vuelto a cambiar. Revisa cada uno o recupéralos todos."));
             Buscar<TextBlock>("UIcono").Text = l.Count == 0 ? "\uE73E" : "\uE7BA";
             Buscar<TextBlock>("UIcono").SetResourceReference(TextBlock.ForegroundProperty, l.Count == 0 ? "Seguro" : "Moderado");
             var b = Buscar<Button>("UAplicar");
             b.Visibility = l.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-            b.Content = l.Count == 1 ? "Recuperarlo" : "Recuperar los " + l.Count;
+            b.Content = l.Count == 1 ? Idioma.De("Recuperarlo") : Idioma.De("Recuperar los ") + l.Count;
             Buscar<ItemsControl>("ListaCambios").ItemsSource = l;
             int fallos = historial.Count(x => !x.Bien);
-            Buscar<TextBlock>("UResumen").Text = errorHistorial != null ? "Windows no dejó leer el historial: " + errorHistorial : !historialLeido ? "Leyendo el historial…" : historial.Count == 0 ? "El historial de Windows está vacío" : historial.Count + " actualizaciones, " + (fallos == 0 ? "ninguna pendiente por fallo" : fallos == 1 ? "1 no se llegó a instalar" : fallos + " no se llegaron a instalar");
+            Buscar<TextBlock>("UResumen").Text = errorHistorial != null ? Idioma.De("Windows no dejó leer el historial: ") + errorHistorial : !historialLeido ? Idioma.De("Leyendo el historial…") : historial.Count == 0 ? Idioma.De("El historial de Windows está vacío") : historial.Count + Idioma.De(" actualizaciones, ") + (fallos == 0 ? Idioma.De("ninguna pendiente por fallo") : fallos == 1 ? Idioma.De("1 no se llegó a instalar") : fallos + Idioma.De(" no se llegaron a instalar"));
             var lu = Buscar<ItemsControl>("ListaUpdate");
             if (historial != historialPuesto) { historialPuesto = historial; Tandas.Poner(lu, historial); }
-            Buscar<TextBlock>("HUpdateTexto").Text = l.Count == 0 ? "Todo en su sitio" : l.Count == 1 ? "Deshizo 1 ajuste" : "Se deshicieron " + l.Count;
+            Buscar<TextBlock>("HUpdateTexto").Text = l.Count == 0 ? Idioma.De("Todo en su sitio") : l.Count == 1 ? Idioma.De("Deshizo 1 ajuste") : Idioma.De("Se deshicieron ") + l.Count;
             Buscar<TextBlock>("HUpdateTexto").SetResourceReference(TextBlock.ForegroundProperty, l.Count == 0 ? "Texto" : "Moderado");
         }
 
         /// <summary>Lo que tarda en leerse llega después de mostrar la ventana.</summary>
         public async Task Completar()
         {
-            string grafica = "Gráfica de ejemplo";
+            string grafica = Idioma.De("Gráfica de ejemplo");
             if (demo)
             {
                 var hoy = DateTime.Today;
                 historial = new List<Actualizacion>
                 {
-                    new Actualizacion { Titulo = "Actualización de seguridad de ejemplo (KB0000001) (26300.1100)", Fecha = hoy.AddDays(-2).AddHours(13), Resultado = 2, Fallos = 1 },
-                    new Actualizacion { Titulo = "Controlador de ejemplo", Fecha = hoy.AddDays(-9).AddHours(10), Resultado = 4, Error = unchecked((int)0x80240034) }
+                    new Actualizacion { Titulo = Idioma.De("Actualización de seguridad de ejemplo (KB0000001) (26300.1100)"), Fecha = hoy.AddDays(-2).AddHours(13), Resultado = 2, Fallos = 1 },
+                    new Actualizacion { Titulo = Idioma.De("Controlador de ejemplo"), Fecha = hoy.AddDays(-9).AddHours(10), Resultado = 4, Error = unchecked((int)0x80240034) }
                 };
-                requisitos = new List<Requisito> { new Requisito { Nombre = "TPM 2.0", Bien = true }, new Requisito { Nombre = "Integridad de memoria (HVCI)", Bien = true } };
+                requisitos = new List<Requisito> { new Requisito { Nombre = "TPM 2.0", Bien = true }, new Requisito { Nombre = Idioma.De("Integridad de memoria (HVCI)"), Bien = true } };
             }
             else
             {
@@ -505,7 +517,7 @@ namespace SinixZero
             MostrarDatos(grafica);
             MostrarVanguard();
             MostrarUpdate();
-            Buscar<Button>("HArranque").Content = a == 0 ? "Nada arranca solo" : a == 1 ? "Ver 1 programa de arranque" : "Ver " + a + " programas de arranque";
+            Buscar<Button>("HArranque").Content = a == 0 ? Idioma.De("Nada arranca solo") : a == 1 ? Idioma.De("Ver 1 programa de arranque") : Idioma.De("Ver ") + a + Idioma.De(" programas de arranque");
             MostrarPasos();
         }
 
@@ -515,8 +527,8 @@ namespace SinixZero
             MostrarDisco();
             Buscar<ItemsControl>("Datos").ItemsSource = new Dictionary<string, string>
             {
-                { "Tarjeta gráfica", grafica },
-                { "Memoria", Math.Ceiling(equipo.MemoriaGB) + " GB" }
+                { Idioma.De("Tarjeta gráfica"), grafica },
+                { Idioma.De("Memoria"), Math.Ceiling(equipo.MemoriaGB) + " GB" }
             };
         }
 
@@ -548,7 +560,7 @@ namespace SinixZero
         {
             int mal = requisitos.Count(x => x.Bien == false);
             var t = Buscar<TextBlock>("HVanguardTexto");
-            t.Text = mal == 0 ? "Listo para jugar" : mal == 1 ? "Falta 1 requisito" : "Faltan " + mal + " requisitos";
+            t.Text = mal == 0 ? Idioma.De("Listo para jugar") : mal == 1 ? Idioma.De("Falta 1 requisito") : Idioma.De("Faltan ") + mal + Idioma.De(" requisitos");
             t.SetResourceReference(TextBlock.ForegroundProperty, mal == 0 ? "Texto" : "Moderado");
         }
 
@@ -557,10 +569,10 @@ namespace SinixZero
             if (requisitos == null) return;
             bool falta = requisitos.Any(x => x.Bien == false);
             var t = new StringBuilder();
-            t.AppendLine(demo || Vanguard.Instalado() ? "Vanguard está instalado. Riot puede pedir esto para dejarte jugar:" : "No tienes Vanguard. Si algún día juegas a Valorant o League of Legends, Riot puede pedirte esto:").AppendLine();
-            foreach (var x in requisitos) t.AppendLine((x.Bien == true ? "✓  " : x.Bien == false ? "✗  " : "?  ") + x.Nombre + (x.Bien == true ? ": activo" : x.Bien == false ? ": apagado. " + x.Ayuda : ": Windows no lo dice"));
-            t.AppendLine().Append("SinixZero no toca el servicio de Vanguard en ningún modo. En modo Juego, además, bloquea los ajustes que apagan algo de esta lista.");
-            if (await Preguntar("Requisitos de Vanguard", t.ToString(), falta ? "Abrir Seguridad de Windows" : "Entendido", falta ? "Cerrar" : null, false) && falta) Abrir("windowsdefender://coreisolation");
+            t.AppendLine(demo || Vanguard.Instalado() ? Idioma.De("Vanguard está instalado. Riot puede pedir esto para dejarte jugar:") : Idioma.De("No tienes Vanguard. Si algún día juegas a Valorant o League of Legends, Riot puede pedirte esto:")).AppendLine();
+            foreach (var x in requisitos) t.AppendLine((x.Bien == true ? "✓  " : x.Bien == false ? "✗  " : "?  ") + x.Nombre + (x.Bien == true ? Idioma.De(": activo") : x.Bien == false ? Idioma.De(": apagado. ") + x.Ayuda : Idioma.De(": Windows no lo dice")));
+            t.AppendLine().Append(Idioma.De("SinixZero no toca el servicio de Vanguard en ningún modo. En modo Juego, además, bloquea los ajustes que apagan algo de esta lista."));
+            if (await Preguntar(Idioma.De("Requisitos de Vanguard"), t.ToString(), falta ? Idioma.De("Abrir Seguridad de Windows") : Idioma.De("Entendido"), falta ? Idioma.De("Cerrar") : null, false) && falta) Abrir("windowsdefender://coreisolation");
         }
 
         // ---- Movimiento ----
@@ -595,11 +607,11 @@ namespace SinixZero
             {
                 int hechos = filas.Count(f => f.Conviene && f.Estado == Estado.Aplicado), no = filas.Count(f => f.Conviene && f.Estado == Estado.NoDisponible), frenados = filas.Count(f => f.Conviene && f.Bloqueado && f.Estado != Estado.Aplicado);
                 var mas = filas.Where(f => f.SePuedeMarcar && f.Ajuste.Riesgo == Riesgo.Seguro).ToList();
-                string t = "Tienes aplicados los " + hechos + " ajustes que recomiendo para tu equipo."
-                    + (no == 0 ? "" : no == 1 ? " Otro más no existe en este Windows." : " Otros " + no + " no existen en este Windows.")
-                    + (frenados == 0 ? "" : "\n\nEl modo Juego deja fuera " + frenados + " que Vanguard necesita.")
-                    + (mas.Count == 0 ? "" : "\n\nQuedan " + (mas.Count == 1 ? "1 ajuste seguro" : mas.Count + " ajustes seguros") + " más. No los recomiendo a todo el mundo porque dependen de tus gustos. ¿Los marco para que los revises?");
-                if (!await Preguntar("Ya tienes todo lo recomendado", t, mas.Count == 0 ? "Entendido" : "Marcar " + (mas.Count == 1 ? "ese ajuste" : "los " + mas.Count), mas.Count == 0 ? null : "Cerrar", false) || mas.Count == 0) return;
+                string t = Idioma.De("Tienes aplicados los ") + hechos + Idioma.De(" ajustes que recomiendo para tu equipo.")
+                    + (no == 0 ? "" : no == 1 ? Idioma.De(" Otro más no existe en este Windows.") : Idioma.De(" Otros ") + no + Idioma.De(" no existen en este Windows."))
+                    + (frenados == 0 ? "" : Idioma.De("\n\nEl modo Juego deja fuera ") + frenados + Idioma.De(" que Vanguard necesita."))
+                    + (mas.Count == 0 ? "" : Idioma.De("\n\nQuedan ") + (mas.Count == 1 ? Idioma.De("1 ajuste seguro") : mas.Count + Idioma.De(" ajustes seguros")) + Idioma.De(" más. No los recomiendo a todo el mundo porque dependen de tus gustos. ¿Los marco para que los revises?"));
+                if (!await Preguntar(Idioma.De("Ya tienes todo lo recomendado"), t, mas.Count == 0 ? Idioma.De("Entendido") : Idioma.De("Marcar ") + (mas.Count == 1 ? Idioma.De("ese ajuste") : Idioma.De("los ") + mas.Count), mas.Count == 0 ? null : Idioma.De("Cerrar"), false) || mas.Count == 0) return;
                 l = mas;
             }
             foreach (var f in l) f.Marcado = true;
@@ -619,8 +631,8 @@ namespace SinixZero
             var privados = new[] { "Telemetría", "Copilot e IA", "Microsoft Edge", "Anuncios y avisos" };
             perfiles = new List<Perfil>
             {
-                new Perfil { Nombre = "Privacidad total", Icono = "\uE72E", Nota = "Todo contra telemetría, IA y anuncios. Incluye moderados.", Incluye = f => privados.Contains(f.Ajuste.Categoria) && f.Ajuste.Riesgo != Riesgo.Inseguro },
-                new Perfil { Nombre = "Todo lo seguro", Icono = "\uEA18", Nota = "Cada ajuste seguro, también los de apariencia y gustos.", Incluye = f => f.Ajuste.Riesgo == Riesgo.Seguro }
+                new Perfil { Nombre = Idioma.De("Privacidad total"), Icono = "\uE72E", Nota = Idioma.De("Todo contra telemetría, IA y anuncios. Incluye moderados."), Incluye = f => privados.Contains(f.Ajuste.Categoria) && f.Ajuste.Riesgo != Riesgo.Inseguro },
+                new Perfil { Nombre = Idioma.De("Todo lo seguro"), Icono = "\uEA18", Nota = Idioma.De("Cada ajuste seguro, también los de apariencia y gustos."), Incluye = f => f.Ajuste.Riesgo == Riesgo.Seguro }
             };
         }
 
@@ -641,13 +653,13 @@ namespace SinixZero
         {
             var utiles = filas.Where(f => f.Conviene && f.Estado != Estado.NoDisponible).ToList();
             quedan = utiles.Count(Falta);
-            Buscar<TextBlock>("HTitulo").Text = quedan == 0 ? "Cero. Tu Windows está limpio." : quedan == 1 ? "Te queda 1 cosa para llegar a cero" : "Te quedan " + quedan + " cosas para llegar a cero";
+            Buscar<TextBlock>("HTitulo").Text = quedan == 0 ? Idioma.De("Cero. Tu Windows está limpio.") : quedan == 1 ? Idioma.De("Te queda 1 cosa para llegar a cero") : Idioma.De("Te quedan ") + quedan + Idioma.De(" cosas para llegar a cero");
             Buscar<TextBlock>("HTexto").Text = quedan == 0
-                ? "Ya tienes aplicado todo lo que recomiendo para tu equipo. Vuelve a abrir SinixZero después de una actualización grande de Windows."
-                : "Son avisos, anuncios, envío de datos y servicios que Windows tiene activos sin que los necesites. Todos son ajustes seguros, elegidos para tu equipo.";
-            Buscar<TextBlock>("Nota").Text = juego ? ajustesRam != null && ajustesRam.Frenar && ajustesRam.SegundoPlano ? "Modo Juego: el fondo se frena mientras juegas" : "Modo Juego: Vanguard queda protegido" : "Modo Recomendado";
-            Buscar<Button>("ACero").Content = quedan == 0 ? "Ver más ajustes" : admin ? "Dejarlo en cero" : "Dejarlo en cero como administrador";
-            Buscar<Button>("Recomendados").Content = quedan == 0 ? "Recomendados: todo aplicado" : "Marcar recomendados (" + quedan + ")";
+                ? Idioma.De("Ya tienes aplicado todo lo que recomiendo para tu equipo. Vuelve a abrir SinixZero después de una actualización grande de Windows.")
+                : Idioma.De("Son avisos, anuncios, envío de datos y servicios que Windows tiene activos sin que los necesites. Todos son ajustes seguros, elegidos para tu equipo.");
+            Buscar<TextBlock>("Nota").Text = juego ? ajustesRam != null && ajustesRam.Frenar && ajustesRam.SegundoPlano ? Idioma.De("Modo Juego: el fondo se frena mientras juegas") : Idioma.De("Modo Juego: Vanguard queda protegido") : Idioma.De("Modo Recomendado");
+            Buscar<Button>("ACero").Content = quedan == 0 ? Idioma.De("Ver más ajustes") : admin ? Idioma.De("Dejarlo en cero") : Idioma.De("Dejarlo en cero como administrador");
+            Buscar<Button>("Recomendados").Content = quedan == 0 ? Idioma.De("Recomendados: todo aplicado") : Idioma.De("Marcar recomendados (") + quedan + ")";
             Buscar<Button>("VerRecomendados").Visibility = quedan == 0 ? Visibility.Collapsed : Visibility.Visible;
             cero.Piezas = utiles.Count;
             marca.Cerrar(utiles.Count == 0 ? 0 : quedan / (double)utiles.Count);
@@ -682,7 +694,7 @@ namespace SinixZero
 
         async Task LeerArranque()
         {
-            var l = demo ? new[] { "Chat de ejemplo", "Música de ejemplo", "Tienda de juegos de ejemplo", "Nube de ejemplo" }.Select((n, k) => new Inicio { Nombre = n, Orden = @"C:\Ejemplo\" + n.Split(' ')[0] + ".exe", Origen = "Tu usuario", Activo = k < 1 }).ToList() : await Task.Run(() => arranque.Leer());
+            var l = demo ? new[] { Idioma.De("Chat de ejemplo"), Idioma.De("Música de ejemplo"), Idioma.De("Tienda de juegos de ejemplo"), Idioma.De("Nube de ejemplo") }.Select((n, k) => new Inicio { Nombre = n, Orden = @"C:\Ejemplo\" + n.Split(' ')[0] + ".exe", Origen = Idioma.De("Tu usuario"), Activo = k < 1 }).ToList() : await Task.Run(() => arranque.Leer());
             // Si no ha cambiado nada, las filas ya están hechas.
             var lista = Buscar<ItemsControl>("ListaArranque");
             Func<IEnumerable<Inicio>, string> firma = x => string.Join("|", x.Select(i => i.Clave + i.Valor + i.Orden + i.Activo));
@@ -698,7 +710,7 @@ namespace SinixZero
             l = l ?? (List<Inicio>)Buscar<ItemsControl>("ListaArranque").ItemsSource;
             int si = l.Count(x => x.Activo);
             Buscar<TextBlock>("ICuenta").Text = si.ToString();
-            Buscar<TextBlock>("ITitulo").Text = si == 0 ? "Nada se abre con Windows" : si == 1 ? "1 programa se abre con Windows" : si + " programas se abren con Windows";
+            Buscar<TextBlock>("ITitulo").Text = si == 0 ? Idioma.De("Nada se abre con Windows") : si == 1 ? Idioma.De("1 programa se abre con Windows") : si + Idioma.De(" programas se abren con Windows");
             double hasta = l.Count == 0 ? 1 : 1 - si / (double)l.Count;     // se cierra cuando nada arranca solo
             ceroArranque.Piezas = l.Count;
             if (Animacion.Activa) ceroArranque.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(hasta, TimeSpan.FromMilliseconds(600)) { EasingFunction = Animacion.Suave });
@@ -714,17 +726,17 @@ namespace SinixZero
             b.IsChecked = i.Activo;
             if (demo) { i.Activo = quiere; b.IsChecked = quiere; ContarArranque(null); return; }
             if (juego && !quiere && i.Orden != null && i.Orden.IndexOf("Riot Vanguard", StringComparison.OrdinalIgnoreCase) >= 0
-                && !await Preguntar("¿Apagar Vanguard al inicio?", "Es el icono de Vanguard. Riot puede pedirte que reinicies antes de jugar.", "Apagar", "Cancelar", false)) return;
+                && !await Preguntar(Idioma.De("¿Apagar Vanguard al inicio?"), Idioma.De("Es el icono de Vanguard. Riot puede pedirte que reinicies antes de jugar."), Idioma.De("Apagar"), Idioma.De("Cancelar"), false)) return;
             if (i.PideAdmin && !admin)
             {
-                if (await Preguntar("Hace falta permiso", "«" + i.Nombre + "» se abre para todos los usuarios. SinixZero tiene que volver a abrirse como administrador para cambiarlo.", "Continuar", "Cancelar", false))
+                if (await Preguntar(Idioma.De("Hace falta permiso"), Idioma.De("«") + i.Nombre + Idioma.De("» se abre para todos los usuarios. SinixZero tiene que volver a abrirse como administrador para cambiarlo."), Idioma.De("Continuar"), Idioma.De("Cancelar"), false))
                     await PedirPermiso(new string[0]);
                 return;
             }
             string error = null;
             try { arranque.Cambiar(i, quiere); b.IsChecked = i.Activo; ContarArranque(null); }
             catch (Exception x) { error = x.Message; }
-            if (error != null) await Preguntar("No se pudo cambiar", error, "Entendido", null, false);
+            if (error != null) await Preguntar(Idioma.De("No se pudo cambiar"), error, Idioma.De("Entendido"), null, false);
         }
 
         void ConectarLimpieza()
@@ -807,11 +819,11 @@ namespace SinixZero
             {
                 sobra = b;
                 sobraSabida = true;
-                Buscar<TextBlock>("HEspacio").Text = b == 0 ? "Nada que limpiar" : Residuo.Texto(b) + " de sobra";
+                Buscar<TextBlock>("HEspacio").Text = b == 0 ? Idioma.De("Nada que limpiar") : Residuo.Texto(b) + Idioma.De(" de sobra");
                 MostrarPasos();
                 return;
             }
-            Buscar<TextBlock>("HEspacio").Text = "Calculando…";
+            Buscar<TextBlock>("HEspacio").Text = Idioma.De("Calculando…");
             await Task.Delay(20000);
             if (medido || midiendo) return;
             sinPrisa = true;
@@ -869,9 +881,9 @@ namespace SinixZero
             var nota = Buscar<TextBlock>("LNota");
             var lista = Buscar<ItemsControl>("ListaLimpieza");
             titulo.Tag = null;
-            titulo.Text = "Buscando archivos sobrantes…";
-            nota.Text = "Reviso Windows, navegadores, juegos y programas. Todavía no se borra nada.";
-            Buscar<TextBlock>("HEspacio").Text = "Calculando…";
+            titulo.Text = Idioma.De("Buscando archivos sobrantes…");
+            nota.Text = Idioma.De("Reviso Windows, navegadores, juegos y programas. Todavía no se borra nada.");
+            Buscar<TextBlock>("HEspacio").Text = Idioma.De("Calculando…");
             Buscar<Button>("Vaciar").Visibility = Buscar<Button>("Analizar").Visibility = Buscar<Button>("LSeguro").Visibility = Buscar<Button>("LNada").Visibility = Visibility.Collapsed;
             Buscar<Grid>("LFranja").Children.Clear();
             Buscar<WrapPanel>("LLeyenda").Children.Clear();
@@ -884,8 +896,8 @@ namespace SinixZero
                 {
                     if (residuos[i].Protege) residuos[i].Apartadas = new List<Apartada>
                     {
-                        new Apartada { Ruta = @"C:\Ejemplo\Temp\mi-proyecto", Bytes = 1300L << 20, Motivo = "Parece un proyecto: contiene .git" },
-                        new Apartada { Ruta = @"C:\Ejemplo\Temp\dibujos", Bytes = 420L << 20, Motivo = "Contiene 86 imágenes" }
+                        new Apartada { Ruta = @"C:\Ejemplo\Temp\mi-proyecto", Bytes = 1300L << 20, Motivo = Idioma.De("Parece un proyecto: contiene .git") },
+                        new Apartada { Ruta = @"C:\Ejemplo\Temp\dibujos", Bytes = 420L << 20, Motivo = Idioma.De("Contiene 86 imágenes") }
                     };
                     residuos[i].Bytes = (i * 7 % 9 + 1) * 60L << 20;
                 }
@@ -897,15 +909,15 @@ namespace SinixZero
 
             var hay = residuos.Where(x => x.Bytes > 0).ToList();
             long total = hay.Sum(x => x.Bytes);
-            Buscar<TextBlock>("HEspacio").Text = total == 0 ? "Nada que limpiar" : Residuo.Texto(total) + " de sobra";
+            Buscar<TextBlock>("HEspacio").Text = total == 0 ? Idioma.De("Nada que limpiar") : Residuo.Texto(total) + Idioma.De(" de sobra");
             sobra = total;
             sobraSabida = true;
             RefrescarDisco();
             if (!demo) Registry.SetValue(Preferencias, "Sobra", DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "|" + total);
             MostrarPasos();
-            if (total == 0) titulo.Text = "No queda nada que limpiar";
-            else Animacion.Contar(titulo, 0, total, x => "Puedes liberar hasta " + Residuo.Texto((long)x));
-            nota.Text = "Lo que borres aquí no se puede recuperar. Se saltan los archivos en uso y no se tocan tus documentos." + (demo ? "" : Acumulado());
+            if (total == 0) titulo.Text = Idioma.De("No queda nada que limpiar");
+            else Animacion.Contar(titulo, 0, total, x => Idioma.De("Puedes liberar hasta ") + Residuo.Texto((long)x));
+            nota.Text = Idioma.De("Lo que borres aquí no se puede recuperar. Se saltan los archivos en uso y no se tocan tus documentos.") + (demo ? "" : Acumulado());
             Buscar<Button>("Analizar").Visibility = Visibility.Visible;
             var orden = residuos.Where(x => x.Bytes > 0 || x.TieneApartadas).GroupBy(x => x.Grupo).SelectMany(g => g.OrderByDescending(x => x.Bytes)).ToList();
             for (int i = 0; i < orden.Count; i++) orden[i].Cabecera = i == 0 || orden[i - 1].Grupo != orden[i].Grupo ? orden[i].Grupo : null;
@@ -919,7 +931,7 @@ namespace SinixZero
         static string Acumulado()
         {
             long n;
-            return long.TryParse(Convert.ToString(Registry.GetValue(Preferencias, "Liberado", "")), out n) && n > 0 ? " Hasta hoy has liberado " + Residuo.Texto(n) + "." : "";
+            return long.TryParse(Convert.ToString(Registry.GetValue(Preferencias, "Liberado", "")), out n) && n > 0 ? Idioma.De(" Hasta hoy has liberado ") + Residuo.Texto(n) + "." : "";
         }
 
         void DibujarFranja(List<Residuo> hay, long total)
@@ -962,7 +974,7 @@ namespace SinixZero
             Buscar<Button>("LSeguro").Visibility = residuos.Any(x => x.Bytes > 0 && !x.Marcado && x.Riesgo == Riesgo.Seguro) ? Visibility.Visible : Visibility.Collapsed;
             Buscar<Button>("LNada").Visibility = m > 0 ? Visibility.Visible : Visibility.Collapsed;
             b.IsEnabled = m > 0;
-            b.Content = m > 0 ? "Liberar " + Residuo.Texto(m) + (m < total ? " de " + Residuo.Texto(total) : "") : "Marca algo para limpiar";
+            b.Content = m > 0 ? Idioma.De("Liberar ") + Residuo.Texto(m) + (m < total ? Idioma.De(" de ") + Residuo.Texto(total) : "") : Idioma.De("Marca algo para limpiar");
             double parte = total == 0 ? 1 : m / (double)total;
             if (Animacion.Activa) giroLimpieza.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(parte, TimeSpan.FromMilliseconds(400)) { EasingFunction = Animacion.Suave });
             else giroLimpieza.Hecho = parte;
@@ -978,15 +990,15 @@ namespace SinixZero
             var l = demo ? new List<Archivo> { new Archivo { Ruta = @"C:\Ejemplo\archivo.tmp", Bytes = x.Bytes } } : await Task.Run(() => limpieza.Mayores(x, 60));
             b.IsEnabled = true;
             if (!contenido.IsEnabled) return;     // mientras tanto has empezado otra cosa
-            await Preguntar(x.Nombre + ": los archivos más grandes", l.Count == 0 ? "Ya no hay archivos." : string.Join("\n\n", l.Select(a => a.Tamano + "\n" + a.Ruta)), "Entendido", null, false);
+            await Preguntar(x.Nombre + Idioma.De(": los archivos más grandes"), l.Count == 0 ? Idioma.De("Ya no hay archivos.") : string.Join("\n\n", l.Select(a => a.Tamano + "\n" + a.Ruta)), Idioma.De("Entendido"), null, false);
         }
 
         async Task VerApartadas(Residuo x)
         {
             const int Caben = 60;
             var t = string.Join("\n\n", x.Apartadas.Take(Caben).Select(a => Residuo.Texto(a.Bytes) + "   " + a.Motivo + "\n" + a.Ruta));
-            if (x.Apartadas.Count > Caben) t += "\n\nY " + (x.Apartadas.Count - Caben) + " más pequeñas.";
-            if (!await Preguntar("Lo que no se borra", "Revísalo tú: si algo ya no te sirve, bórralo desde el Explorador.\n\n" + t, "Abrir la carpeta", "Cerrar", false) || demo) return;
+            if (x.Apartadas.Count > Caben) t += Idioma.De("\n\nY ") + (x.Apartadas.Count - Caben) + Idioma.De(" más pequeñas.");
+            if (!await Preguntar(Idioma.De("Lo que no se borra"), Idioma.De("Revísalo tú: si algo ya no te sirve, bórralo desde el Explorador.\n\n") + t, Idioma.De("Abrir la carpeta"), Idioma.De("Cerrar"), false) || demo) return;
             System.Diagnostics.Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + Path.GetDirectoryName(x.Apartadas[0].Ruta) + "\"");
         }
 
@@ -1009,13 +1021,13 @@ namespace SinixZero
             if (cerrables.Count > 0)
             {
                 string nombres = string.Join(", ", cerrables.Select(x => x.Nombre + " (" + x.Tamano + ")"));
-                if (await Preguntar(cerrables.Count == 1 ? "Hay un programa abierto" : "Hay " + cerrables.Count + " programas abiertos",
-                    "Mientras están abiertos, su caché no se puede borrar:\n\n" + nombres + "\n\nPuedo pedirles que se cierren, como si pulsaras la X. Guarda antes lo que tengas a medias.", "Cerrarlos y limpiar", "Saltarlos", false))
+                if (await Preguntar(cerrables.Count == 1 ? Idioma.De("Hay un programa abierto") : Idioma.De("Hay ") + cerrables.Count + Idioma.De(" programas abiertos"),
+                    Idioma.De("Mientras están abiertos, su caché no se puede borrar:\n\n") + nombres + Idioma.De("\n\nPuedo pedirles que se cierren, como si pulsaras la X. Guarda antes lo que tengas a medias."), Idioma.De("Cerrarlos y limpiar"), Idioma.De("Saltarlos"), false))
                 {
                     for (int i = 0; i < cerrables.Count; i++)
                     {
                         var x = cerrables[i];
-                        Progreso("Cerrando programas", x.Nombre, i, cerrables.Count);
+                        Progreso(Idioma.De("Cerrando programas"), x.Nombre, i, cerrables.Count);
                         if (await Task.Run(() => Limpieza.Cerrar(x))) abiertos.Remove(x);
                     }
                     ocupado = false;
@@ -1023,20 +1035,20 @@ namespace SinixZero
             }
             var t = new StringBuilder();
             m = m.Except(abiertos).ToList();
-            string saltados = abiertos.Count == 0 ? "" : "Siguen abiertos y no se limpian: " + string.Join(", ", abiertos.Select(x => x.Nombre)) + ".";
-            if (m.Count == 0) { await Preguntar("No queda nada que pueda limpiar ahora", saltados + "\n\nCiérralos del todo, también junto al reloj, y vuelve a pulsar. O marca otra cosa: abajo tienes lo que no está marcado.", "Entendido", null, false); await Medir(); return; }
+            string saltados = abiertos.Count == 0 ? "" : Idioma.De("Siguen abiertos y no se limpian: ") + string.Join(", ", abiertos.Select(x => x.Nombre)) + ".";
+            if (m.Count == 0) { await Preguntar(Idioma.De("No queda nada que pueda limpiar ahora"), saltados + Idioma.De("\n\nCiérralos del todo, también junto al reloj, y vuelve a pulsar. O marca otra cosa: abajo tienes lo que no está marcado."), Idioma.De("Entendido"), null, false); await Medir(); return; }
             foreach (var x in m.OrderByDescending(x => x.Riesgo).ThenByDescending(x => x.Bytes))
                 t.AppendLine("  •  " + x.Nombre + ": " + x.Tamano + (x.Riesgo == Riesgo.Seguro ? "" : "\n      " + x.Nota));
             if (saltados != "") t.AppendLine().AppendLine(saltados);
-            t.AppendLine().Append("Estos archivos no se pueden recuperar.");
-            if (!await Preguntar("¿Borrar " + Residuo.Texto(m.Sum(x => x.Bytes)) + "?", t.ToString(), "Borrar", "Cancelar", false)) { await Medir(); return; }
+            t.AppendLine().Append(Idioma.De("Estos archivos no se pueden recuperar."));
+            if (!await Preguntar(Idioma.De("¿Borrar ") + Residuo.Texto(m.Sum(x => x.Bytes)) + "?", t.ToString(), Idioma.De("Borrar"), Idioma.De("Cancelar"), false)) { await Medir(); return; }
             long libre = 0;
             var cuenta = new List<KeyValuePair<Residuo, long>>();
             var errores = new List<string>();
             for (int i = 0; i < m.Count; i++)
             {
                 var x = m[i];
-                Progreso("Limpiando", x.Nombre, i, m.Count);
+                Progreso(Idioma.De("Limpiando"), x.Nombre, i, m.Count);
                 long n = 0;
                 if (demo) { n = x.Bytes; x.Bytes = 0; await Task.Delay(40); }
                 else
@@ -1057,11 +1069,11 @@ namespace SinixZero
             t = new StringBuilder();
             foreach (var x in cuenta.Where(x => x.Value > 0).OrderByDescending(x => x.Value)) t.AppendLine("  ✓  " + x.Key.Nombre + ": " + Residuo.Texto(x.Value));
             long quedan = cuenta.Sum(x => x.Key.Saltados);
-            if (quedan > 0) t.AppendLine().AppendLine("No se pudieron borrar " + Residuo.Texto(quedan) + " porque algún programa los tiene en uso: " + string.Join(", ", cuenta.Where(x => x.Key.Saltados > 0).Select(x => x.Key.Nombre)) + ".");
+            if (quedan > 0) t.AppendLine().AppendLine(Idioma.De("No se pudieron borrar ") + Residuo.Texto(quedan) + Idioma.De(" porque algún programa los tiene en uso: ") + string.Join(", ", cuenta.Where(x => x.Key.Saltados > 0).Select(x => x.Key.Nombre)) + ".");
             if (saltados != "") t.AppendLine().AppendLine(saltados);
             if (errores.Count > 0) t.AppendLine().AppendLine(string.Join("\n", errores));
-            if (t.Length == 0) t.Append("Ya no quedaba nada que borrar en lo que marcaste.");
-            await Preguntar(libre == 0 ? "No se pudo borrar nada" : "Has liberado " + Residuo.Texto(libre), t.ToString().Trim(), "Entendido", null, false);
+            if (t.Length == 0) t.Append(Idioma.De("Ya no quedaba nada que borrar en lo que marcaste."));
+            await Preguntar(libre == 0 ? Idioma.De("No se pudo borrar nada") : Idioma.De("Has liberado ") + Residuo.Texto(libre), t.ToString().Trim(), Idioma.De("Entendido"), null, false);
             await Medir();
             giroLimpieza.Celebrar();
         }
@@ -1076,23 +1088,23 @@ namespace SinixZero
             if (m != 1 && m != 2) return;
             var l = encontrados[m];
             bool busca = buscando == m;
-            Buscar<TextBlock>("ATitulo").Text = busca ? "Buscando…"
-                : l == null ? (m == 1 ? "Encuentra lo que más ocupa" : "Encuentra archivos repetidos")
-                : l.Count == 0 ? (m == 1 ? "No hay archivos de más de 100 MB" : "No hay duplicados")
-                : m == 1 ? l.Count + " archivos ocupan " + Residuo.Texto(l.Sum(x => x.Bytes))
-                : "Las copias ocupan " + Residuo.Texto(l.GroupBy(x => x.Grupo).Sum(g => g.Skip(1).Sum(x => x.Bytes)));
+            Buscar<TextBlock>("ATitulo").Text = busca ? Idioma.De("Buscando…")
+                : l == null ? (m == 1 ? Idioma.De("Encuentra lo que más ocupa") : Idioma.De("Encuentra archivos repetidos"))
+                : l.Count == 0 ? (m == 1 ? Idioma.De("No hay archivos de más de 100 MB") : Idioma.De("No hay duplicados"))
+                : m == 1 ? l.Count + Idioma.De(" archivos ocupan ") + Residuo.Texto(l.Sum(x => x.Bytes))
+                : Idioma.De("Las copias ocupan ") + Residuo.Texto(l.GroupBy(x => x.Grupo).Sum(g => g.Skip(1).Sum(x => x.Bytes)));
             Buscar<TextBlock>("ANota").Text = m == 1
-                ? "Archivos tuyos de más de 100 MB. Lo que borres va a la papelera."
-                : "Archivos tuyos de más de 1 MB con el mismo contenido, aunque cambie el nombre. Lo que borres va a la papelera.";
+                ? Idioma.De("Archivos tuyos de más de 100 MB. Lo que borres va a la papelera.")
+                : Idioma.De("Archivos tuyos de más de 1 MB con el mismo contenido, aunque cambie el nombre. Lo que borres va a la papelera.");
             var buscar = Buscar<Button>("ABuscar");
-            buscar.Content = busca ? "Detener" : l == null ? "Buscar" : "Buscar otra vez";
+            buscar.Content = busca ? Idioma.De("Detener") : l == null ? Idioma.De("Buscar") : Idioma.De("Buscar otra vez");
             buscar.IsEnabled = buscando == 0 || busca;
             Buscar<Button>("ACopias").Visibility = m == 2 && l != null && l.Count > 0 && !busca ? Visibility.Visible : Visibility.Collapsed;
             if (Animacion.Activa) giroArchivos.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(l == null || busca ? 0 : 1, TimeSpan.FromMilliseconds(600)) { EasingFunction = Animacion.Suave });
             else giroArchivos.Hecho = l == null || busca ? 0 : 1;
             Buscar<System.Windows.Controls.Primitives.UniformGrid>("APistas").Visibility = l == null || busca ? Visibility.Visible : Visibility.Collapsed;
-            Buscar<TextBlock>("AMira").Text = m == 1 ? "Archivos de más de 100 MB en tus carpetas: vídeos, copias, instaladores y juegos descargados a mano." : "Archivos de más de 1 MB con el mismo contenido, byte a byte. El nombre y la fecha dan igual.";
-            Buscar<TextBlock>("ANoToca").Text = m == 1 ? "Carpetas de programas, enlaces y lo que solo está en la nube." : "Programas, enlaces y lo que solo está en la nube. Nunca deja un archivo sin ninguna copia.";
+            Buscar<TextBlock>("AMira").Text = m == 1 ? Idioma.De("Archivos de más de 100 MB en tus carpetas: vídeos, copias, instaladores y juegos descargados a mano.") : Idioma.De("Archivos de más de 1 MB con el mismo contenido, byte a byte. El nombre y la fecha dan igual.");
+            Buscar<TextBlock>("ANoToca").Text = m == 1 ? Idioma.De("Carpetas de programas, enlaces y lo que solo está en la nube.") : Idioma.De("Programas, enlaces y lo que solo está en la nube. Nunca deja un archivo sin ninguna copia.");
             var filasVisibles = busca || l == null ? new List<Archivo>() : l.ToList();
             for (int i = 0; i < filasVisibles.Count; i++) filasVisibles[i].Cabecera = i == 0 || filasVisibles[i - 1].Grupo != filasVisibles[i].Grupo ? filasVisibles[i].Grupo : null;
             Tandas.Poner(Buscar<ItemsControl>("ListaArchivos"), filasVisibles);
@@ -1105,7 +1117,7 @@ namespace SinixZero
             var b = Buscar<Button>("ABorrar");
             var m = l == null ? new List<Archivo>() : l.Where(x => x.Marcado).ToList();
             b.Visibility = m.Count > 0 && buscando != Modo ? Visibility.Visible : Visibility.Collapsed;
-            b.Content = "A la papelera: " + Residuo.Texto(m.Sum(x => x.Bytes));
+            b.Content = Idioma.De("A la papelera: ") + Residuo.Texto(m.Sum(x => x.Bytes));
         }
 
         async Task BuscarArchivos()
@@ -1127,7 +1139,7 @@ namespace SinixZero
                 if (demo)
                 {
                     await Task.Delay(500);
-                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = @"C:\Ejemplo\video " + i + ".mp4", Bytes = 400L << 20, Grupo = m == 2 ? "3 copias de video 1.mp4, 400 MB cada una" : null }).ToList();
+                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = @"C:\Ejemplo\video " + i + ".mp4", Bytes = 400L << 20, Grupo = m == 2 ? Idioma.De("3 copias de video 1.mp4, 400 MB cada una") : null }).ToList();
                 }
                 else l = await Task.Run(() => m == 1 ? limpieza.Grandes(parar) : limpieza.Duplicados(1 << 20, parar));
                 foreach (var x in l) x.PropertyChanged += delegate { MostrarBorrar(); };
@@ -1139,7 +1151,7 @@ namespace SinixZero
             giroArchivos.Gira = false;
             buscando = 0;
             MostrarArchivos();
-            if (error != null) await Preguntar("No se pudo terminar la búsqueda", error, "Entendido", null, false);
+            if (error != null) await Preguntar(Idioma.De("No se pudo terminar la búsqueda"), error, Idioma.De("Entendido"), null, false);
         }
 
         async Task BorrarArchivos()
@@ -1148,12 +1160,12 @@ namespace SinixZero
             var m = encontrados[modo].Where(x => x.Marcado).ToList();
             if (demo ? modo == 2 && encontrados[2].All(x => x.Marcado) : Limpieza.BorraTodas(encontrados[modo]))
             {
-                await Preguntar("Deja al menos una copia", "De algún archivo no quedaría ninguna copia igual: las has marcado todas o la que dejas ha cambiado. Desmarca una o busca otra vez.", "Entendido", null, false);
+                await Preguntar(Idioma.De("Deja al menos una copia"), Idioma.De("De algún archivo no quedaría ninguna copia igual: las has marcado todas o la que dejas ha cambiado. Desmarca una o busca otra vez."), Idioma.De("Entendido"), null, false);
                 return;
             }
-            if (!await Preguntar(m.Count == 1 ? "¿Enviar este archivo a la papelera?" : "¿Enviar " + m.Count + " archivos a la papelera?", string.Join("\n", m.Take(40).Select(x => x.Ruta)) + (m.Count > 40 ? "\n… y " + (m.Count - 40) + " más" : "") + "\n\nPodrás recuperarlos desde la papelera. El espacio se libera al vaciarla.", "Enviar a la papelera", "Cancelar", false)) return;
+            if (!await Preguntar(m.Count == 1 ? Idioma.De("¿Enviar este archivo a la papelera?") : Idioma.De("¿Enviar ") + m.Count + Idioma.De(" archivos a la papelera?"), string.Join("\n", m.Take(40).Select(x => x.Ruta)) + (m.Count > 40 ? Idioma.De("\n… y ") + (m.Count - 40) + Idioma.De(" más") : "") + Idioma.De("\n\nPodrás recuperarlos desde la papelera. El espacio se libera al vaciarla."), Idioma.De("Enviar a la papelera"), Idioma.De("Cancelar"), false)) return;
             // Ha podido pasar un rato con la pregunta abierta.
-            if (!demo && modo == 2 && Limpieza.BorraTodas(encontrados[2])) { await Preguntar("La copia que ibas a conservar ha cambiado", "No se ha borrado nada. Busca otra vez para comparar los archivos como están ahora.", "Entendido", null, false); return; }
+            if (!demo && modo == 2 && Limpieza.BorraTodas(encontrados[2])) { await Preguntar(Idioma.De("La copia que ibas a conservar ha cambiado"), Idioma.De("No se ha borrado nada. Busca otra vez para comparar los archivos como están ahora."), Idioma.De("Entendido"), null, false); return; }
             var h = new WindowInteropHelper(ventana).Handle;
             int fallos = 0;
             foreach (var x in m)
@@ -1163,7 +1175,7 @@ namespace SinixZero
             }
             if (modo == 2) encontrados[2] = encontrados[2].GroupBy(x => x.Grupo).Where(g => g.Count() > 1).SelectMany(g => g).ToList();
             MostrarArchivos();
-            if (fallos > 0) await Preguntar("Algunos archivos siguen ahí", fallos + (fallos == 1 ? " archivo no se pudo borrar" : " archivos no se pudieron borrar") + ". Puede estar en uso o protegido, haber cambiado desde la búsqueda, tener una ruta demasiado larga o que lo cancelaras.", "Entendido", null, false);
+            if (fallos > 0) await Preguntar(Idioma.De("Algunos archivos siguen ahí"), fallos + (fallos == 1 ? Idioma.De(" archivo no se pudo borrar") : Idioma.De(" archivos no se pudieron borrar")) + Idioma.De(". Puede estar en uso o protegido, haber cambiado desde la búsqueda, tener una ruta demasiado larga o que lo cancelaras."), Idioma.De("Entendido"), null, false);
         }
 
         void AbrirCarpeta(object o, RoutedEventArgs e)
@@ -1176,10 +1188,10 @@ namespace SinixZero
 
         void MostrarProgramas()
         {
-            if (programas == null) programas = demo ? new List<Instalado> { new Instalado { Nombre = "Programa de ejemplo", Detalle = "Empresa de ejemplo, 1.0", Bytes = 900L << 20 } } : Instalado.Leer(sid);
+            if (programas == null) programas = demo ? new List<Instalado> { new Instalado { Nombre = Idioma.De("Programa de ejemplo"), Detalle = Idioma.De("Empresa de ejemplo, 1.0"), Bytes = 900L << 20 } } : Instalado.Leer(sid);
             string t = Simple(Buscar<TextBox>("PBuscar").Text.Trim());
             Buscar<TextBlock>("PPista").Visibility = t == "" ? Visibility.Visible : Visibility.Collapsed;
-            Buscar<TextBlock>("PTitulo").Text = programas.Count == 1 ? "1 programa instalado" : programas.Count + " programas instalados";
+            Buscar<TextBlock>("PTitulo").Text = programas.Count == 1 ? Idioma.De("1 programa instalado") : programas.Count + Idioma.De(" programas instalados");
             Tandas.Poner(Buscar<ItemsControl>("ListaProgramas"), programas.Where(p => Simple(p.Nombre + " " + p.Detalle).Contains(t)).ToList());
         }
 
@@ -1187,20 +1199,20 @@ namespace SinixZero
         {
             var p = ((FrameworkElement)e.OriginalSource).DataContext as Instalado;
             if (p == null) return;
-            if (!await Preguntar("¿Desinstalar " + p.Nombre + "?", "Se abrirá su desinstalador. Sigue sus pasos y después vuelve a esta lista." + (demo ? "" : "\n\n" + p.Orden), "Continuar", "Cancelar", false) || demo) return;
+            if (!await Preguntar(Idioma.De("¿Desinstalar ") + p.Nombre + "?", Idioma.De("Se abrirá su desinstalador. Sigue sus pasos y después vuelve a esta lista.") + (demo ? "" : "\n\n" + p.Orden), Idioma.De("Continuar"), Idioma.De("Cancelar"), false) || demo) return;
             string error = null;
             try { p.Desinstalar(); }
             catch (Win32Exception x) { error = x.Message; }
-            if (error != null) await Preguntar("No se pudo abrir el desinstalador", error, "Entendido", null, false);
+            if (error != null) await Preguntar(Idioma.De("No se pudo abrir el desinstalador"), error, Idioma.De("Entendido"), null, false);
         }
 
         async void Reparar(object o, RoutedEventArgs e)
         {
             var r = ((FrameworkElement)e.OriginalSource).DataContext as Reparacion;
             if (r == null) return;
-            if (demo) { await Preguntar("Solo es una demostración", "Aquí se abriría «" + r.Nombre + "» en su propia ventana. Para usarlo, abre SinixZero sin la demo.", "Entendido", null, false); return; }
+            if (demo) { await Preguntar(Idioma.De("Solo es una demostración"), Idioma.De("Aquí se abriría «") + r.Nombre + Idioma.De("» en su propia ventana. Para usarlo, abre SinixZero sin la demo."), Idioma.De("Entendido"), null, false); return; }
             if (!admin) { await PedirPermiso(new string[0]); return; }
-            if (await Preguntar("¿" + r.Nombre + "?", r.Nota, "Iniciar", "Cancelar", false)) r.Abrir();
+            if (await Preguntar(Idioma.De("¿") + r.Nombre + "?", r.Nota, Idioma.De("Iniciar"), Idioma.De("Cancelar"), false)) r.Abrir();
         }
 
         void Filtrar()
@@ -1216,7 +1228,7 @@ namespace SinixZero
             Ver(v);
             vacio.Visibility = v.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
             pista.Visibility = buscar.Text == "" ? Visibility.Visible : Visibility.Collapsed;
-            tituloCategoria.Text = c.Nombre == Todas ? "Ajustes" : c.Nombre;
+            tituloCategoria.Text = c.Nombre == Todas ? Idioma.De("Ajustes") : c.Rotulo;
             var rodillo = lista.Template == null ? null : lista.Template.FindName("Rodillo", lista) as ScrollViewer;
             if (rodillo != null) rodillo.ScrollToTop();
         }
@@ -1260,15 +1272,15 @@ namespace SinixZero
         void MostrarResumen()
         {
             var m = filas.Where(f => f.Marcado).ToList();
-            string cuantos = m.Count == 1 ? "1 ajuste" : m.Count + " ajustes";
+            string cuantos = m.Count == 1 ? Idioma.De("1 ajuste") : m.Count + Idioma.De(" ajustes");
             aplicar.IsEnabled = m.Count > 0;
-            aplicar.Content = m.Count == 0 ? "Aplicar" : admin ? "Aplicar " + cuantos : "Continuar como administrador";
+            aplicar.Content = m.Count == 0 ? Idioma.De("Aplicar") : admin ? Idioma.De("Aplicar ") + cuantos : Idioma.De("Continuar como administrador");
             punto.Visibility = admin ? Visibility.Visible : Visibility.Collapsed;
             var partes = from g in m.GroupBy(f => f.Ajuste.Riesgo) orderby g.Key select g.Count() + " " + Plural(g.Key, g.Count());
-            resumen.Text = m.Count == 0 ? "Marca los ajustes que quieras aplicar." : "Marcados: " + string.Join(", ", partes);
+            resumen.Text = m.Count == 0 ? Idioma.De("Marca los ajustes que quieras aplicar.") : Idioma.De("Marcados: ") + string.Join(", ", partes);
         }
 
-        static string Plural(Riesgo r, int n) { return r.ToString().ToLowerInvariant() + (n == 1 ? "" : "s"); }
+        static string Plural(Riesgo r, int n) { return Idioma.De(r.ToString()).ToLowerInvariant() + (n == 1 || Idioma.Ingles ? "" : "s"); }
 
         async void BotonDeFila(object o, RoutedEventArgs e)
         {
@@ -1276,7 +1288,7 @@ namespace SinixZero
             var f = b == null ? null : b.DataContext as Fila;
             if (f == null) return;
             if ((string)b.Tag == "fuente") Abrir(f.Ajuste.Fuente);
-            else if ((string)b.Tag == "tienda") Abrir("ms-windows-store://search/?query=" + Uri.EscapeDataString(f.Titulo.Replace("Desinstalar ", "")));
+            else if ((string)b.Tag == "tienda") Abrir("ms-windows-store://search/?query=" + Uri.EscapeDataString(f.Titulo.Replace(Idioma.De("Desinstalar "), "")));
             else if ((string)b.Tag == "revertir") await Revertir(f);
         }
 
@@ -1298,23 +1310,23 @@ namespace SinixZero
             var t = new StringBuilder();
             foreach (var g in m.GroupBy(f => f.Ajuste.Riesgo).OrderByDescending(g => g.Key))
             {
-                t.AppendLine(g.Key + " (" + g.Count() + ")");
+                t.AppendLine(Idioma.De(g.Key.ToString()) + " (" + g.Count() + ")");
                 foreach (var f in g) t.AppendLine("  •  " + f.Titulo + (g.Key == Riesgo.Seguro ? "" : "\n      " + f.Efecto));
                 t.AppendLine();
             }
             t.Append(m.Any(f => f.Ajuste.QuitaApps)
-                ? "Podrás deshacer los ajustes desde SinixZero. Las apps no: tendrás que instalarlas otra vez desde la Tienda."
-                : "Podrás deshacer cada ajuste desde SinixZero.");
-            if (!await Preguntar(m.Count == 1 ? "¿Aplicar este ajuste?" : "¿Aplicar " + m.Count + " ajustes?", t.ToString(), "Aplicar", "Cancelar", inseguro)) return;
+                ? Idioma.De("Podrás deshacer los ajustes desde SinixZero. Las apps no: tendrás que instalarlas otra vez desde la Tienda.")
+                : Idioma.De("Podrás deshacer cada ajuste desde SinixZero."));
+            if (!await Preguntar(m.Count == 1 ? Idioma.De("¿Aplicar este ajuste?") : Idioma.De("¿Aplicar ") + m.Count + Idioma.De(" ajustes?"), t.ToString(), Idioma.De("Aplicar"), Idioma.De("Cancelar"), inseguro)) return;
 
             if (punto.IsChecked == true)
             {
-                Progreso("Creando un punto de restauración", "Puede tardar un par de minutos.", -1, 0);
+                Progreso(Idioma.De("Creando un punto de restauración"), Idioma.De("Puede tardar un par de minutos."), -1, 0);
                 bool ok = demo || await Task.Run(() => IntentarPunto());
                 ocupado = false;
-                if (!ok && !await Preguntar("No se pudo crear el punto de restauración",
-                    "Seguramente la protección del sistema está desactivada en Windows. SinixZero guarda igualmente el valor original de cada ajuste.\n\n¿Quieres continuar sin el punto de restauración?",
-                    "Continuar", "Cancelar", false)) return;
+                if (!ok && !await Preguntar(Idioma.De("No se pudo crear el punto de restauración"),
+                    Idioma.De("Seguramente la protección del sistema está desactivada en Windows. SinixZero guarda igualmente el valor original de cada ajuste.\n\n¿Quieres continuar sin el punto de restauración?"),
+                    Idioma.De("Continuar"), Idioma.De("Cancelar"), false)) return;
             }
 
             var errores = new List<string>();
@@ -1322,11 +1334,11 @@ namespace SinixZero
             for (int i = 0; i < m.Count; i++)
             {
                 var f = m[i];
-                Progreso("Aplicando ajustes", f.Titulo, i, m.Count);
+                Progreso(Idioma.De("Aplicando ajustes"), f.Titulo, i, m.Count);
                 var e = await Task.Run(() => motor.Aplicar(f.Ajuste));
                 if (e.Count == 0) { bien++; if (f.Ajuste.QuitaApps) memoria.Ver(f.Ajuste.Id, DateTime.Now); } else errores.Add(f.Titulo + "\n" + string.Join("\n", e));
             }
-            await Terminar(bien, errores, m, "aplicado");
+            await Terminar(bien, errores, m, Idioma.De("aplicado"));
         }
 
         static bool IntentarPunto()
@@ -1338,11 +1350,11 @@ namespace SinixZero
         async Task Revertir(Fila f)
         {
             if (!admin) { await PedirPermiso(new string[0]); return; }
-            if (!await Preguntar("¿Deshacer este ajuste?", f.Titulo + "\n\nVolverá a estar como antes de usar SinixZero.", "Deshacer", "Cancelar", false)) return;
-            Progreso("Deshaciendo", f.Titulo, -1, 0);
+            if (!await Preguntar(Idioma.De("¿Deshacer este ajuste?"), f.Titulo + Idioma.De("\n\nVolverá a estar como antes de usar SinixZero."), Idioma.De("Deshacer"), Idioma.De("Cancelar"), false)) return;
+            Progreso(Idioma.De("Deshaciendo"), f.Titulo, -1, 0);
             var e = await Task.Run(() => motor.Revertir(f.Ajuste));
             if (e.Count > 0) e.Insert(0, f.Titulo); else memoria.Olvidar(f.Ajuste.Id);
-            await Terminar(e.Count == 0 ? 1 : 0, e, new List<Fila> { f }, "deshecho");
+            await Terminar(e.Count == 0 ? 1 : 0, e, new List<Fila> { f }, Idioma.De("deshecho"));
         }
 
         // ---- Volver atrás ----
@@ -1351,9 +1363,9 @@ namespace SinixZero
         {
             int n = filas.Count(f => f.PuedeRevertir);
             Buscar<TextBlock>("DCuenta").Text = n.ToString();
-            Buscar<TextBlock>("DTitulo").Text = n == 0 ? "No hay nada que deshacer" : n == 1 ? "1 ajuste se puede deshacer" : n + " ajustes se pueden deshacer";
-            Buscar<TextBlock>("DTexto").Text = n == 0 ? "Cuando apliques un ajuste, aquí podrás volver atrás de una vez y ver cada valor de antes y de ahora."
-                : "SinixZero guardó cómo estaba cada valor antes de tocarlo. Puedes devolverlos todos de una vez o ver qué cambió exactamente.";
+            Buscar<TextBlock>("DTitulo").Text = n == 0 ? Idioma.De("No hay nada que deshacer") : n == 1 ? Idioma.De("1 ajuste se puede deshacer") : n + Idioma.De(" ajustes se pueden deshacer");
+            Buscar<TextBlock>("DTexto").Text = n == 0 ? Idioma.De("Cuando apliques un ajuste, aquí podrás volver atrás de una vez y ver cada valor de antes y de ahora.")
+                : Idioma.De("SinixZero guardó cómo estaba cada valor antes de tocarlo. Puedes devolverlos todos de una vez o ver qué cambió exactamente.");
             Buscar<Button>("DTodo").Visibility = Buscar<Button>("DInforme").Visibility = n == 0 ? Visibility.Collapsed : Visibility.Visible;
             ceroVuelta.Piezas = n;
             ceroVuelta.Hecho = n > 1 ? 0.9999 : n;
@@ -1363,25 +1375,25 @@ namespace SinixZero
         {
             var m = filas.Where(f => f.PuedeRevertir).ToList();
             if (!admin) { await PedirPermiso(new string[0]); return; }
-            var t = new StringBuilder("Windows volverá a estar como antes de usar SinixZero en esto:\n\n");
+            var t = new StringBuilder(Idioma.De("Windows volverá a estar como antes de usar SinixZero en esto:\n\n"));
             foreach (var f in m) t.AppendLine("  •  " + f.Titulo);
-            t.Append("\nLas apps que quitaste no vuelven solas: puedes instalarlas otra vez desde la Tienda.");
-            if (!await Preguntar(m.Count == 1 ? "¿Deshacer el ajuste?" : "¿Deshacer los " + m.Count + " ajustes?", t.ToString(), "Deshacer todo", "Cancelar", false)) return;
+            t.Append(Idioma.De("\nLas apps que quitaste no vuelven solas: puedes instalarlas otra vez desde la Tienda."));
+            if (!await Preguntar(m.Count == 1 ? Idioma.De("¿Deshacer el ajuste?") : Idioma.De("¿Deshacer los ") + m.Count + Idioma.De(" ajustes?"), t.ToString(), Idioma.De("Deshacer todo"), Idioma.De("Cancelar"), false)) return;
             var errores = new List<string>();
             int bien = 0;
             for (int i = 0; i < m.Count; i++)
             {
                 var f = m[i];
-                Progreso("Deshaciendo", f.Titulo, i, m.Count);
+                Progreso(Idioma.De("Deshaciendo"), f.Titulo, i, m.Count);
                 var e = await Task.Run(() => motor.Revertir(f.Ajuste));
                 if (e.Count == 0) { bien++; memoria.Olvidar(f.Ajuste.Id); } else errores.Add(f.Titulo + "\n" + string.Join("\n", e));
             }
-            await Terminar(bien, errores, m, "deshecho");
+            await Terminar(bien, errores, m, Idioma.De("deshecho"));
         }
 
         async Task GuardarInforme()
         {
-            var d = new SaveFileDialog { FileName = "antes-y-despues.html", Filter = "Página web|*.html" };
+            var d = new SaveFileDialog { FileName = "antes-y-despues.html", Filter = Idioma.De("Página web|*.html") };
             if (d.ShowDialog(ventana) != true) return;
             string error = null;
             try
@@ -1390,7 +1402,7 @@ namespace SinixZero
                 File.WriteAllText(d.FileName, Informe.Crear(l, equipo.Windows, DateTime.Now), new UTF8Encoding(false));
             }
             catch (Exception e) { error = e.Message; }
-            if (error != null) await Preguntar("No se pudo guardar", error, "Entendido", null, false);
+            if (error != null) await Preguntar(Idioma.De("No se pudo guardar"), error, Idioma.De("Entendido"), null, false);
             else Abrir(d.FileName);
         }
 
@@ -1403,21 +1415,21 @@ namespace SinixZero
             {
                 if (!demo) { var x = Task.Run(() => SistemaWindows.AvisarAspecto()); }
                 var r = tocadas.Select(f => f.Ajuste.Reinicio).ToList();
-                if (r.Contains("equipo")) t.AppendLine("Reinicia el equipo para terminar.");
-                else if (r.Contains("sesion")) t.AppendLine("Cierra sesión y vuelve a entrar para terminar.");
-                if (r.Contains("edge")) t.AppendLine("Cierra y vuelve a abrir Edge.");
-                if (r.Contains("chrome")) t.AppendLine("Cierra y vuelve a abrir Chrome.");
-                if (t.Length == 0) t.AppendLine("Los cambios ya están activos.");
+                if (r.Contains("equipo")) t.AppendLine(Idioma.De("Reinicia el equipo para terminar."));
+                else if (r.Contains("sesion")) t.AppendLine(Idioma.De("Cierra sesión y vuelve a entrar para terminar."));
+                if (r.Contains("edge")) t.AppendLine(Idioma.De("Cierra y vuelve a abrir Edge."));
+                if (r.Contains("chrome")) t.AppendLine(Idioma.De("Cierra y vuelve a abrir Chrome."));
+                if (t.Length == 0) t.AppendLine(Idioma.De("Los cambios ya están activos."));
             }
-            if (errores.Count > 0) t.AppendLine().AppendLine("No se completó:").AppendLine().Append(string.Join("\n\n", errores));
-            string titulo = bien == 0 ? "No se pudo completar" : bien == 1 ? "1 ajuste " + verbo : bien + " ajustes " + verbo + "s";
-            await Preguntar(titulo, t.ToString().Trim(), "Entendido", null, false);
+            if (errores.Count > 0) t.AppendLine().AppendLine(Idioma.De("No se completó:")).AppendLine().Append(string.Join("\n\n", errores));
+            string titulo = bien == 0 ? Idioma.De("No se pudo completar") : bien == 1 ? Idioma.De("1 ajuste ") + verbo : bien + Idioma.De(" ajustes ") + verbo + (Idioma.Ingles ? "" : "s");
+            await Preguntar(titulo, t.ToString().Trim(), Idioma.De("Entendido"), null, false);
         }
 
         void Reabrir(IEnumerable<string> ids, bool animar, bool elevar)
         {
             var i = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--sid " + sid + (demo ? " --demo" : "") + " --modo " + (juego ? "juego" : "recomendado")
-                + " --tema " + (oscuro ? "oscuro" : "claro") + " --animar " + (animar ? "si" : "no") + " --pagina " + menu.SelectedIndex + " --marcar \"" + string.Join(",", ids) + "\"") { UseShellExecute = true };
+                + " --idioma " + Idioma.Codigo + " --tema " + (oscuro ? "oscuro" : "claro") + " --animar " + (animar ? "si" : "no") + " --pagina " + menu.SelectedIndex + " --marcar \"" + string.Join(",", ids) + "\"") { UseShellExecute = true };
             if (elevar) i.Verb = "runas";
             Process.Start(i);
             ventana.Close();
@@ -1427,8 +1439,8 @@ namespace SinixZero
         {
             string error = null;
             try { Reabrir(ids, Animacion.Activa, true); }
-            catch (Win32Exception) { error = "Para cambiar Windows hace falta permiso de administrador. No se ha cambiado nada."; }
-            if (error != null) await Preguntar("SinixZero no tiene permiso", error, "Entendido", null, false);
+            catch (Win32Exception) { error = Idioma.De("Para cambiar Windows hace falta permiso de administrador. No se ha cambiado nada."); }
+            if (error != null) await Preguntar(Idioma.De("SinixZero no tiene permiso"), error, Idioma.De("Entendido"), null, false);
         }
 
         // ---- Guardar y abrir una selección ----
@@ -1436,24 +1448,24 @@ namespace SinixZero
         void Exportar()
         {
             var ids = filas.Where(f => f.Marcado || f.Estado == Estado.Aplicado && f.PuedeRevertir).Select(f => f.Ajuste.Id).ToList();
-            var d = new SaveFileDialog { FileName = "mi-sinixzero.json", Filter = "Selección de SinixZero|*.json" };
+            var d = new SaveFileDialog { FileName = "mi-sinixzero.json", Filter = Idioma.De("Selección de SinixZero|*.json") };
             if (d.ShowDialog(ventana) != true) return;
             try { File.WriteAllText(d.FileName, new JavaScriptSerializer().Serialize(new { sinixzero = 1, ajustes = ids }), new UTF8Encoding(false)); }
-            catch (Exception e) { var x = Preguntar("No se pudo guardar", e.Message, "Entendido", null, false); }
+            catch (Exception e) { var x = Preguntar(Idioma.De("No se pudo guardar"), e.Message, Idioma.De("Entendido"), null, false); }
         }
 
         void Importar()
         {
-            var d = new OpenFileDialog { Filter = "Selección de SinixZero|*.json" };
+            var d = new OpenFileDialog { Filter = Idioma.De("Selección de SinixZero|*.json") };
             if (d.ShowDialog(ventana) != true) return;
             Task x;
             try
             {
                 var ids = Silencio.Leer(File.ReadAllText(d.FileName, Encoding.UTF8));
                 int n = Marcar(ids);
-                x = Preguntar(n == 1 ? "1 ajuste marcado" : n + " ajustes marcados", "Revísalos antes de aplicar. Los que ya están activos o no existen en este equipo no se marcan.", "Entendido", null, false);
+                x = Preguntar(n == 1 ? Idioma.De("1 ajuste marcado") : n + Idioma.De(" ajustes marcados"), Idioma.De("Revísalos antes de aplicar. Los que ya están activos o no existen en este equipo no se marcan."), Idioma.De("Entendido"), null, false);
             }
-            catch (Exception) { x = Preguntar("No se pudo abrir", "El archivo no es una selección de SinixZero.", "Entendido", null, false); }
+            catch (Exception) { x = Preguntar(Idioma.De("No se pudo abrir"), Idioma.De("El archivo no es una selección de SinixZero."), Idioma.De("Entendido"), null, false); }
         }
 
         public int Marcar(IEnumerable<string> ids)
@@ -1551,7 +1563,7 @@ namespace SinixZero
             foreach (Freezable x in r.Values) x.Freeze();
             if (ventana.Resources.MergedDictionaries.Count == 0) ventana.Resources.MergedDictionaries.Add(r);
             else ventana.Resources.MergedDictionaries[0] = r;
-            Buscar<Button>("CambiarTema").Content = o ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+            Buscar<Button>("CambiarTema").Content = o ? Idioma.De("Cambiar a tema claro") : Idioma.De("Cambiar a tema oscuro");
             foreach (var n in new[] { "Cero", "Logo", "LCero", "AGiro", "RCero", "ICero", "DCero" }) if (menu != null) foreach (UIElement e in Buscar<Grid>(n).Children) e.InvalidateVisual();
             orbita.Repintar();
             aurora.Repintar();
@@ -1586,7 +1598,7 @@ namespace SinixZero
             // En métodos aparte: así el proceso en segundo plano no llega a cargar la interfaz.
             if (args.Contains(Fondo.Argumento)) return Fondo.Ejecutar();
             if (args.Contains(Comprobacion.Argumento)) return Comprobar();
-            if (args.Contains(Silencio.Argumento)) return Silencio.Ejecutar(args);
+            if (args.Any(x => x == Silencio.Argumento || x == Silencio.EnIngles)) return Silencio.Ejecutar(args);
             return Ventana(args);
         }
 
@@ -1626,7 +1638,7 @@ namespace SinixZero
                 int compilacion;
                 int.TryParse(Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild", "0")), out compilacion);
                 bool demo = args.Contains("--demo");
-                if (compilacion < 22000 && !demo) throw new InvalidOperationException("SinixZero solo funciona en Windows 11.");
+                if (compilacion < 22000 && !demo) throw new InvalidOperationException(Idioma.De("SinixZero solo funciona en Windows 11."));
 
                 string sid = opcion("--sid") ?? SistemaWindows.SidDelEscritorio();
                 Tuyo.Es(sid);

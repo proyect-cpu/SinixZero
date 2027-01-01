@@ -129,16 +129,16 @@ namespace SinixZero
                 if (cpu >= 0) { trazaCpu.Poner(cpu); Buscar<TextBlock>("VCpu").Text = Math.Round(cpu * 100) + " %"; }
                 trazaRam.Poner(1 - f.ParteLibre);
                 Buscar<TextBlock>("VRam").Text = Math.Round(100 - f.ParteLibre * 100) + " %";
-                Buscar<TextBlock>("HRamTexto").Text = Residuo.Texto(f.Disponible) + " disponibles";
+                Buscar<TextBlock>("HRamTexto").Text = Residuo.Texto(f.Disponible) + Idioma.De(" disponibles");
                 ramLibre = f.ParteLibre;
                 // Los programas cambian despacio: basta con mirarlos cada diez segundos.
                 if (latidos++ % 5 == 0 || latidos == 2)
                 {
                     var l = await Task.Run(() => ProgramasDeRam(1));
                     var mas = l.FirstOrDefault(g => !g.Protegido);
-                    if (mas != null) Buscar<TextBlock>("VRamQuien").Text = "Más usa: " + mas.Nombre + ", " + mas.Uso;
+                    if (mas != null) Buscar<TextBlock>("VRamQuien").Text = Idioma.De("Más usa: ") + mas.Nombre + ", " + mas.Uso;
                     var suben = l.Where(g => cpuAntes.ContainsKey(g.Clave) && !g.Clave.Equals("SinixZero", StringComparison.OrdinalIgnoreCase)).OrderByDescending(g => g.Procesador - cpuAntes[g.Clave]).FirstOrDefault();
-                    if (suben != null) Buscar<TextBlock>("VCpuQuien").Text = "Más usa: " + (demo ? suben.Nombre : await Task.Run(() => Ram.NombreDe(suben)));
+                    if (suben != null) Buscar<TextBlock>("VCpuQuien").Text = Idioma.De("Más usa: ") + (demo ? suben.Nombre : await Task.Run(() => Ram.NombreDe(suben)));
                     cpuAntes = l.ToDictionary(g => g.Clave, g => g.Procesador);
                     MostrarPasos();
                 }
@@ -172,7 +172,7 @@ namespace SinixZero
         void MostrarDisco()
         {
             Buscar<TextBlock>("VDisco").Text = Math.Round(100 - 100 * equipo.LibreGB / Math.Max(1, equipo.DiscoGB)) + " %";
-            Buscar<TextBlock>("VDiscoTexto").Text = Math.Round(equipo.LibreGB) + " GB libres de " + Math.Round(equipo.DiscoGB);
+            Buscar<TextBlock>("VDiscoTexto").Text = Math.Round(equipo.LibreGB) + Idioma.De(" GB libres de ") + Math.Round(equipo.DiscoGB);
             Buscar<ProgressBar>("VDiscoBarra").Value = 100 - 100 * equipo.LibreGB / Math.Max(1, equipo.DiscoGB);
         }
 
@@ -188,11 +188,11 @@ namespace SinixZero
             foreach (var p in l)
             {
                 string b = p.Boton;
-                if (b == "Ver cuáles") p.Hacer = async delegate { await VerVanguard(); };
-                else p.Hacer = delegate { menu.SelectedIndex = b == "Revisar" ? Actualizan : b == "Limpiar" ? Limpian : b == "Elegir" ? Arrancan : Memoriza; };
+                if (b == Idioma.De("Ver cuáles")) p.Hacer = async delegate { await VerVanguard(); };
+                else p.Hacer = delegate { menu.SelectedIndex = b == Idioma.De("Revisar") ? Actualizan : b == Idioma.De("Limpiar") ? Limpian : b == Idioma.De("Elegir") ? Arrancan : Memoriza; };
             }
             Buscar<ItemsControl>("Pasos").ItemsSource = l;
-            Buscar<TextBlock>("SinPasos").Text = "Nada urgente ahora mismo.";
+            Buscar<TextBlock>("SinPasos").Text = Idioma.De("Nada urgente ahora mismo.");
             Buscar<TextBlock>("SinPasos").Visibility = l.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
     }

@@ -127,7 +127,7 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-      <Setter Property="AutomationProperties.Name" Value="{Binding Nombre}"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding Rotulo}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
@@ -472,6 +472,7 @@
           <TextBlock x:Name="Equipo" Foreground="{DynamicResource Suave}" FontSize="12" TextWrapping="Wrap" Margin="12,0,0,12"/>
           <Button x:Name="CambiarTema" Content="Cambiar a tema claro"/>
             <Button x:Name="CambiarAnimacion" Margin="0,8,0,0"/>
+            <Button x:Name="CambiarIdioma" Content="English" Margin="0,8,0,0"/>
         </StackPanel>
                   <Grid>
             <Border x:Name="MenuMarca" VerticalAlignment="Top" CornerRadius="10" Background="{DynamicResource Realce}" Opacity="0">
@@ -598,11 +599,11 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="4"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Button Style="{StaticResource Tarjeta}" Margin="6" AutomationProperties.Name="{Binding Nombre}">
+                    <Button Style="{StaticResource Tarjeta}" Margin="6" AutomationProperties.Name="{Binding Rotulo}">
                       <DockPanel>
                         <s:Cero Width="34" Height="43" Grosor="6" Hecho="{Binding Hecha, Mode=OneWay}" Margin="0,0,14,0" VerticalAlignment="Center"/>
                         <StackPanel VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Nombre}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding Rotulo}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
                           <TextBlock Text="{Binding Resumen}" FontSize="12.5" Foreground="{DynamicResource Suave}"/>
                         </StackPanel>
                       </DockPanel>
@@ -680,7 +681,7 @@
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding Nombre}"/>
+                    <TextBlock Text="{Binding Rotulo}"/>
                     <TextBlock Text="{Binding Cuenta}" Margin="7,0,0,0" Foreground="{DynamicResource Suave}" FontWeight="Normal"/>
                   </StackPanel>
                 </DataTemplate>

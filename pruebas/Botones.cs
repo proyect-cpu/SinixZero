@@ -23,6 +23,7 @@ namespace SinixZero
         public static int Main(string[] args)
         {
             bool real = args.Contains("--real");
+            if (!args.Contains("--idioma")) Idioma.Poner("es");
             System.Threading.SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
             string sid = SistemaWindows.SidDelEscritorio();
             Tuyo.Es(sid);
@@ -54,9 +55,11 @@ namespace SinixZero
     public partial class Principal
     {
         // Abren otra ventana de Windows o vuelven a abrir SinixZero: aquí solo se comprueba que existen.
-        static readonly string[] Fuera = { "UWindows", "UHistorial", "Importar", "Exportar", "CambiarAnimacion", "DInforme", "LAdmin", "Abrir carpeta", "Leer la documentación oficial", "Abrir en la Tienda" };
+        static readonly string[] Fuera = { "UWindows", "UHistorial", "Importar", "Exportar", "CambiarAnimacion", "CambiarIdioma", "DInforme", "LAdmin", "Abrir carpeta", "Leer la documentación oficial", "Abrir en la Tienda" };
         static readonly string[] Pestanas = { "Inicio", "Ajustes", "Windows Update", "Arranque", "Limpieza", "Memoria", "Reparar" };
         int malos;
+        readonly HashSet<string> vistos = new HashSet<string>();
+        static readonly Regex Espanol = new Regex(@"[áéíóúñ¿¡«»]|\b(y|o|el|la|los|las|de|del|que|para|con|una|tus?|si|se|al|por|más|sin|Abrir|Ver|Cerrar|Ajustes?|Quitar|Seguro|Moderado)\b");
 
         void Nota(bool bien, string que) { if (!bien) malos++; Console.WriteLine((bien ? "ok     " : "FALLO  ") + que); }
 
@@ -75,6 +78,8 @@ namespace SinixZero
         /// <summary>Lo que se ve, sin las cifras, que cambian solas.</summary>
         string Huella()
         {
+            foreach (var x in Todo<FrameworkElement>(ventana))
+                foreach (var y in new[] { x is TextBlock ? ((TextBlock)x).Text : null, x.ToolTip as string, System.Windows.Automation.AutomationProperties.GetName(x) }) if (!string.IsNullOrWhiteSpace(y)) vistos.Add(y);
             var t = Todo<TextBlock>(ventana).Select(x => x.Text).Concat(Todo<ToggleButton>(ventana).Select(x => x.IsChecked + "")).Concat(Todo<ListBox>(ventana).Select(x => x.SelectedIndex + "º"))
                 .Concat(Todo<TextBox>(ventana).Select(x => x.Text)).Concat(Todo<Button>(ventana).Select(x => x.IsEnabled + "")).Concat(new[] { menu.SelectedIndex + "", ventana.Background + "" });
             return Regex.Replace(string.Join("\n", t), @"[\d.,]+|[GMK]B", "");
@@ -118,6 +123,13 @@ namespace SinixZero
             if (paginas.Contains("1")) await Recomendar(real);
             if (paginas.Contains("4")) await Limpiar(real);
             if (paginas.Contains("5")) await Soltar(real);
+            if (Idioma.Ingles)
+            {
+                // Las rutas de ejemplo y el botón que vuelve al español no cuentan.
+                var quedan = vistos.Where(x => x != "Español" && Espanol.IsMatch(Regex.Replace(x, @"[A-Z]:\\\S*", ""))).ToList();
+                foreach (var x in quedan) Console.WriteLine("SIN TRADUCIR  " + x.Replace("\n", " / "));
+                Nota(quedan.Count == 0, vistos.Count + " textos vistos, " + quedan.Count + " en español");
+            }
             return malos;
         }
 
@@ -139,7 +151,7 @@ namespace SinixZero
                         string n = Rotulo(b), donde = Pestanas[pagina] + (partes > 1 ? " " + parte : "") + ", " + n;
                         hechos.Add(n);
                         if (pagina > 0 && n.StartsWith("Cambiar")) continue;     // las del menú, una vez basta
-                        if (Fuera.Contains(n)) { Console.WriteLine("       " + donde + ": abre algo de Windows, no se pulsa"); continue; }
+                        if (Fuera.Select(Idioma.De).Contains(n)) { Console.WriteLine("       " + donde + ": abre algo de Windows, no se pulsa"); continue; }
                         if (n == "Limpiar") foreach (var f in filas.Where(f => f.SePuedeMarcar).Take(3)) f.Marcado = true;
                         string antes = Huella();
                         Pulsar(b);
@@ -174,7 +186,7 @@ namespace SinixZero
             foreach (var f in filas) f.Marcado = false;
             buscar.Text = "";
             Pulsar(Buscar<Button>("Recomendados"));
-            Nota(await Hasta(() => Aviso, 3) && cTitulo.Text.Contains("Ya tienes"), "Con todo aplicado, lo dice: " + cTitulo.Text);
+            Nota(await Hasta(() => Aviso, 3) && cTitulo.Text == Idioma.De("Ya tienes todo lo recomendado"), "Con todo aplicado, lo dice: " + cTitulo.Text);
             bool hay = cNo.Visibility == Visibility.Visible;
             Pulsar(cSi);
             await Hasta(() => !Aviso, 2);
@@ -218,15 +230,15 @@ namespace SinixZero
             Nota(await Hasta(() => Aviso, 10), "Liberar pregunta «" + cTitulo.Text + "»");
             if (real)
             {
-                if (cTitulo.Text.StartsWith("Hay ")) { Pulsar(cNo); await Hasta(() => cTitulo.Text.StartsWith("¿Borrar") || cTitulo.Text.StartsWith("No queda"), 10); Console.WriteLine("       sin cerrar nada: " + cTitulo.Text + "\n" + cTexto.Text); }
+                if ((cTitulo.Text == Idioma.De("Hay un programa abierto") || cTitulo.Text.EndsWith(Idioma.De(" programas abiertos")))) { Pulsar(cNo); await Hasta(() => cTitulo.Text.StartsWith(Idioma.De("¿Borrar ")) || cTitulo.Text.StartsWith(Idioma.De("No queda nada que pueda limpiar ahora")), 10); Console.WriteLine("       sin cerrar nada: " + cTitulo.Text + "\n" + cTexto.Text); }
                 await Cancelar();
                 await Hasta(() => medido && !midiendo, 90);
                 return;
             }
             long habia = residuos.Where(x => x.Marcado).Sum(x => x.Bytes);
             Pulsar(cSi);
-            await Hasta(() => cTitulo.Text.StartsWith("Has liberado"), 30);
-            Nota(cTitulo.Text == "Has liberado " + Residuo.Texto(habia), "y al terminar: " + cTitulo.Text);
+            await Hasta(() => cTitulo.Text.StartsWith(Idioma.De("Has liberado ")), 30);
+            Nota(cTitulo.Text == Idioma.De("Has liberado ") + Residuo.Texto(habia), "y al terminar: " + cTitulo.Text);
             await Cancelar();
             await Task.Delay(1200);
             Nota(residuos.Where(x => x.Riesgo == Riesgo.Seguro).All(x => x.Bytes == 0), "no queda nada seguro por limpiar");
@@ -240,8 +252,8 @@ namespace SinixZero
             Console.WriteLine("       botón: " + b.Content);
             Pulsar(b);
             var r = Buscar<TextBlock>("RResultado");
-            await Hasta(() => b.IsEnabled && r.Text != "" && !r.Text.StartsWith("Miro") && !r.Text.Contains("En 10 segundos") && !r.Text.Contains("guardando"), 45);
-            Nota(r.IsVisible && (r.Text.StartsWith("Ganaste") || r.Text.StartsWith("No hay") || r.Text.Contains("casi nada")), "Liberar memoria: " + r.Text);
+            await Hasta(() => b.IsEnabled && r.Text != "" && !r.Text.StartsWith(Idioma.De("Miro qué programas están en reposo…")) && !r.Text.Contains(Idioma.De("). En 10 segundos compruebo cuánto dura.")) && !r.Text.Contains(Idioma.De(". Windows está guardando el resto…")), 45);
+            Nota(r.IsVisible && (r.Text.StartsWith(Idioma.De("Ganaste ")) || r.Text.StartsWith(Idioma.De("No hay programas en reposo que soltar. Lo que ocupa memoria se está usando.")) || r.Text.Contains(Idioma.De(": no había casi nada que soltar."))), "Liberar memoria: " + r.Text);
         }
     }
 }

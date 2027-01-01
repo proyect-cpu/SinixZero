@@ -155,7 +155,7 @@ Start-Process .\SinixZero.exe '--aplicar recomendado --resultado resultado.txt' 
 
 | Opción | Qué hace |
 | --- | --- |
-| `--aplicar recomendado` | Los ajustes que la app recomienda para ese equipo. No quita apps. |
+| `--aplicar recomendado` (`--apply recommended`) | Los ajustes que la app recomienda para ese equipo. No quita apps. |
 | `--aplicar mi-sinixzero.json` | Tu selección, guardada desde **Ajustes > Guardar selección**. |
 | `--riesgo moderado` o `inseguro` | Permite llegar hasta ese nivel. Sin esto solo aplica lo **Seguro** y salta el resto. |
 | `--sin-punto` | No crea el punto de restauración. Sin esto, si Windows no puede crearlo, no cambia nada. |
@@ -182,6 +182,12 @@ powershell -ExecutionPolicy Bypass -File compilar.ps1
 Con `-Paquete` crea además el `.zip` de la versión y su huella SHA256. Con `-Botones` crea `dist\botones\SinixZero.exe`, que abre la demostración, pulsa todos los botones y falla si alguno no hace nada a la vista. Con `-Pruebas` compila y ejecuta las pruebas, que usan un equipo simulado y una clave temporal del Registro.
 
 La acción **Windows limpio** de GitHub aplica, deshace y borra de verdad en equipos que se tiran al terminar. Su prueba, `pruebas/limpio.ps1`, se niega a ejecutarse fuera de GitHub.
+
+## Idiomas
+
+La app sigue el idioma de Windows: español, catalán, gallego y euskera abren en español, y el resto en inglés. El botón **English / Español** del menú lo cambia, y `--idioma es` o `--idioma en` lo fija al abrirla.
+
+Los textos en inglés están en [`src/ingles.txt`](../src/ingles.txt): el español, un tabulador y el inglés. La ventana se traduce al compilar, así que no tarda más en abrir. Si falta una traducción, las pruebas fallan.
 
 ## Añadir un ajuste
 

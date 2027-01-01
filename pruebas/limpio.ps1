@@ -13,6 +13,9 @@ function Di($t) { Write-Output $t; [IO.File]::AppendAllText("$sale\$Parte.txt", 
 function Fallo($t) { $script:fallos++; Di "FALLO $t" }
 
 [void][Reflection.Assembly]::LoadFile($exe)
+# Estos equipos están en inglés: se comprueba que lo detecta y se sigue en español, que es como están escritas las pruebas.
+$detecta = [SinixZero.Idioma]::Elegido(); if ([Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'en' -and $detecta -ne 'en') { throw "No detecta el idioma de Windows: $detecta" }
+New-Item 'HKCU:\Software\SinixZero' -Force | Out-Null; Set-ItemProperty 'HKCU:\Software\SinixZero' Idioma es; [SinixZero.Idioma]::Poner('es')
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $sis = [SinixZero.SistemaWindows]::new($sid, [NullString]::Value)
 $cat = [SinixZero.Catalogo]::Cargar()

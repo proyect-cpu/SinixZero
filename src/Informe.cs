@@ -35,20 +35,20 @@ namespace SinixZero
         {
             var l = entradas.ToList();
             int valores = l.Sum(e => e.Cambios.Count);
-            var h = new StringBuilder("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Antes y después, SinixZero</title><style>" + Estilo + "</style></head><body><main><header>");
-            h.Append(Cero(Math.Max(1, l.Count), l.Count)).Append("<div><h1>" + (l.Count == 1 ? "1 ajuste" : l.Count + " ajustes") + " de SinixZero</h1><p>" + (valores == 1 ? "1 valor de Windows" : valores + " valores de Windows") + ", antes y después.</p><p class=\"s\">" + T(windows) + ", " + cuando.ToString("d MMMM yyyy, HH:mm", new System.Globalization.CultureInfo("es-ES")) + "</p></div></header>");
+            var h = new StringBuilder(Idioma.De("<!DOCTYPE html><html lang=\"es\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Antes y después, SinixZero</title><style>") + Estilo + "</style></head><body><main><header>");
+            h.Append(Cero(Math.Max(1, l.Count), l.Count)).Append("<div><h1>" + (l.Count == 1 ? Idioma.De("1 ajuste") : l.Count + Idioma.De(" ajustes")) + Idioma.De(" de SinixZero</h1><p>") + (valores == 1 ? Idioma.De("1 valor de Windows") : valores + Idioma.De(" valores de Windows")) + Idioma.De(", antes y después.</p><p class=\"s\">") + T(windows) + ", " + cuando.ToString(Idioma.De("d MMMM yyyy, HH:mm"), Idioma.Cultura) + "</p></div></header>");
             foreach (var g in l.GroupBy(e => e.Ajuste.Categoria))
             {
-                h.Append("<h2>" + T(g.Key) + "</h2>");
+                h.Append("<h2>" + T(Idioma.De(g.Key)) + "</h2>");
                 foreach (var e in g)
                 {
                     h.Append("<article><h3>" + T(e.Ajuste.Titulo) + "</h3><span class=\"r " + e.Ajuste.Riesgo + "\">" + e.Ajuste.Riesgo + "</span><p class=\"s\">" + T(e.Ajuste.Descripcion) + "</p>");
-                    h.Append("<table><tr><th>Qué</th><th>Antes</th><th>Ahora</th></tr>");
+                    h.Append(Idioma.De("<table><tr><th>Qué</th><th>Antes</th><th>Ahora</th></tr>"));
                     foreach (var c in e.Cambios) h.Append("<tr><td>" + T(c.Que) + "</td><td class=\"a\">" + T(c.Antes) + "</td><td class=\"" + (c.Igual ? "a" : "b") + "\">" + T(c.Ahora) + "</td></tr>");
                     h.Append("</table></article>");
                 }
             }
-            return h.Append("<footer>Hecho con <a href=\"https://github.com/proyect-cpu/SinixZero\">SinixZero</a>, de sinixmo. Puedes deshacer cada ajuste, o todos, desde la app.</footer></main></body></html>").ToString();
+            return h.Append(Idioma.De("<footer>Hecho con <a href=\"https://github.com/proyect-cpu/SinixZero\">SinixZero</a>, de sinixmo. Puedes deshacer cada ajuste, o todos, desde la app.</footer></main></body></html>")).ToString();
         }
 
         /// <summary>El mismo cero por piezas de la portada.</summary>

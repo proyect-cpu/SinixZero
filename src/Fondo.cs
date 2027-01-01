@@ -111,7 +111,7 @@ namespace SinixZero
             object sitio = 0, raiz = null;
             int h;
             dynamic escritorio = ventanas.FindWindowSW(ref sitio, ref raiz, 8, out h, 1);
-            if (escritorio == null) throw new InvalidOperationException("El Explorador no responde. SinixZero se abrirá en segundo plano la próxima vez que inicies sesión.");
+            if (escritorio == null) throw new InvalidOperationException(Idioma.De("El Explorador no responde. SinixZero se abrirá en segundo plano la próxima vez que inicies sesión."));
             escritorio.Document.Application.ShellExecute(exe, Argumento, "", "open", 1);
         }
 
@@ -180,7 +180,7 @@ namespace SinixZero
 
         static string Texto(FotoRam f)
         {
-            return "SinixZero\nMemoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles" + (Freno.Cuantos > 0 ? "\nJugando: " + Freno.Cuantos + " procesos frenados" : dicho == "" ? "" : "\n" + dicho);
+            return Idioma.De("SinixZero\nMemoria al ") + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + Idioma.De(" disponibles") + (Freno.Cuantos > 0 ? Idioma.De("\nJugando: ") + Freno.Cuantos + Idioma.De(" procesos frenados") : dicho == "" ? "" : "\n" + dicho);
         }
 
         static IntPtr Atender(IntPtr h, int mensaje, IntPtr w, IntPtr l)
@@ -196,7 +196,7 @@ namespace SinixZero
                     else if (raton == 0x405 && globoDeCambios) Abrir(" --pagina 2");     // pulsó el aviso
                     return IntPtr.Zero;
                 }
-                if (mensaje == Releer) { ajustes = AjustesRam.Leer(); return IntPtr.Zero; }
+                if (mensaje == Releer) { ajustes = AjustesRam.Leer(); Idioma.Poner(Idioma.Elegido()); return IntPtr.Zero; }
                 if (mensaje == Salir) { DestroyWindow(h); return IntPtr.Zero; }
                 if (mensaje == 2) { PostQuitMessage(0); return IntPtr.Zero; }
                 if (mensaje == alVolverLaBarra && mensaje != 0) Poner();
@@ -207,7 +207,7 @@ namespace SinixZero
                 KillTimer(ventana, new IntPtr(Comparar));
                 KillTimer(ventana, new IntPtr(Comprobar));
                 antes = justo = null;
-                dicho = "Error: " + e.Message;
+                dicho = Idioma.De("Error: ") + e.Message;
             }
             return DefWindowProc(h, mensaje, w, l);
         }
@@ -247,14 +247,14 @@ namespace SinixZero
                 var luego = Ram.Programas();
                 descanso.Apuntar(Ram.Rebotan(antes, justo, luego), DateTime.Now);
                 long ganado = FotoRam.Rapida().Disponible - fotoAntes.Disponible;
-                string que = ganado < 20L << 20 ? "no había casi nada que soltar" : Residuo.Texto(ganado) + " más";
+                string que = ganado < 20L << 20 ? Idioma.De("no había casi nada que soltar") : Residuo.Texto(ganado) + Idioma.De(" más");
                 dicho = DateTime.Now.ToString("HH:mm") + ": " + que;
                 if (ganado >= 20L << 20) DiarioRam.Apuntar(ganado, porque);
                 bool contar = pedido;
                 antes = justo = null;
                 pedido = false;
                 Reloj(Mirar);
-                if (contar) Globo("Memoria liberada", char.ToUpper(que[0]) + que.Substring(1) + ". Medido 10 segundos después.");
+                if (contar) Globo(Idioma.De("Memoria liberada"), char.ToUpper(que[0]) + que.Substring(1) + Idioma.De(". Medido 10 segundos después."));
                 GC.Collect();
                 Ram.SoltarEsta();
             }
@@ -274,7 +274,7 @@ namespace SinixZero
                 comprobando.Dispose();
                 comprobando = null;
                 if (n <= 0) return;
-                Globo(n == 1 ? "Algo deshizo 1 ajuste" : "Algo deshizo " + n + " ajustes", "Suele pasar tras una actualización de Windows. Pulsa aquí para ver qué cambió y recuperarlo.");
+                Globo(n == 1 ? Idioma.De("Algo deshizo 1 ajuste") : Idioma.De("Algo deshizo ") + n + Idioma.De(" ajustes"), Idioma.De("Suele pasar tras una actualización de Windows. Pulsa aquí para ver qué cambió y recuperarlo."));
                 globoDeCambios = true;
                 return;
             }
@@ -320,13 +320,13 @@ namespace SinixZero
         {
             var f = FotoRam.Rapida();
             IntPtr m = CreatePopupMenu();
-            AppendMenu(m, 3, IntPtr.Zero, "Memoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles");
+            AppendMenu(m, 3, IntPtr.Zero, Idioma.De("Memoria al ") + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + Idioma.De(" disponibles"));
             AppendMenu(m, 0x800, IntPtr.Zero, null);
-            AppendMenu(m, antes == null ? 0 : 3, new IntPtr(1), "Liberar memoria ahora");
-            AppendMenu(m, ajustes.Sola ? 8 : 0, new IntPtr(2), "Liberar sola si queda menos del " + ajustes.Umbral + " %");
+            AppendMenu(m, antes == null ? 0 : 3, new IntPtr(1), Idioma.De("Liberar memoria ahora"));
+            AppendMenu(m, ajustes.Sola ? 8 : 0, new IntPtr(2), Idioma.De("Liberar sola si queda menos del ") + ajustes.Umbral + " %");
             AppendMenu(m, 0x800, IntPtr.Zero, null);
-            AppendMenu(m, 0, new IntPtr(3), "Abrir SinixZero");
-            AppendMenu(m, 0, new IntPtr(4), "Salir");
+            AppendMenu(m, 0, new IntPtr(3), Idioma.De("Abrir SinixZero"));
+            AppendMenu(m, 0, new IntPtr(4), Idioma.De("Salir"));
             POINT p;
             GetCursorPos(out p);
             SetForegroundWindow(ventana);     // sin esto el menú no se cierra al pulsar fuera

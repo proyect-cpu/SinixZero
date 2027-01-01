@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Quita a Windows 11 la telemetría, Copilot, los anuncios y lo que no usas.</b><br>
-  Cada ajuste te dice qué cambia, qué pierdes y qué riesgo tiene. Un solo <code>.exe</code>, sin instalar nada.
+  Cada ajuste te dice qué cambia, qué pierdes y qué riesgo tiene. Un solo <code>.exe</code>, en español e inglés, sin instalar nada.
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
   <a href="#-números-medidos">Números</a> ·
   <a href="#-seguridad">Seguridad</a> ·
   <a href="docs/GUIA.md">Guía completa</a> ·
-  <a href="README.en.md">English</a>
+  <a href="README.en.md"><b>🌍 English</b></a>
 </p>
 
 <p align="center"><img src="docs/demo.webp" alt="Recorrido por SinixZero: buscar ajustes, limpiar, liberar memoria y dejar Windows en cero" width="100%"></p>
@@ -94,7 +94,7 @@ En un portátil con un Core Ultra 7 155H y 16 GB, sin enchufar.
 
 | Qué | Cuánto |
 | --- | --- |
-| **Abrir la app** | De 0,9 a 1,6 segundos |
+| **Abrir la app** | De 0,7 a 1,6 segundos |
 | **Buscar entre los 99 ajustes** | Menos de 50 ms |
 | **Memoria en segundo plano** | 17 MB, con un tope de 67 que impone Windows |
 | **Procesador, sin tocar nada** | Del 1 al 3 % de un núcleo |

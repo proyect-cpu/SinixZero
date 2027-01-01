@@ -41,7 +41,7 @@ namespace SinixZero
         /// <param name="raizPruebas">Si se indica, todo el Registro se redirige a esa clave de HKCU.</param>
         public SistemaWindows(string sid, string raizPruebas = null)
         {
-            if (!Regex.IsMatch(sid, @"^S-1-[0-9-]+$")) throw new ArgumentException("Usuario no válido.");
+            if (!Regex.IsMatch(sid, @"^S-1-[0-9-]+$")) throw new ArgumentException(Idioma.De("Usuario no válido."));
             this.sid = sid;
             this.raizPruebas = raizPruebas;
         }
@@ -180,10 +180,10 @@ namespace SinixZero
         {
             string sc = modo == "automatico" ? "auto" : modo == "automatico-retrasado" ? "delayed-auto"
                       : modo == "manual" ? "demand" : modo == "deshabilitado" ? "disabled" : null;
-            if (sc == null) throw new InvalidOperationException("Tipo de inicio no admitido: " + modo);
+            if (sc == null) throw new InvalidOperationException(Idioma.De("Tipo de inicio no admitido: ") + modo);
             object retraso = modo.StartsWith("automatico") ? null : Retraso(nombre, null);
             int codigo = Ejecutar("sc.exe", "config \"" + nombre + "\" start= " + sc, 30000);
-            if (codigo != 0) throw new InvalidOperationException("Windows rechazó el cambio (código " + codigo + ").");
+            if (codigo != 0) throw new InvalidOperationException(Idioma.De("Windows rechazó el cambio (código ") + codigo + ").");
             // Windows pone a 0 la marca de inicio retrasado al desactivar. Se conserva para que Deshacer lo deje igual.
             if (retraso != null) Retraso(nombre, retraso);
             // El tipo de inicio ya cambió. Si no se puede parar ahora, surtirá efecto al reiniciar.
@@ -317,10 +317,10 @@ namespace SinixZero
         public void QuitarApp(string paquete)
         {
             if (sid != SidActual())
-                throw new InvalidOperationException("Tu cuenta no es de administrador, así que desde aquí se quitaría la app de la otra cuenta. Quítala en Configuración > Aplicaciones.");
+                throw new InvalidOperationException(Idioma.De("Tu cuenta no es de administrador, así que desde aquí se quitaría la app de la otra cuenta. Quítala en Configuración > Aplicaciones."));
             int codigo = PowerShell("Get-AppxPackage -Name '" + paquete + "' | Remove-AppxPackage", 180000);
             paquetes = null;
-            if (codigo != 0) throw new InvalidOperationException("Windows no pudo desinstalar la app (código " + codigo + ").");
+            if (codigo != 0) throw new InvalidOperationException(Idioma.De("Windows no pudo desinstalar la app (código ") + codigo + ").");
         }
 
         // ---- Otros ----
@@ -355,7 +355,7 @@ namespace SinixZero
             {
                 if (p.WaitForExit(espera)) return p.ExitCode;
                 p.Kill();
-                throw new System.TimeoutException("Windows tardó demasiado en responder.");
+                throw new System.TimeoutException(Idioma.De("Windows tardó demasiado en responder."));
             }
         }
     }

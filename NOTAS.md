@@ -1,8 +1,16 @@
-# SinixZero 0.6.1 beta 1
+# SinixZero 0.7.0 beta 1
+
+**La app ya habla inglés.** Sigue el idioma de tu Windows y se cambia con un botón del menú. Están traducidos los 99 ajustes, la limpieza, los avisos, el informe y el segundo plano.
+
+**Now in English.** It follows the language of your Windows, and a button in the sidebar switches it. All 99 tweaks, the cleaner, messages, report and background mode are translated. See the [English README](https://github.com/proyect-cpu/SinixZero/blob/main/README.en.md).
+
+- Órdenes también en inglés: `--apply recommended`, `--risk`, `--no-restore-point` y `--output`.
+- Pesa unos 160 KB más y tarda lo mismo en abrir.
+- El inglés lo ha revisado una prueba automática, que no deja textos sin traducir. Si alguna frase suena rara, dilo en [Issues](https://github.com/proyect-cpu/SinixZero/issues).
 
 > **Si usas la 0.6.0, cámbiala por esta.** Al limpiar **Caché de internet de Windows**, la 0.6.0 podía borrar los adjuntos que abriste y editaste desde Outlook clásico sin guardarlos en otra carpeta. Esta versión ya no toca esa carpeta.
 
-## Novedades
+## Novedades de la 0.6.1
 
 - **Deshacer todo** desde Reparar, y una página con cada valor de antes y de ahora para guardar o compartir.
 - **Aviso si algo deshace tus ajustes**, con el segundo plano encendido.

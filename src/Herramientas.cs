@@ -45,10 +45,10 @@ namespace SinixZero
             try
             {
                 using (var b = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
-                    return string.Join(" y ", b.Get().Cast<ManagementObject>().Select(o => Convert.ToString(o["Name"])).Distinct());
+                    return string.Join(Idioma.De(" y "), b.Get().Cast<ManagementObject>().Select(o => Convert.ToString(o["Name"])).Distinct());
             }
-            catch (ManagementException) { return "Desconocida"; }
-            catch (COMException) { return "Desconocida"; }
+            catch (ManagementException) { return Idioma.De("Desconocida"); }
+            catch (COMException) { return Idioma.De("Desconocida"); }
         }
 
         /// <summary>null si conviene; si no, el motivo para no marcarlo en este equipo.</summary>
@@ -57,9 +57,9 @@ namespace SinixZero
             switch (a.Si)
             {
                 // 9 y no 8: Windows descuenta o redondea parte de la memoria instalada.
-                case "modesto": return MemoriaGB > 0 && MemoriaGB <= 9 ? null : "Tu equipo no lo necesita";
-                case "sin-xbox": return UsaXbox ? "No lo recomiendo: tienes la app Xbox" : null;
-                case "sin-insider": return Insider ? "No lo recomiendo: usas Windows Insider" : null;
+                case "modesto": return MemoriaGB > 0 && MemoriaGB <= 9 ? null : Idioma.De("Tu equipo no lo necesita");
+                case "sin-xbox": return UsaXbox ? Idioma.De("No lo recomiendo: tienes la app Xbox") : null;
+                case "sin-insider": return Insider ? Idioma.De("No lo recomiendo: usas Windows Insider") : null;
                 default: return null;
             }
         }
@@ -91,11 +91,11 @@ namespace SinixZero
         public List<Inicio> Leer()
         {
             var l = new List<Inicio>();
-            DeRegistro(l, RegistryHive.Users, sid + "\\" + Correr, "HKCU\\" + Aprobado + "Run", "Tu usuario");
-            DeRegistro(l, RegistryHive.LocalMachine, Correr, "HKLM\\" + Aprobado + "Run", "Todos los usuarios");
-            DeRegistro(l, RegistryHive.LocalMachine, @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "HKLM\\" + Aprobado + "Run32", "Todos los usuarios");
-            if (sid == SistemaWindows.SidActual()) DeCarpeta(l, Environment.SpecialFolder.Startup, "HKCU\\" + Aprobado + "StartupFolder", "Tu carpeta de inicio");
-            DeCarpeta(l, Environment.SpecialFolder.CommonStartup, "HKLM\\" + Aprobado + "StartupFolder", "Carpeta de inicio común");
+            DeRegistro(l, RegistryHive.Users, sid + "\\" + Correr, "HKCU\\" + Aprobado + "Run", Idioma.De("Tu usuario"));
+            DeRegistro(l, RegistryHive.LocalMachine, Correr, "HKLM\\" + Aprobado + "Run", Idioma.De("Todos los usuarios"));
+            DeRegistro(l, RegistryHive.LocalMachine, @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "HKLM\\" + Aprobado + "Run32", Idioma.De("Todos los usuarios"));
+            if (sid == SistemaWindows.SidActual()) DeCarpeta(l, Environment.SpecialFolder.Startup, "HKCU\\" + Aprobado + "StartupFolder", Idioma.De("Tu carpeta de inicio"));
+            DeCarpeta(l, Environment.SpecialFolder.CommonStartup, "HKLM\\" + Aprobado + "StartupFolder", Idioma.De("Carpeta de inicio común"));
             DeTienda(l);
             return l.OrderByDescending(x => x.Activo).ThenBy(x => x.Nombre).ToList();
         }
@@ -133,7 +133,7 @@ namespace SinixZero
                             using (var t = p.OpenSubKey(tarea))
                             {
                                 object e = t == null ? null : t.GetValue("State");
-                                if (e is int) l.Add(new Inicio { Nombre = NombreDe(paquete), Orden = paquete, Origen = "App de la Tienda", Clave = @"HKCU\Software\Classes\" + datos + "\\" + paquete + "\\" + tarea, Valor = "State", Tienda = true, Activo = (int)e == 2 || (int)e == 4 });
+                                if (e is int) l.Add(new Inicio { Nombre = NombreDe(paquete), Orden = paquete, Origen = Idioma.De("App de la Tienda"), Clave = @"HKCU\Software\Classes\" + datos + "\\" + paquete + "\\" + tarea, Valor = "State", Tienda = true, Activo = (int)e == 2 || (int)e == 4 });
                             }
             }
         }
@@ -183,13 +183,13 @@ namespace SinixZero
         {
             return new List<Reparacion>
             {
-                new Reparacion { Nombre = "Reparar la imagen de Windows", Icono = "\uE896", Tarda = "Hasta 20 min", Nota = "Descarga de Microsoft las piezas dañadas. Haz esto primero.", Orden = "DISM /Online /Cleanup-Image /RestoreHealth" },
-                new Reparacion { Nombre = "Reparar archivos del sistema", Icono = "\uE90F", Tarda = "Unos 10 min", Nota = "Busca archivos de Windows dañados y los sustituye.", Orden = "sfc /scannow" },
-                new Reparacion { Nombre = "Buscar errores en el disco", Icono = "\uEDA2", Tarda = "Unos 2 min", Nota = "Revisa el disco de Windows sin tener que reiniciar. «NoErrorsFound» significa que está bien.", Orden = "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell -NoProfile -Command \"Repair-Volume -DriveLetter ($env:SystemDrive.Substring(0,1)) -Scan\"" },
-                new Reparacion { Nombre = "Quitar piezas antiguas de Windows Update", Icono = "\uE895", Tarda = "Hasta 20 min", Nota = "Suele liberar varios GB. No podrás desinstalar las actualizaciones que ya fueron sustituidas.", Orden = "DISM /Online /Cleanup-Image /StartComponentCleanup" },
-                new Reparacion { Nombre = "Quitar la instalación anterior de Windows", Icono = "\uEA99", Tarda = "Unos 5 min", Nota = "Abre el Liberador de espacio de Microsoft. Marca «Instalaciones anteriores de Windows» y acepta. Ya no podrás volver a esa versión.", Orden = "cleanmgr /d %SystemDrive%" },
-                new Reparacion { Nombre = "Vaciar la caché de DNS", Icono = "\uE774", Tarda = "Al momento", Nota = "Útil si una web no abre en este equipo y sí en otro.", Orden = "ipconfig /flushdns" },
-                new Reparacion { Nombre = "Restablecer la conexión de red", Icono = "\uE701", Tarda = "Al momento, y reiniciar", Nota = "Reinicia los ajustes de red. Tendrás que reiniciar y quizá configurar otra vez tu VPN.", Orden = "netsh winsock reset" }
+                new Reparacion { Nombre = Idioma.De("Reparar la imagen de Windows"), Icono = "\uE896", Tarda = Idioma.De("Hasta 20 min"), Nota = Idioma.De("Descarga de Microsoft las piezas dañadas. Haz esto primero."), Orden = "DISM /Online /Cleanup-Image /RestoreHealth" },
+                new Reparacion { Nombre = Idioma.De("Reparar archivos del sistema"), Icono = "\uE90F", Tarda = Idioma.De("Unos 10 min"), Nota = Idioma.De("Busca archivos de Windows dañados y los sustituye."), Orden = "sfc /scannow" },
+                new Reparacion { Nombre = Idioma.De("Buscar errores en el disco"), Icono = "\uEDA2", Tarda = Idioma.De("Unos 2 min"), Nota = Idioma.De("Revisa el disco de Windows sin tener que reiniciar. «NoErrorsFound» significa que está bien."), Orden = "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell -NoProfile -Command \"Repair-Volume -DriveLetter ($env:SystemDrive.Substring(0,1)) -Scan\"" },
+                new Reparacion { Nombre = Idioma.De("Quitar piezas antiguas de Windows Update"), Icono = "\uE895", Tarda = Idioma.De("Hasta 20 min"), Nota = Idioma.De("Suele liberar varios GB. No podrás desinstalar las actualizaciones que ya fueron sustituidas."), Orden = "DISM /Online /Cleanup-Image /StartComponentCleanup" },
+                new Reparacion { Nombre = Idioma.De("Quitar la instalación anterior de Windows"), Icono = "\uEA99", Tarda = Idioma.De("Unos 5 min"), Nota = Idioma.De("Abre el Liberador de espacio de Microsoft. Marca «Instalaciones anteriores de Windows» y acepta. Ya no podrás volver a esa versión."), Orden = "cleanmgr /d %SystemDrive%" },
+                new Reparacion { Nombre = Idioma.De("Vaciar la caché de DNS"), Icono = "\uE774", Tarda = Idioma.De("Al momento"), Nota = Idioma.De("Útil si una web no abre en este equipo y sí en otro."), Orden = "ipconfig /flushdns" },
+                new Reparacion { Nombre = Idioma.De("Restablecer la conexión de red"), Icono = "\uE701", Tarda = Idioma.De("Al momento, y reiniciar"), Nota = Idioma.De("Reinicia los ajustes de red. Tendrás que reiniciar y quizá configurar otra vez tu VPN."), Orden = "netsh winsock reset" }
             };
         }
 
@@ -213,12 +213,12 @@ namespace SinixZero
         public static List<Paso> Lista(int deshechos, long sobra, double discoLibre, double ramLibre, int arranque, int requisitos)
         {
             var l = new List<Paso>();
-            if (deshechos > 0) l.Add(new Paso { Icono = "\uE7BA", Titulo = deshechos == 1 ? "Windows deshizo 1 ajuste" : "Windows deshizo " + deshechos + " ajustes", Nota = "Los tenías aplicados y han vuelto a cambiar.", Boton = "Revisar" });
-            if (discoLibre < 0.10) l.Add(new Paso { Icono = "\uEDA2", Titulo = "Queda poco sitio en el disco", Nota = "Windows va peor con menos del 10 % libre." + (sobra > 0 ? " Puedes recuperar " + Residuo.Texto(sobra) + "." : ""), Boton = "Limpiar" });
-            else if (sobra >= 1L << 30) l.Add(new Paso { Icono = "\uEA99", Titulo = Residuo.Texto(sobra) + " de archivos sobrantes", Nota = "Temporales y cachés que Windows y tus programas vuelven a crear si los necesitan.", Boton = "Limpiar" });
-            if (ramLibre < 0.15) l.Add(new Paso { Icono = "\uE964", Titulo = "Queda poca memoria", Nota = "Suelta los programas en reposo o cierra alguno.", Boton = "Ver memoria" });
-            if (requisitos > 0) l.Add(new Paso { Icono = "\uEA18", Titulo = requisitos == 1 ? "Falta 1 requisito de Vanguard" : "Faltan " + requisitos + " requisitos de Vanguard", Nota = "Riot puede no dejarte jugar.", Boton = "Ver cuáles" });
-            if (arranque >= 6) l.Add(new Paso { Icono = "\uE7B5", Titulo = arranque + " programas se abren con Windows", Nota = "Apaga los que no uses a diario para encender antes.", Boton = "Elegir" });
+            if (deshechos > 0) l.Add(new Paso { Icono = "\uE7BA", Titulo = deshechos == 1 ? Idioma.De("Windows deshizo 1 ajuste") : Idioma.De("Windows deshizo ") + deshechos + Idioma.De(" ajustes"), Nota = Idioma.De("Los tenías aplicados y han vuelto a cambiar."), Boton = Idioma.De("Revisar") });
+            if (discoLibre < 0.10) l.Add(new Paso { Icono = "\uEDA2", Titulo = Idioma.De("Queda poco sitio en el disco"), Nota = Idioma.De("Windows va peor con menos del 10 % libre.") + (sobra > 0 ? Idioma.De(" Puedes recuperar ") + Residuo.Texto(sobra) + "." : ""), Boton = Idioma.De("Limpiar") });
+            else if (sobra >= 1L << 30) l.Add(new Paso { Icono = "\uEA99", Titulo = Residuo.Texto(sobra) + Idioma.De(" de archivos sobrantes"), Nota = Idioma.De("Temporales y cachés que Windows y tus programas vuelven a crear si los necesitan."), Boton = Idioma.De("Limpiar") });
+            if (ramLibre < 0.15) l.Add(new Paso { Icono = "\uE964", Titulo = Idioma.De("Queda poca memoria"), Nota = Idioma.De("Suelta los programas en reposo o cierra alguno."), Boton = Idioma.De("Ver memoria") });
+            if (requisitos > 0) l.Add(new Paso { Icono = "\uEA18", Titulo = requisitos == 1 ? Idioma.De("Falta 1 requisito de Vanguard") : Idioma.De("Faltan ") + requisitos + Idioma.De(" requisitos de Vanguard"), Nota = Idioma.De("Riot puede no dejarte jugar."), Boton = Idioma.De("Ver cuáles") });
+            if (arranque >= 6) l.Add(new Paso { Icono = "\uE7B5", Titulo = arranque + Idioma.De(" programas se abren con Windows"), Nota = Idioma.De("Apaga los que no uses a diario para encender antes."), Boton = Idioma.De("Elegir") });
             return l;
         }
     }

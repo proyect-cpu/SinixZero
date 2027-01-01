@@ -31,6 +31,7 @@ static class Pruebas
 
     static int Main(string[] args)
     {
+        Idioma.Poner("es");
         if (args.Length == 1 && args[0] == "--lastre")
         {
             var lastre = new byte[300 << 20];
@@ -697,6 +698,28 @@ static class Pruebas
                 }
                 finally { p.Kill(); }
             }
+        });
+
+        Prueba("idiomas: nada se queda sin traducir", () =>
+        {
+            var en = Idioma.Cargar();
+            var faltan = new List<string>();
+            Action<string> mirar = x => { string t; if (!en.TryGetValue(x, out t)) faltan.Add(x); else if (x.Trim() != "" && t != "" && (x.EndsWith(" ") != t.EndsWith(" "))) faltan.Add("[espacio] " + x); };
+            foreach (var a in catalogo) foreach (var x in new[] { a.Categoria, a.Titulo, a.Descripcion, a.Efecto }) mirar(x);
+            foreach (var r in Limpieza.Catalogo().Where(r => r.Grupo != "Navegadores" || r.Nombre.Contains("Firefox"))) foreach (var x in new[] { r.Grupo, r.Nombre, r.Nota }) mirar(x);
+            string src = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\src");
+            if (Directory.Exists(src))
+                foreach (var f in Directory.GetFiles(src, "*.cs"))
+                    foreach (System.Text.RegularExpressions.Match x in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "Idioma\\.(?:De|Con)\\(\"((?:\\\\.|[^\"\\\\])*)\""))
+                        mirar(x.Groups[1].Value.Replace("\\\"", "\"").Replace("\\n", "\n"));
+            Cierto(faltan.Count == 0, faltan.Count + " sin traducir: " + string.Join(" | ", faltan.Take(8)));
+            Idioma.Poner("en");
+            try
+            {
+                Cierto(Catalogo.Cargar().Any(a => a.Titulo == "Uninstall Copilot") && Limpieza.Catalogo().Any(r => r.Nombre == "Chrome cache") && Idioma.De("no está") == "no está", "no traduce el catálogo");
+                Cierto(Silencio.Tope("moderate") == null && Silencio.Ejecutar("--apply recommended --risk whatever".Split(' ')) == Silencio.MalPedido, "órdenes en inglés");
+            }
+            finally { Idioma.Poner("es"); }
         });
 
         Prueba("sin ventana solo aplica lo seguro, salvo que se pida", () =>

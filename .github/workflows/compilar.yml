@@ -19,6 +19,12 @@ jobs:
         run: |
           ./dist/botones/SinixZero.exe
           exit $LASTEXITCODE
+      - name: Lo mismo en inglés, sin que quede nada en español
+        shell: powershell
+        timeout-minutes: 10
+        run: |
+          ./dist/botones/SinixZero.exe --idioma en
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: SinixZero

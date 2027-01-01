@@ -35,7 +35,7 @@ namespace SinixZero
         public bool TieneApartadas { get { return Apartadas.Count > 0; } }
         public string ApartadasTexto
         {
-            get { return "No se tocan " + Apartadas.Count + (Apartadas.Count == 1 ? " elemento" : " elementos") + " (" + Texto(Apartadas.Sum(a => a.Bytes)) + ") que parecen trabajos o están en uso."; }
+            get { return Idioma.De("No se tocan ") + Apartadas.Count + (Apartadas.Count == 1 ? Idioma.De(" elemento") : Idioma.De(" elementos")) + " (" + Texto(Apartadas.Sum(a => a.Bytes)) + Idioma.De(") que parecen trabajos o están en uso."); }
         }
         /// <summary>Encontrada al buscar en este equipo, no en el catálogo.</summary>
         public bool Hallada;
@@ -45,12 +45,12 @@ namespace SinixZero
         public long Saltados;
         bool abierta;
         public bool Abierta { get { return abierta; } set { abierta = value; Avisar("Abierta"); } }
-        public string AbiertaTexto { get { return "Está abierto: hay que cerrarlo para limpiarlo."; } }
+        public string AbiertaTexto { get { return Idioma.De("Está abierto: hay que cerrarlo para limpiarlo."); } }
         public event PropertyChangedEventHandler PropertyChanged;
         bool marcado;
         long bytes;
 
-        public string RiesgoTexto { get { return Riesgo.ToString(); } }
+        public string RiesgoTexto { get { return Idioma.De(Riesgo.ToString()); } }
         public string Tamano { get { return Texto(Bytes); } }
         public bool TieneArchivos { get { return !Papelera && Bytes > 0; } }
         public long Bytes { get { return bytes; } set { bytes = value; Avisar(null); } }
@@ -61,7 +61,7 @@ namespace SinixZero
         {
             if (b >= 1000L << 20) return (b / (double)(1L << 30)).ToString("0.0") + " GB";
             if (b >= 1L << 20) return (b >> 20) + " MB";
-            return b == 0 ? "Vacío" : "< 1 MB";
+            return b == 0 ? Idioma.De("Vacío") : "< 1 MB";
         }
     }
 
@@ -123,7 +123,7 @@ namespace SinixZero
             if (sid != SistemaWindows.SidActual())
             {
                 perfil = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\" + sid, "ProfileImagePath", null) as string;
-                if (string.IsNullOrEmpty(perfil)) throw new InvalidOperationException("No se encontró la carpeta de tu usuario.");
+                if (string.IsNullOrEmpty(perfil)) throw new InvalidOperationException(Idioma.De("No se encontró la carpeta de tu usuario."));
                 local = Path.Combine(perfil, @"AppData\Local");
                 roaming = Path.Combine(perfil, @"AppData\Roaming");
             }
@@ -154,22 +154,22 @@ namespace SinixZero
             Func<Dictionary<string, object>, string, bool> si = (d, k) => d.ContainsKey(k) && (bool)d[k];
             var l = new JavaScriptSerializer().Deserialize<ArrayList>(json).Cast<Dictionary<string, object>>().Select(d => new Residuo
             {
-                Grupo = (string)d["grupo"], Nombre = (string)d["nombre"], Nota = (string)d["nota"],
+                Grupo = Idioma.De((string)d["grupo"]), Nombre = Idioma.De((string)d["nombre"]), Nota = Idioma.De((string)d["nota"]),
                 Riesgo = (Riesgo)Enum.Parse(typeof(Riesgo), (string)d["riesgo"], true),
                 Marcado = si(d, "marcado"), Admin = si(d, "admin"), Protege = si(d, "protege"), Papelera = si(d, "papelera"),
                 Dias = d.ContainsKey("dias") ? (int)d["dias"] : 0, Rutas = textos(d, "rutas"), Cierra = textos(d, "cierra")
             }).ToList();
 
-            int en = l.FindIndex(r => r.Grupo == "Navegadores");
+            int en = l.FindIndex(r => r.Grupo == Idioma.De("Navegadores"));
             foreach (var n in Chromium)
             {
                 string b = n[2], p = b + @"\*\";
                 var cierra = new[] { n[1] };
-                l.Insert(en++, new Residuo { Grupo = "Navegadores", Nombre = "Caché de " + n[0], Nota = "Las webs la vuelven a crear. No borra contraseñas ni cierra sesiones.", Marcado = true, Cierra = cierra,
+                l.Insert(en++, new Residuo { Grupo = Idioma.De("Navegadores"), Nombre = Idioma.Con("Caché de {0}", n[0]), Nota = Idioma.De("Las webs la vuelven a crear. No borra contraseñas ni cierra sesiones."), Marcado = true, Cierra = cierra,
                     Rutas = new[] { p + "Cache", p + "Code Cache", p + "GPUCache", p + "DawnGraphiteCache", p + "DawnWebGPUCache", b + @"\ShaderCache", b + @"\GrShaderCache", b + @"\GraphiteDawnCache", b + @"\component_crx_cache", b + @"\extensions_crx_cache", b + @"\Crashpad\reports" } });
-                l.Insert(en++, new Residuo { Grupo = "Navegadores", Nombre = "Historial de " + n[0], Nota = "Borra de este equipo las webs visitadas y la lista de descargas, no los archivos.", Riesgo = Riesgo.Moderado, Cierra = cierra,
+                l.Insert(en++, new Residuo { Grupo = Idioma.De("Navegadores"), Nombre = Idioma.Con("Historial de {0}", n[0]), Nota = Idioma.De("Borra de este equipo las webs visitadas y la lista de descargas, no los archivos."), Riesgo = Riesgo.Moderado, Cierra = cierra,
                     Rutas = new[] { p.TrimEnd('\\') + "|History", p.TrimEnd('\\') + "|History-journal", p.TrimEnd('\\') + "|Visited Links", p.TrimEnd('\\') + "|Top Sites*" } });
-                l.Insert(en++, new Residuo { Grupo = "Navegadores", Nombre = "Cookies de " + n[0], Nota = "Tendrás que iniciar sesión otra vez en todas las webs.", Riesgo = Riesgo.Moderado, Cierra = cierra,
+                l.Insert(en++, new Residuo { Grupo = Idioma.De("Navegadores"), Nombre = Idioma.Con("Cookies de {0}", n[0]), Nota = Idioma.De("Tendrás que iniciar sesión otra vez en todas las webs."), Riesgo = Riesgo.Moderado, Cierra = cierra,
                     Rutas = new[] { p + "Network|Cookies*" } });
             }
             return l;
@@ -300,7 +300,7 @@ namespace SinixZero
             {
                 Residuo r;
                 if (!l.TryGetValue(programa, out r))
-                    l[programa] = r = new Residuo { Grupo = "Más programas de tu equipo", Nombre = "Caché de " + char.ToUpper(programa[0]) + programa.Substring(1), Nota = "Copias de páginas e imágenes que el programa vuelve a crear. No cierra sesiones.", Marcado = true, Hallada = true, Cierra = cierra };
+                    l[programa] = r = new Residuo { Grupo = Idioma.De("Más programas de tu equipo"), Nombre = Idioma.Con("Caché de {0}", char.ToUpper(programa[0]) + programa.Substring(1)), Nota = Idioma.De("Copias de páginas e imágenes que el programa vuelve a crear. No cierra sesiones."), Marcado = true, Hallada = true, Cierra = cierra };
                 foreach (var c in cuales.Where(nombres.Contains))
                 {
                     r.Rutas = r.Rutas.Concat(new[] { ruta + "\\" + c }).ToArray();
@@ -417,7 +417,7 @@ namespace SinixZero
                         try
                         {
                             if (EsEnlace(f) || Reciente(f, limite)) continue;
-                            if (DeTrabajo.Contains(f.Extension) || Imagenes.Contains(f.Extension) || Sueltos.Contains(f.Extension)) { apartadas.Add(new Apartada { Ruta = f.FullName, Bytes = f.Length, Motivo = "Es un archivo " + f.Extension.ToLowerInvariant() }); continue; }
+                            if (DeTrabajo.Contains(f.Extension) || Imagenes.Contains(f.Extension) || Sueltos.Contains(f.Extension)) { apartadas.Add(new Apartada { Ruta = f.FullName, Bytes = f.Length, Motivo = Idioma.De("Es un archivo ") + f.Extension.ToLowerInvariant() }); continue; }
                             total += Tratar(f, borrar, ver);
                         }
                         catch (IOException) { }
@@ -431,8 +431,8 @@ namespace SinixZero
                     {
                         if (borrar) Revisar(d, limite, revisadas[d.FullName]);
                         var v = revisadas[d.FullName];
-                        if (v.Motivo == null && (v.Imagenes >= 10 || v.PesoImagenes >= 1 << 20)) v.Motivo = "Contiene " + (v.Imagenes == 1 ? "una imagen" : v.Imagenes + " imágenes");
-                        if (v.Motivo == null && v.Suelto != null && !v.Binarios) v.Motivo = "Contiene archivos " + v.Suelto;
+                        if (v.Motivo == null && (v.Imagenes >= 10 || v.PesoImagenes >= 1 << 20)) v.Motivo = Idioma.De("Contiene ") + (v.Imagenes == 1 ? Idioma.De("una imagen") : v.Imagenes + Idioma.De(" imágenes"));
+                        if (v.Motivo == null && v.Suelto != null && !v.Binarios) v.Motivo = Idioma.De("Contiene archivos ") + v.Suelto;
                         if (v.Motivo != null)
                         {
                             // Las carpetas recién creadas y sin nada viejo no se iban a borrar: no hace falta avisar.
@@ -462,21 +462,21 @@ namespace SinixZero
                 foreach (var x in d.EnumerateFileSystemInfos())
                 {
                     if (EsEnlace(x)) continue;
-                    if (v.Motivo == null && Senales.Contains(x.Name)) v.Motivo = "Parece un proyecto: contiene " + x.Name;
+                    if (v.Motivo == null && Senales.Contains(x.Name)) v.Motivo = Idioma.De("Parece un proyecto: contiene ") + x.Name;
                     var s = x as DirectoryInfo;
                     if (s != null) { Revisar(s, limite, v); continue; }
                     var f = (FileInfo)x;
                     v.Total += f.Length;
-                    if (Reciente(f, limite)) { if (v.Motivo == null) v.Motivo = "Se ha usado hace poco"; continue; }
+                    if (Reciente(f, limite)) { if (v.Motivo == null) v.Motivo = Idioma.De("Se ha usado hace poco"); continue; }
                     v.Viejo += f.Length;
-                    if (v.Motivo == null && DeTrabajo.Contains(f.Extension)) v.Motivo = "Contiene archivos " + f.Extension.ToLowerInvariant();
+                    if (v.Motivo == null && DeTrabajo.Contains(f.Extension)) v.Motivo = Idioma.De("Contiene archivos ") + f.Extension.ToLowerInvariant();
                     if (Binarios.Contains(f.Extension)) v.Binarios = true;
                     else if (Sueltos.Contains(f.Extension)) v.Suelto = f.Extension.ToLowerInvariant();
                     if (Imagenes.Contains(f.Extension)) { v.Imagenes++; v.PesoImagenes += f.Length; }
                 }
             }
-            catch (IOException) { if (v.Motivo == null) v.Motivo = "No se pudo revisar entera"; }
-            catch (UnauthorizedAccessException) { if (v.Motivo == null) v.Motivo = "No se pudo revisar entera"; }
+            catch (IOException) { if (v.Motivo == null) v.Motivo = Idioma.De("No se pudo revisar entera"); }
+            catch (UnauthorizedAccessException) { if (v.Motivo == null) v.Motivo = Idioma.De("No se pudo revisar entera"); }
         }
 
         static long Tratar(FileInfo f, bool borrar, Action<FileInfo> ver)
@@ -557,7 +557,7 @@ namespace SinixZero
 
         public List<Archivo> Grandes(CancellationToken parar)
         {
-            Avance = "Revisando tus carpetas";
+            Avance = Idioma.De("Revisando tus carpetas");
             return Personales(100L << 20, parar).OrderByDescending(f => f.Length).Take(100)
                 .Select(f => new Archivo { Ruta = f.FullName, Bytes = f.Length, Fecha = f.LastWriteTime }).ToList();
         }
@@ -565,7 +565,7 @@ namespace SinixZero
         /// <summary>Compara tamaño, comienzo y contenido completo: solo son duplicados los archivos idénticos.</summary>
         public List<Archivo> Duplicados(long minimo, CancellationToken parar)
         {
-            Avance = "Buscando archivos del mismo tamaño";
+            Avance = Idioma.De("Buscando archivos del mismo tamaño");
             var grupos = Personales(minimo, parar).GroupBy(f => f.Length).Where(g => g.Count() > 1).OrderByDescending(g => g.Key * (g.Count() - 1)).ToList();
             var iguales = new List<FileInfo[]>();
             int hechos = 0;
@@ -578,7 +578,7 @@ namespace SinixZero
                         var copias = g.GroupBy(f => Identidad(f)).Select(x => x.First()).OrderBy(f => f.CreationTimeUtc).ToArray();
                         if (copias.Length > 1) lock (iguales) iguales.Add(copias);
                     }
-                Avance = "Comparados " + Interlocked.Increment(ref hechos) + " de " + grupos.Count + " grupos";
+                Avance = Idioma.De("Comparados ") + Interlocked.Increment(ref hechos) + Idioma.De(" de ") + grupos.Count + Idioma.De(" grupos");
             });
             // Se muestran los 150 grupos que más espacio pueden liberar.
             var r = new List<Archivo>();
@@ -586,7 +586,7 @@ namespace SinixZero
             foreach (var g in iguales.OrderByDescending(g => g[0].Length * (g.Length - 1)).Take(150))
             {
                 // Espacios invisibles: distinguen dos grupos que se llamen igual.
-                string grupo = g.Length + " copias de " + g[0].Name + ", " + Residuo.Texto(g[0].Length) + " cada una" + new string('\u200B', numero++);
+                string grupo = g.Length + Idioma.De(" copias de ") + g[0].Name + ", " + Residuo.Texto(g[0].Length) + Idioma.De(" cada una") + new string('\u200B', numero++);
                 r.AddRange(g.Select(f => new Archivo { Ruta = f.FullName, Bytes = f.Length, Fecha = f.LastWriteTime, Grupo = grupo }));
             }
             return r;
@@ -664,7 +664,7 @@ namespace SinixZero
     {
         public string Nombre { get; set; }
         public string Detalle { get; set; }
-        public string Tamano { get { return Bytes > 0 ? Residuo.Texto(Bytes) : "Sin datos"; } }
+        public string Tamano { get { return Bytes > 0 ? Residuo.Texto(Bytes) : Idioma.De("Sin datos"); } }
         public long Bytes;
         public string Orden;
         public string Ruta { get; set; }

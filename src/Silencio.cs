@@ -16,7 +16,10 @@ namespace SinixZero
     /// </summary>
     public static class Silencio
     {
-        public const string Argumento = "--aplicar";
+        public const string Argumento = "--aplicar", EnIngles = "--apply";
+        static readonly Dictionary<string, string> Traducidas = new Dictionary<string, string>
+        { { EnIngles, Argumento }, { "--risk", "--riesgo" }, { "--no-restore-point", "--sin-punto" }, { "--output", "--resultado" }, { "recommended", "recomendado" }, { "safe", "seguro" }, { "moderate", "moderado" }, { "unsafe", "inseguro" } };
+
         public const int Bien = 0, ConFallos = 1, MalPedido = 2, SinPermiso = 3, SinPunto = 4;
 
         public class Plan
@@ -29,15 +32,15 @@ namespace SinixZero
         public static Plan Elegir(List<Ajuste> catalogo, IList<string> ids, Riesgo tope, Motor motor, Equipo equipo, bool vanguard)
         {
             var p = new Plan();
-            if (ids != null) foreach (var x in ids.Where(x => !catalogo.Any(a => a.Id == x))) p.Notas.Add("Desconocido: " + x);
+            if (ids != null) foreach (var x in ids.Where(x => !catalogo.Any(a => a.Id == x))) p.Notas.Add(Idioma.De("Desconocido: ") + x);
             foreach (var a in catalogo)
             {
                 if (ids != null ? !ids.Contains(a.Id) : !a.Recomendado || a.QuitaApps || equipo.Motivo(a) != null) continue;
-                if (a.Riesgo > tope) { p.Notas.Add("Saltado, es " + a.Riesgo + ": " + a.Titulo); continue; }
-                if (vanguard && a.Vanguard) { p.Notas.Add("Saltado, Vanguard lo necesita: " + a.Titulo); continue; }
+                if (a.Riesgo > tope) { p.Notas.Add(Idioma.De("Saltado, es ") + Idioma.De(a.Riesgo.ToString()).ToLowerInvariant() + ": " + a.Titulo); continue; }
+                if (vanguard && a.Vanguard) { p.Notas.Add(Idioma.De("Saltado, Vanguard lo necesita: ") + a.Titulo); continue; }
                 var e = motor.EstadoDe(a);
-                if (e == Estado.Aplicado) p.Notas.Add("Ya estaba: " + a.Titulo);
-                else if (e == Estado.NoDisponible) p.Notas.Add("No existe en este equipo: " + a.Titulo);
+                if (e == Estado.Aplicado) p.Notas.Add(Idioma.De("Ya estaba: ") + a.Titulo);
+                else if (e == Estado.NoDisponible) p.Notas.Add(Idioma.De("No existe en este equipo: ") + a.Titulo);
                 else p.Aplicar.Add(a);
             }
             return p;
@@ -48,7 +51,7 @@ namespace SinixZero
         {
             var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
             object l;
-            if (d == null || !d.TryGetValue("ajustes", out l) || !(l is System.Collections.ArrayList)) throw new InvalidDataException("El archivo no es una selección de SinixZero.");
+            if (d == null || !d.TryGetValue("ajustes", out l) || !(l is System.Collections.ArrayList)) throw new InvalidDataException(Idioma.De("El archivo no es una selección de SinixZero."));
             return ((System.Collections.ArrayList)l).Cast<object>().Select(Convert.ToString).ToList();
         }
 
@@ -61,6 +64,8 @@ namespace SinixZero
 
         public static int Ejecutar(string[] args)
         {
+            string es;
+            args = args.Select(x => Traducidas.TryGetValue(x.ToLowerInvariant(), out es) ? es : x).ToArray();
             var t = new StringBuilder();
             string salida = null;
             int codigo;
@@ -71,11 +76,12 @@ namespace SinixZero
                 for (int i = 0; i < args.Length; i++)
                 {
                     if (args[i] == "--sin-punto") { punto = false; continue; }
-                    if (i + 1 == args.Length || args[i + 1].StartsWith("--")) throw new ArgumentException("Falta un valor o no se entiende: " + args[i]);
-                    if (args[i] == Argumento) que = args[++i];
+                    if (i + 1 == args.Length || args[i + 1].StartsWith("--")) throw new ArgumentException(Idioma.De("Falta un valor o no se entiende: ") + args[i]);
+                    if (args[i] == "--idioma") i++;     // ya lo miró Idioma
+                    else if (args[i] == Argumento) que = args[++i];
                     else if (args[i] == "--riesgo") riesgo = args[++i];
                     else if (args[i] == "--resultado") salida = args[++i];
-                    else throw new ArgumentException("No se entiende: " + args[i]);
+                    else throw new ArgumentException(Idioma.De("No se entiende: ") + args[i]);
                 }
                 codigo = Hacer(que, riesgo, punto, t);
             }
@@ -97,12 +103,12 @@ namespace SinixZero
         static int Hacer(string que, string riesgo, bool punto, StringBuilder t)
         {
             var tope = Tope(riesgo);
-            if (tope == null) throw new ArgumentException("El riesgo puede ser seguro, moderado o inseguro.");
+            if (tope == null) throw new ArgumentException(Idioma.De("El riesgo puede ser seguro, moderado o inseguro."));
             int compilacion;
             int.TryParse(Convert.ToString(Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuild", "0")), out compilacion);
-            if (compilacion < 22000) throw new ArgumentException("SinixZero solo funciona en Windows 11.");
+            if (compilacion < 22000) throw new ArgumentException(Idioma.De("SinixZero solo funciona en Windows 11."));
             var ids = que.Equals("recomendado", StringComparison.OrdinalIgnoreCase) ? null : Leer(File.ReadAllText(que, Encoding.UTF8));
-            if (!SistemaWindows.EsAdministrador()) { t.AppendLine("Ábrelo como administrador."); return SinPermiso; }
+            if (!SistemaWindows.EsAdministrador()) { t.AppendLine(Idioma.De("Ábrelo como administrador.")); return SinPermiso; }
 
             string sid = SistemaWindows.SidDelEscritorio();
             var sistema = new SistemaWindows(sid);
@@ -114,7 +120,7 @@ namespace SinixZero
                 bool hecho;
                 try { hecho = SistemaWindows.CrearPuntoRestauracion(); }
                 catch (Exception) { hecho = false; }
-                if (!hecho) { t.AppendLine("No se pudo crear el punto de restauración y no se ha cambiado nada. Para seguir sin él, añade --sin-punto."); return SinPunto; }
+                if (!hecho) { t.AppendLine(Idioma.De("No se pudo crear el punto de restauración y no se ha cambiado nada. Para seguir sin él, añade --sin-punto.")); return SinPunto; }
             }
             var memoria = new Memoria(sid);
             int fallos = 0;
@@ -122,11 +128,11 @@ namespace SinixZero
             {
                 var e = motor.Aplicar(a);
                 if (e.Count == 0) memoria.Ver(a.Id, DateTime.Now); else fallos++;
-                t.AppendLine((e.Count == 0 ? "Aplicado: " : "Falló: ") + a.Titulo);
+                t.AppendLine((e.Count == 0 ? Idioma.De("Aplicado: ") : Idioma.De("Falló: ")) + a.Titulo);
                 foreach (var x in e) t.AppendLine("    " + x.Replace("\n", " "));
             }
             SistemaWindows.AvisarAspecto();
-            t.AppendLine("Aplicados " + (plan.Aplicar.Count - fallos) + ", fallidos " + fallos + ". Reinicia para que todo surta efecto.");
+            t.AppendLine(Idioma.De("Aplicados ") + (plan.Aplicar.Count - fallos) + Idioma.De(", fallidos ") + fallos + Idioma.De(". Reinicia para que todo surta efecto."));
             return fallos == 0 ? Bien : ConFallos;
         }
     }

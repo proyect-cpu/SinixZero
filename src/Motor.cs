@@ -28,10 +28,10 @@ namespace SinixZero
         {
             switch (Tipo)
             {
-                case TipoCambio.Registro: return "Registro: " + Objetivo + "\\" + (Valor == "" ? "(Predeterminado)" : Valor) + " = " + ("".Equals(Dato) ? "(vacío)" : Dato);
-                case TipoCambio.Servicio: return "Servicio: " + Objetivo + " → " + Dato;
-                case TipoCambio.Tarea: return "Tarea programada: " + Objetivo + " → deshabilitada";
-                default: return "App: desinstalar " + Objetivo + " para tu usuario";
+                case TipoCambio.Registro: return Idioma.De("Registro: ") + Objetivo + "\\" + (Valor == "" ? Idioma.De("(Predeterminado)") : Valor) + " = " + ("".Equals(Dato) ? Idioma.De("(vacío)") : Dato);
+                case TipoCambio.Servicio: return Idioma.De("Servicio: ") + Objetivo + " → " + Dato;
+                case TipoCambio.Tarea: return Idioma.De("Tarea programada: ") + Objetivo + Idioma.De(" → deshabilitada");
+                default: return Idioma.De("App: desinstalar ") + Objetivo + Idioma.De(" para tu usuario");
             }
         }
     }
@@ -67,9 +67,9 @@ namespace SinixZero
                 {
                     Id = (string)d["id"],
                     Categoria = (string)d["categoria"],
-                    Titulo = (string)d["titulo"],
-                    Descripcion = (string)d["descripcion"],
-                    Efecto = (string)d["efecto"],
+                    Titulo = Idioma.De((string)d["titulo"]),
+                    Descripcion = Idioma.De((string)d["descripcion"]),
+                    Efecto = Idioma.De((string)d["efecto"]),
                     Reinicio = (string)d["reinicio"],
                     Fuente = d.ContainsKey("fuente") ? (string)d["fuente"] : null,
                     Si = d.ContainsKey("si") ? (string)d["si"] : null,
@@ -97,7 +97,7 @@ namespace SinixZero
                     else if (c.ContainsKey("app"))
                         a.Cambios.Add(new Cambio { Tipo = TipoCambio.App, Objetivo = (string)c["app"] });
                     else
-                        throw new InvalidDataException("Cambio desconocido en " + a.Id);
+                        throw new InvalidDataException(Idioma.De("Cambio desconocido en ") + a.Id);
                 }
                 lista.Add(a);
             }
@@ -165,8 +165,8 @@ namespace SinixZero
         {
             Dictionary<string, List<Original>> d;
             try { d = new JavaScriptSerializer().Deserialize<Dictionary<string, List<Original>>>(File.ReadAllText(archivo, Encoding.UTF8)); }
-            catch (Exception e) { throw new InvalidDataException("La copia de tus valores originales está dañada: " + archivo, e); }
-            if (d == null) throw new InvalidDataException("La copia de tus valores originales está vacía: " + archivo);
+            catch (Exception e) { throw new InvalidDataException(Idioma.De("La copia de tus valores originales está dañada: ") + archivo, e); }
+            if (d == null) throw new InvalidDataException(Idioma.De("La copia de tus valores originales está vacía: ") + archivo);
             return d;
         }
 
@@ -326,8 +326,8 @@ namespace SinixZero
             var l = new List<string>();
             foreach (var c in a.Cambios.Where(c => Cumple(c) == false))
             {
-                if (c.Tipo == TipoCambio.App) { l.Add("La app volvió a instalarse: " + c.Objetivo); continue; }
-                l.Add(c.Describir() + "\n   Ahora: " + Decir(c, LeerOriginal(c), "borrado"));
+                if (c.Tipo == TipoCambio.App) { l.Add(Idioma.De("La app volvió a instalarse: ") + c.Objetivo); continue; }
+                l.Add(c.Describir() + Idioma.De("\n   Ahora: ") + Decir(c, LeerOriginal(c), "borrado"));
             }
             return l;
         }
@@ -337,7 +337,7 @@ namespace SinixZero
             if (!o.Existia || o.Dato == null) return nada;
             if (c.Tipo == TipoCambio.Tarea) return Convert.ToBoolean(o.Dato) ? "activada" : "deshabilitada";
             string t = Convert.ToString(o.Dato).Replace("\0", ", ");
-            return t == "" ? "(vacío)" : t + (c.Dato is int && o.Clase != null && o.Clase != "DWord" ? " (guardado como " + o.Clase + ")" : "");
+            return t == "" ? Idioma.De("(vacío)") : t + (c.Dato is int && o.Clase != null && o.Clase != "DWord" ? Idioma.De(" (guardado como ") + o.Clase + ")" : "");
         }
 
         /// <summary>Cada valor que cambió SinixZero, como estaba y como está. Solo los que se pueden deshacer.</summary>
@@ -345,9 +345,9 @@ namespace SinixZero
         {
             return Guardados(a).Select(p => new Huella
             {
-                Que = p.Key.Tipo == TipoCambio.Registro ? p.Key.Objetivo + "\\" + (p.Key.Valor == "" ? "(Predeterminado)" : p.Key.Valor) : (p.Key.Tipo == TipoCambio.Servicio ? "Servicio " : "Tarea ") + p.Key.Objetivo,
-                Antes = Decir(p.Key, p.Value, "no existía"),
-                Ahora = Decir(p.Key, LeerOriginal(p.Key), "no existe")
+                Que = p.Key.Tipo == TipoCambio.Registro ? p.Key.Objetivo + "\\" + (p.Key.Valor == "" ? Idioma.De("(Predeterminado)") : p.Key.Valor) : (p.Key.Tipo == TipoCambio.Servicio ? Idioma.De("Servicio ") : Idioma.De("Tarea ")) + p.Key.Objetivo,
+                Antes = Decir(p.Key, p.Value, Idioma.De("no existía")),
+                Ahora = Decir(p.Key, LeerOriginal(p.Key), Idioma.De("no existe"))
             }).ToList();
         }
 
@@ -399,11 +399,11 @@ namespace SinixZero
                         case TipoCambio.Tarea: sistema.CambiarTarea(c.Objetivo, false); break;
                         case TipoCambio.App: sistema.QuitarApp(c.Objetivo); break;
                     }
-                    if (Cumple(c) == false) throw new InvalidOperationException("Windows no aceptó el cambio.");
+                    if (Cumple(c) == false) throw new InvalidOperationException(Idioma.De("Windows no aceptó el cambio."));
                 }
                 catch (Exception e)
                 {
-                    errores.Add(c.Describir() + "\n" + (e is UnauthorizedAccessException ? "Windows protege este valor y no deja que otros programas lo cambien. No se ha cambiado nada en él." : e.Message));
+                    errores.Add(c.Describir() + "\n" + (e is UnauthorizedAccessException ? Idioma.De("Windows protege este valor y no deja que otros programas lo cambien. No se ha cambiado nada en él.") : e.Message));
                     try
                     {
                         if (nuevo != null && Cumple(c) == false)
@@ -517,7 +517,7 @@ namespace SinixZero
             }
         }
 
-        void Permiso(string x) { if (Bloqueados.Contains(x)) throw new UnauthorizedAccessException("Acceso denegado."); }
+        void Permiso(string x) { if (Bloqueados.Contains(x)) throw new UnauthorizedAccessException(Idioma.De("Acceso denegado.")); }
         public string Resolver(string clave) { return clave; }
         public ValorRegistro LeerRegistro(string k, string v) { ValorRegistro r; return Registro.TryGetValue(k + "|" + v, out r) ? r : null; }
         public void EscribirRegistro(string k, string v, ValorRegistro d) { Permiso(v); Registro[k + "|" + v] = d; }

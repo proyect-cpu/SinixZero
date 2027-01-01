@@ -100,8 +100,8 @@ namespace SinixZero
         public DateTime Fecha;
         public int Resultado, Error, Fallos;
         public bool Bien { get { return Resultado == 2 || Resultado == 3; } }
-        public string RiesgoTexto { get { return Bien ? "Instalada" : "Falló"; } }
-        public string Cuando { get { return Fecha.ToString("d MMM yyyy, HH:mm", new CultureInfo("es-ES")) + (Bien && Fallos > 0 ? ". Falló antes " + (Fallos == 1 ? "una vez" : Fallos + " veces") : ""); } }
+        public string RiesgoTexto { get { return Bien ? Idioma.De("Instalada") : Idioma.De("Falló"); } }
+        public string Cuando { get { return Fecha.ToString(Idioma.De("d MMM yyyy, HH:mm"), Idioma.Cultura) + (Bien && Fallos > 0 ? Idioma.De(". Falló antes ") + (Fallos == 1 ? Idioma.De("una vez") : Fallos + Idioma.De(" veces")) : ""); } }
         public string Motivo { get { return Bien ? null : WindowsUpdate.Explicar(Error); } }
         public bool TieneMotivo { get { return !Bien; } }
     }
@@ -159,13 +159,13 @@ namespace SinixZero
             string codigo = "0x" + error.ToString("X8");
             switch (codigo)
             {
-                case "0x80240034": return "No se pudo descargar. Windows suele reintentarlo solo. " + codigo;
-                case "0x80240016": return "Había otra instalación en marcha. " + codigo;
-                case "0x80070070": return "Falta espacio en el disco. Prueba la sección Limpieza. " + codigo;
+                case "0x80240034": return Idioma.De("No se pudo descargar. Windows suele reintentarlo solo. ") + codigo;
+                case "0x80240016": return Idioma.De("Había otra instalación en marcha. ") + codigo;
+                case "0x80070070": return Idioma.De("Falta espacio en el disco. Prueba la sección Limpieza. ") + codigo;
                 case "0x80073712":
-                case "0x800F081F": return "Hay archivos de Windows dañados. Prueba la sección Reparar. " + codigo;
-                case "0x800F0922": return "Falló la conexión o falta sitio en la partición de arranque. " + codigo;
-                default: return "Código " + codigo;
+                case "0x800F081F": return Idioma.De("Hay archivos de Windows dañados. Prueba la sección Reparar. ") + codigo;
+                case "0x800F0922": return Idioma.De("Falló la conexión o falta sitio en la partición de arranque. ") + codigo;
+                default: return Idioma.De("Código ") + codigo;
             }
         }
     }
@@ -212,14 +212,14 @@ namespace SinixZero
             }
             catch (DllNotFoundException) { }
             object s = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled", null);
-            const string bios = "Se activa en la BIOS de tu placa.";
+            string bios = Idioma.De("Se activa en la BIOS de tu placa.");
             return new List<Requisito>
             {
                 new Requisito { Nombre = "TPM 2.0", Bien = tpm, Ayuda = bios },
-                new Requisito { Nombre = "Arranque seguro (Secure Boot)", Bien = s == null ? (bool?)null : 1.Equals(s), Ayuda = bios },
-                new Requisito { Nombre = "Integridad de memoria (HVCI)", Bien = hvci, Ayuda = "Se activa en Seguridad de Windows, Aislamiento del núcleo." },
-                new Requisito { Nombre = "Seguridad basada en virtualización (VBS)", Bien = vbs, Ayuda = "Se activa junto con la integridad de memoria." },
-                new Requisito { Nombre = "Protección de memoria IOMMU", Bien = iommu, Ayuda = bios + " Suele llamarse VT-d o AMD-Vi." }
+                new Requisito { Nombre = Idioma.De("Arranque seguro (Secure Boot)"), Bien = s == null ? (bool?)null : 1.Equals(s), Ayuda = bios },
+                new Requisito { Nombre = Idioma.De("Integridad de memoria (HVCI)"), Bien = hvci, Ayuda = Idioma.De("Se activa en Seguridad de Windows, Aislamiento del núcleo.") },
+                new Requisito { Nombre = Idioma.De("Seguridad basada en virtualización (VBS)"), Bien = vbs, Ayuda = Idioma.De("Se activa junto con la integridad de memoria.") },
+                new Requisito { Nombre = Idioma.De("Protección de memoria IOMMU"), Bien = iommu, Ayuda = bios + " Suele llamarse VT-d o AMD-Vi." }
             };
         }
 

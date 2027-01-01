@@ -145,11 +145,11 @@ namespace SinixZero
                 long b;
                 if (t.Length == 3 && DateTime.TryParseExact(t[0], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) && long.TryParse(t[1], out b)) l.Add(Tuple.Create(d, b, t[2]));
             }
-            if (l.Count == 0) return "Aún no se ha liberado nada.";
+            if (l.Count == 0) return Idioma.De("Aún no se ha liberado nada.");
             var hoy = l.Where(x => x.Item1.Date == ahora.Date).ToList();
-            string cabeza = hoy.Count == 0 ? "Hoy, ninguna." : "Hoy, " + (hoy.Count == 1 ? "1 vez" : hoy.Count + " veces") + ". La mayor, de " + Residuo.Texto(hoy.Max(x => x.Item2)) + ".";
+            string cabeza = hoy.Count == 0 ? Idioma.De("Hoy, ninguna.") : Idioma.De("Hoy, ") + (hoy.Count == 1 ? Idioma.De("1 vez") : hoy.Count + Idioma.De(" veces")) + Idioma.De(". La mayor, de ") + Residuo.Texto(hoy.Max(x => x.Item2)) + ".";
             foreach (var x in l.AsEnumerable().Reverse().Take(3))
-                cabeza += "\n" + (x.Item1.Date == ahora.Date ? "" : x.Item1.ToString("d MMM, ")) + x.Item1.ToString("HH:mm") + "  " + Residuo.Texto(x.Item2) + ", " + x.Item3;
+                cabeza += "\n" + (x.Item1.Date == ahora.Date ? "" : x.Item1.ToString(Idioma.De("d MMM, "))) + x.Item1.ToString("HH:mm") + "  " + Residuo.Texto(x.Item2) + ", " + Idioma.De(x.Item3);
             return cabeza;
         }
     }
@@ -174,7 +174,7 @@ namespace SinixZero
         public bool Excluido { get { return excluido; } set { if (excluido == value) return; excluido = value; if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(null)); } }
         public bool PuedeSoltar { get { return !Protegido && !Excluido; } }
         public bool PuedeExcluir { get { return !Protegido; } }
-        public string TextoExcluir { get { return Excluido ? "Volver a incluir" : "No tocar"; } }
+        public string TextoExcluir { get { return Excluido ? Idioma.De("Volver a incluir") : Idioma.De("No tocar"); } }
         public bool PuedeCerrar { get { return !Protegido && ConVentana; } }
         public long Bytes, Reservado, Procesador;
         /// <summary>RAM que la gráfica integrada guarda para este programa. Windows no la cuenta en Bytes.</summary>
@@ -290,7 +290,7 @@ namespace SinixZero
             var l = Quietos(g, Trabajo(antes), ReposoSiLoPides).Where(p => EsServicioAjeno(ruta(p.Key), windows)).ToList();
             long suma = l.Sum(p => p.Value.Bytes);
             if (suma < MinimoASoltar) return null;
-            return new GrupoRam { Clave = Servicios, Nombre = "Servicios de otros programas", Bytes = suma, Procesos = l.Select(p => p.Key).ToList(), Detalle = l.ToDictionary(p => p.Key, p => p.Value) };
+            return new GrupoRam { Clave = Servicios, Nombre = Idioma.De("Servicios de otros programas"), Bytes = suma, Procesos = l.Select(p => p.Key).ToList(), Detalle = l.ToDictionary(p => p.Key, p => p.Value) };
         }
 
         /// <summary>Si toca liberar sin que lo pidas: poca memoria y sin haberlo hecho hace poco.</summary>
@@ -318,10 +318,10 @@ namespace SinixZero
 
         public static string Consejo(FotoRam f)
         {
-            if (f.Comprometida > f.Total * 1.3) return "Tus programas piden más memoria de la que tienes y Windows usa el disco para compensar. Cerrar alguno ayuda más que liberar.";
-            if (f.ParteLibre < 0.10) return "Queda poca. Suelta lo que está en reposo o cierra algún programa.";
-            if (f.ParteLibre < 0.25) return "Vas algo justo. Liberar puede ayudar antes de abrir un juego.";
-            return "Tienes de sobra. Ahora mismo liberar no hará que el equipo vaya más rápido.";
+            if (f.Comprometida > f.Total * 1.3) return Idioma.De("Tus programas piden más memoria de la que tienes y Windows usa el disco para compensar. Cerrar alguno ayuda más que liberar.");
+            if (f.ParteLibre < 0.10) return Idioma.De("Queda poca. Suelta lo que está en reposo o cierra algún programa.");
+            if (f.ParteLibre < 0.25) return Idioma.De("Vas algo justo. Liberar puede ayudar antes de abrir un juego.");
+            return Idioma.De("Tienes de sobra. Ahora mismo liberar no hará que el equipo vaya más rápido.");
         }
 
         // ---- Lectura ----
@@ -360,7 +360,7 @@ namespace SinixZero
             return v.Valor;
         }
 
-        static void Pdh(uint r) { if (r != 0) throw new InvalidOperationException("Windows no deja leer el estado de la memoria (0x" + r.ToString("X8") + ")."); }
+        static void Pdh(uint r) { if (r != 0) throw new InvalidOperationException(Idioma.De("Windows no deja leer el estado de la memoria (0x") + r.ToString("X8") + ")."); }
 
         /// <summary>Todos los programas de tu sesión, y los servicios juntos en una fila. Es una sola llamada: no abre los procesos.</summary>
         public static List<GrupoRam> Programas()
@@ -389,7 +389,7 @@ namespace SinixZero
                     tam = Math.Max(tam * 2, hace + 65536);
                     m = Marshal.AllocHGlobal(tam);
                 }
-                if (r != 0) throw new InvalidOperationException("Windows no deja leer los programas abiertos (0x" + r.ToString("X8") + ").");
+                if (r != 0) throw new InvalidOperationException(Idioma.De("Windows no deja leer los programas abiertos (0x") + r.ToString("X8") + ").");
                 // Posiciones de SYSTEM_PROCESS_INFORMATION en 64 bits.
                 for (IntPtr p = m; ;)
                 {
@@ -403,7 +403,7 @@ namespace SinixZero
                         string clave = comprimida ? nombre : mia ? nombre : "*";
                         GrupoRam g;
                         if (!grupos.TryGetValue(clave, out g))
-                            grupos[clave] = g = new GrupoRam { Clave = clave, Nombre = comprimida ? "Memoria comprimida por Windows" : mia ? nombre : "Windows y sus servicios", Protegido = !mia || comprimida || EsProtegido(nombre) };
+                            grupos[clave] = g = new GrupoRam { Clave = clave, Nombre = comprimida ? Idioma.De("Memoria comprimida por Windows") : mia ? nombre : Idioma.De("Windows y sus servicios"), Protegido = !mia || comprimida || EsProtegido(nombre) };
                         g.Procesos.Add(pid);
                         g.Bytes += Marshal.ReadInt64(p, comprimida ? 144 : 8);
                         g.Reservado += Marshal.ReadInt64(p, 200);
@@ -547,10 +547,10 @@ namespace SinixZero
             var no = new List<string>();
             Privilegio("SeProfileSingleProcessPrivilege");
             var c = new PAGINAS_IGUALES();
-            if (NtSetSystemInformation(130, ref c, Marshal.SizeOf(typeof(PAGINAS_IGUALES))) != 0) no.Add("juntar páginas iguales");
-            if (NtSetSystemInformation(155, IntPtr.Zero, 0) != 0) no.Add("compactar el Registro");
+            if (NtSetSystemInformation(130, ref c, Marshal.SizeOf(typeof(PAGINAS_IGUALES))) != 0) no.Add(Idioma.De("juntar páginas iguales"));
+            if (NtSetSystemInformation(155, IntPtr.Zero, 0) != 0) no.Add(Idioma.De("compactar el Registro"));
             int guardar = 3;
-            if (NtSetSystemInformation(80, ref guardar, 4) != 0) no.Add("guardar los cambios pendientes");
+            if (NtSetSystemInformation(80, ref guardar, 4) != 0) no.Add(Idioma.De("guardar los cambios pendientes"));
             return no;
         }
 
@@ -561,9 +561,9 @@ namespace SinixZero
             Privilegio("SeProfileSingleProcessPrivilege");
             bool cache = SetSystemFileCacheSize(new IntPtr(-1), new IntPtr(-1), 0);
             var no = Compactar();
-            if (!cache) no.Add("reducir la caché del sistema");
+            if (!cache) no.Add(Idioma.De("reducir la caché del sistema"));
             int vaciar = 4;
-            if (NtSetSystemInformation(80, ref vaciar, 4) != 0) no.Add("vaciar la caché de archivos");
+            if (NtSetSystemInformation(80, ref vaciar, 4) != 0) no.Add(Idioma.De("vaciar la caché de archivos"));
             return no;
         }
 

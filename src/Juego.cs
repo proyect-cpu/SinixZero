@@ -160,7 +160,7 @@ namespace SinixZero
             DateTime d;
             int minutos, n;
             if (t.Length != 4 || !DateTime.TryParseExact(t[0], "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) || !int.TryParse(t[2], out minutos) || !int.TryParse(t[3], out n)) return null;
-            return "La última vez: " + t[1] + ", el " + d.ToString("d MMM 'a las' HH:mm", new CultureInfo("es-ES")) + ". " + (minutos < 1 ? "Menos de un minuto" : minutos == 1 ? "1 minuto" : minutos + " minutos") + " con " + (n == 1 ? "1 proceso frenado." : n + " procesos frenados.");
+            return Idioma.De("La última vez: ") + t[1] + Idioma.De(", el ") + d.ToString(Idioma.De("d MMM 'a las' HH:mm"), Idioma.Cultura) + ". " + (minutos < 1 ? Idioma.De("Menos de un minuto") : minutos == 1 ? Idioma.De("1 minuto") : minutos + Idioma.De(" minutos")) + Idioma.De(" con ") + (n == 1 ? Idioma.De("1 proceso frenado.") : n + Idioma.De(" procesos frenados."));
         }
 
         public static string Ultimo() { return Resumen(Registry.GetValue(Tuyo.Sitio, Ultima, null) as string); }

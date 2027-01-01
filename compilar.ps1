@@ -9,17 +9,17 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 $comun = @(
     '/nologo', '/optimize+', '/warnaserror+', '/codepage:65001',
     '/r:System.Web.Extensions.dll', '/r:System.ServiceProcess.dll', '/r:System.Management.dll', '/r:Microsoft.CSharp.dll',
-    "/resource:$src\catalogo.json,catalogo.json", "/resource:$src\limpieza.json,limpieza.json"
+    "/resource:$src\catalogo.json,catalogo.json", "/resource:$src\limpieza.json,limpieza.json", "/resource:$src\ingles.txt,ingles.txt"
 )
 
 if ($Pruebas) {
-    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Silencio.cs" "$src\Ram.cs" "$src\Juego.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
+    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Idioma.cs" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Silencio.cs" "$src\Ram.cs" "$src\Juego.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & "$dist\Pruebas.exe"
     exit $LASTEXITCODE
 }
 
-$codigo = 'Motor', 'SistemaWindows', 'Herramientas', 'Limpieza', 'Vigia', 'Informe', 'Silencio', 'Ram', 'Juego', 'Fondo', 'Visual', 'Velo', 'Icono', 'Rueda', 'PaginaMemoria', 'PaginaInicio', 'App' | ForEach-Object { "$src\$_.cs" }
+$codigo = 'Idioma', 'Motor', 'SistemaWindows', 'Herramientas', 'Limpieza', 'Vigia', 'Informe', 'Silencio', 'Ram', 'Juego', 'Fondo', 'Visual', 'Velo', 'Icono', 'Rueda', 'PaginaMemoria', 'PaginaInicio', 'App' | ForEach-Object { "$src\$_.cs" }
 $app = $comun + @('/target:winexe', "/win32manifest:$src\app.manifest", "/win32icon:$src\SinixZero.ico", "/lib:$fx\WPF",
     '/r:PresentationCore.dll', '/r:PresentationFramework.dll', '/r:WindowsBase.dll', "/r:$fx\System.Xaml.dll") + $codigo
 
@@ -31,6 +31,17 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 $xaml = [IO.File]::ReadAllText("$src\Ventana.xaml")
 [IO.File]::WriteAllText("$tmp\Ventana.xaml", $xaml)
 [IO.File]::WriteAllText("$tmp\Quieta.xaml", ($xaml -replace 'Duration="0:0:0\.\d+"', 'Duration="0:0:0"'))
+# La misma ventana en inglés: se cambian los textos antes de compilarla y así no cuesta nada al abrir.
+$en = New-Object 'Collections.Generic.Dictionary[string,string]'
+foreach ($l in [IO.File]::ReadAllLines("$src\ingles.txt")) { $i = $l.IndexOf("`t"); if ($i -gt 0) { $en[$l.Substring(0, $i)] = $l.Substring($i + 1) } }
+$traduce = [Text.RegularExpressions.MatchEvaluator] { param($m)
+    $es = [Net.WebUtility]::HtmlDecode($m.Groups[2].Value)
+    if ($en.ContainsKey($es)) { $m.Groups[1].Value + [Security.SecurityElement]::Escape($en[$es]) + $m.Groups[3].Value } else { $m.Value }
+}
+$xamlEn = [regex]::Replace($xaml, '((?:Text|Content|ToolTip|AutomationProperties\.Name|Title|Value)=")([^"{][^"]*)(")', $traduce)
+$xamlEn = [regex]::Replace($xamlEn, "(StringFormat=')([^']*)(')", $traduce)
+[IO.File]::WriteAllText("$tmp\VentanaEn.xaml", $xamlEn)
+[IO.File]::WriteAllText("$tmp\QuietaEn.xaml", ($xamlEn -replace 'Duration="0:0:0\.\d+"', 'Duration="0:0:0"'))
 Copy-Item "$src\ventana.proj" $tmp -Force
 & "$fx\MSBuild.exe" "$tmp\ventana.proj" /nologo /v:m
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
