@@ -1,5 +1,5 @@
-# Aplica todo de verdad en un Windows que se borra al terminar. Gasta minutos: solo se lanza a mano o al cambiar la prueba.
-name: Windows limpio
+# Applies, undoes and cleans everything for real on throwaway machines.
+name: Clean Windows
 on:
   workflow_dispatch:
   push:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 jobs:
-  probar:
+  real:
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - shell: powershell
-        run: ./compilar.ps1
+        run: ./build.ps1
       - shell: powershell
         run: ./pruebas/limpio.ps1 -Parte ${{ matrix.parte }}
       - uses: actions/upload-artifact@v4

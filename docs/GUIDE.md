@@ -118,12 +118,12 @@ If Vanguard is installed, tweaks that affect it are always skipped.
 You don't need to install anything. It uses the .NET Framework compiler included in Windows.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File compilar.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-`-Pruebas` runs the tests against a simulated PC. `-Botones` builds a version that opens the demo and presses every button. `-Paquete` creates the release zip.
+`-Test` runs the tests against a simulated PC. `-Buttons` builds a version that opens the demo and presses every button. `-Package` creates the release files.
 
-On GitHub, the `Windows limpio` workflow applies, undoes and cleans for real on throwaway machines.
+On GitHub, the `Clean Windows` workflow applies, undoes and cleans for real on throwaway machines.
 
 ## Contributing
 

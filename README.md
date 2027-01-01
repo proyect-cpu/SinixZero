@@ -10,11 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/proyect-cpu/SinixZero/releases">Download</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
-  <a href="NOTAS.md">Release notes</a> ·
-  <a href="README.es.md">Español</a>
+  <a href="RELEASE_NOTES.md">Release notes</a> ·
+  <a href="docs/README.es.md">Español</a>
 </p>
+
+<h3 align="center"><a href="https://github.com/proyect-cpu/SinixZero/releases/latest/download/SinixZero.exe">Download SinixZero.exe</a></h3>
+
+<p align="center"><sub>Windows 11. One file for Intel, AMD and ARM, nothing to install.</sub></p>
 
 <p align="center"><img src="docs/en/demo.webp" alt="Searching tweaks, cleaning, freeing memory and applying the recommended settings" width="860"></p>
 
@@ -22,19 +25,23 @@ Windows 11 ships with telemetry, ads in the Start menu, Copilot in several place
 
 SinixZero puts 99 of them in one window. Each one says what it changes, what you lose, and whether it is safe, moderate or unsafe. The original value is saved first, so you can put it back.
 
-It is a single 750 KB `.exe`. Nothing to install, and it speaks English and Spanish.
+It is a single 750 KB file and it speaks English and Spanish.
 
-## Try it
+## Getting started
 
-Download the zip from [Releases](https://github.com/proyect-cpu/SinixZero/releases) and extract it. To look around without touching your PC, run the demo:
+1. [Download SinixZero.exe](https://github.com/proyect-cpu/SinixZero/releases/latest/download/SinixZero.exe) and open it.
+2. The file isn't signed yet, so Windows may show a blue "Windows protected your PC" box. If you downloaded it from here, press **More info** and then **Run anyway**.
+3. Press **Take it to zero** and review the list before applying.
+
+To look around first without changing anything on your PC, run the demo from a terminal:
 
 ```powershell
 .\SinixZero.exe --demo
 ```
 
-When you want the real thing, open `SinixZero.exe`. The file is not signed, so SmartScreen will probably complain. Every release includes a SHA256, and you can [build it yourself](docs/GUIDE.md#building) with the compiler that comes with Windows.
+The [releases page](https://github.com/proyect-cpu/SinixZero/releases) also has a zip with the license and notes, and the SHA256 of each file. If you'd rather not trust a download, you can [build it yourself](docs/GUIDE.md#building) with the compiler that comes with Windows.
 
-It is still a beta, tested on very few machines. The [release notes](NOTAS.md) list what has been tested and what hasn't.
+It is still a beta, tested on very few machines. The [release notes](RELEASE_NOTES.md) list what has been tested and what hasn't.
 
 ## What's in it
 

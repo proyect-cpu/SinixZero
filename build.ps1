@@ -1,5 +1,5 @@
 # Compila SinixZero con el compilador que ya trae Windows. No descarga nada.
-param([switch]$Pruebas, [switch]$Paquete, [switch]$Botones)
+param([Alias('Test')][switch]$Pruebas, [Alias('Package')][switch]$Paquete, [Alias('Buttons')][switch]$Botones)
 $ErrorActionPreference = 'Stop'
 $fx = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $dist = Join-Path $PSScriptRoot 'dist'
@@ -60,9 +60,10 @@ if ($Paquete) {
     # El .zip que se sube como versión, con su huella para comprobarlo.
     $version = [Diagnostics.FileVersionInfo]::GetVersionInfo("$dist\SinixZero.exe").ProductVersion
     $zip = "$dist\SinixZero-$version.zip"
-    Compress-Archive -Path "$dist\SinixZero.exe", "$PSScriptRoot\NOTAS.md", "$PSScriptRoot\LICENSE" -DestinationPath $zip -Force
-    $huella = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-    [IO.File]::WriteAllText("$zip.sha256", "$huella  $(Split-Path $zip -Leaf)`n")
+    Compress-Archive -Path "$dist\SinixZero.exe", "$PSScriptRoot\RELEASE_NOTES.md", "$PSScriptRoot\LICENSE" -DestinationPath $zip -Force
+    # El .exe suelto es lo que baja casi todo el mundo; el .zip lleva además las notas y la licencia.
+    $huellas = "$dist\SinixZero.exe", $zip | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $(Split-Path $_ -Leaf)" }
+    [IO.File]::WriteAllText("$dist\SHA256SUMS.txt", ($huellas -join "`n") + "`n")
     Write-Output "Paquete: $zip"
-    Write-Output "SHA256: $huella"
+    Write-Output $huellas
 }

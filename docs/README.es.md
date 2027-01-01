@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.png" width="84" alt="">
+  <img src="logo.png" width="84" alt="">
 </p>
 
 <h1 align="center">SinixZero</h1>
@@ -10,29 +10,36 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/proyect-cpu/SinixZero/releases">Descargar</a> ·
-  <a href="docs/GUIA.md">Guía</a> ·
+  <a href="GUIA.md">Guía</a> ·
   <a href="NOTAS.md">Notas de la versión</a> ·
-  <a href="README.md">English</a>
+  <a href="../README.md">English</a>
 </p>
 
-<p align="center"><img src="docs/es/demo.webp" alt="Buscar ajustes, limpiar, liberar memoria y aplicar lo recomendado" width="860"></p>
+<h3 align="center"><a href="https://github.com/proyect-cpu/SinixZero/releases/latest/download/SinixZero.exe">Descargar SinixZero.exe</a></h3>
+
+<p align="center"><sub>Windows 11. Un solo archivo para Intel, AMD y ARM, sin instalar nada.</sub></p>
+
+<p align="center"><img src="es/demo.webp" alt="Buscar ajustes, limpiar, liberar memoria y aplicar lo recomendado" width="860"></p>
 
 Windows 11 viene con telemetría, anuncios en el menú Inicio, Copilot en varios sitios y unos cuantos servicios que casi nadie usa. Casi todo se puede apagar, pero los interruptores están repartidos entre Configuración, el Registro y las directivas.
 
 SinixZero reúne 99 en una ventana. Cada uno dice qué cambia, qué pierdes y si es seguro, moderado o inseguro. Antes guarda el valor original, así que puedes volver atrás.
 
-Es un solo `.exe` de 750 KB. No se instala, y está en español y en inglés.
+Es un solo archivo de 750 KB, en español y en inglés.
 
-## Pruébalo
+## Cómo empezar
 
-Descarga el zip de [Releases](https://github.com/proyect-cpu/SinixZero/releases) y descomprímelo. Para curiosear sin tocar tu equipo, abre la demo:
+1. [Descarga SinixZero.exe](https://github.com/proyect-cpu/SinixZero/releases/latest/download/SinixZero.exe) y ábrelo.
+2. Todavía no está firmado, así que Windows puede enseñar un aviso azul: «Windows protegió su PC». Si lo bajaste de aquí, pulsa **Más información** y después **Ejecutar de todas formas**.
+3. Pulsa **Dejarlo en cero** y revisa la lista antes de aplicar.
+
+Para curiosear antes sin cambiar nada en tu equipo, abre la demo desde una terminal:
 
 ```powershell
 .\SinixZero.exe --demo
 ```
 
-Cuando quieras usarlo de verdad, abre `SinixZero.exe`. El archivo no está firmado, así que SmartScreen seguramente proteste. Cada versión lleva su SHA256, y puedes [compilarlo tú](docs/GUIA.md#compilar) con el compilador que trae Windows.
+En la [página de versiones](https://github.com/proyect-cpu/SinixZero/releases) hay también un zip con la licencia y las notas, y el SHA256 de cada archivo. Si no te fías de una descarga, puedes [compilarlo tú](GUIA.md#compilar) con el compilador que trae Windows.
 
 Sigue siendo una beta probada en muy pocos equipos. Las [notas de la versión](NOTAS.md) dicen qué se ha probado y qué no.
 
@@ -40,7 +47,7 @@ Sigue siendo una beta probada en muy pocos equipos. Las [notas de la versión](N
 
 ### Ajustes
 
-![La lista de ajustes, cada uno con su nivel de riesgo](docs/es/tweaks.webp)
+![La lista de ajustes, cada uno con su nivel de riesgo](es/tweaks.webp)
 
 Telemetría, Copilot y otras funciones de IA, Edge, anuncios, rendimiento, juegos, servicios, apps incluidas y algunas preferencias. Puedes buscar, filtrar por riesgo o dejar que marque lo que conviene en tu equipo. «Ver qué cambia» enseña los valores exactos del Registro antes de aplicar nada.
 
@@ -48,13 +55,13 @@ Después de una actualización de Windows, comprueba si tus ajustes siguen en su
 
 ### Limpieza
 
-![Resultado de la limpieza por navegadores, Windows, programas y juegos](docs/es/cleanup.webp)
+![Resultado de la limpieza por navegadores, Windows, programas y juegos](es/cleanup.webp)
 
 Archivos temporales, cachés de navegadores, lanzadores de juegos, controladores viejos y registros. También encuentra programas que no tiene en su lista, porque todo lo que usa Chromium o Firefox por dentro guarda su caché igual. Las cookies y el historial nunca vienen marcados. Hay pestañas para archivos grandes, duplicados y programas instalados.
 
 ### Memoria
 
-![Uso de memoria y los programas que más ocupan](docs/es/memory.webp)
+![Uso de memoria y los programas que más ocupan](es/memory.webp)
 
 Pide a los programas en reposo que suelten la memoria que no usan, y deja en paz el que tienes delante. A los diez segundos vuelve a medir y te dice cuánto queda de lo ganado. Si te sobra RAM, también te lo dice.
 
@@ -77,7 +84,7 @@ Hay dos cosas que no se deshacen desde la app: los archivos que borras con la li
 
 Con la ventana abierta y quieta ocupa entre 8 y 17 MB en el Administrador de tareas. Sube hasta unos 73 MB mientras recorres las páginas y vuelve a bajar cuando paras. El segundo plano, que es opcional, reserva unos 17 MB.
 
-En la [guía](docs/GUIA.md#cuánto-gasta) hay más cifras y cómo se midieron.
+En la [guía](GUIA.md#cuánto-gasta) hay más cifras y cómo se midieron.
 
 ## Para varios equipos
 
@@ -85,10 +92,10 @@ En la [guía](docs/GUIA.md#cuánto-gasta) hay más cifras y cómo se midieron.
 Start-Process .\SinixZero.exe '--aplicar recomendado --resultado resultado.txt' -Wait
 ```
 
-Ábrelo como administrador. Solo aplica ajustes seguros, salvo que pidas más. Aquí están [todas las opciones](docs/GUIA.md#sin-ventana).
+Ábrelo como administrador. Solo aplica ajustes seguros, salvo que pidas más. Aquí están [todas las opciones](GUIA.md#sin-ventana).
 
 ## Cuéntame
 
 Fallos, ideas y traducciones raras, en [Issues](https://github.com/proyect-cpu/SinixZero/issues).
 
-Hecho por [sinixmo](https://github.com/proyect-cpu), con [licencia MIT](LICENSE).
+Hecho por [sinixmo](https://github.com/proyect-cpu), con [licencia MIT](../LICENSE).

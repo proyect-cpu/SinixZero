@@ -1,4 +1,4 @@
-<!-- Convierte Ventana.xaml en su forma compilada con las herramientas que trae Windows. Lo usa compilar.ps1. -->
+<!-- Convierte Ventana.xaml en su forma compilada con las herramientas que trae Windows. Lo usa build.ps1. -->
 <Project DefaultTargets="Baml" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <UsingTask TaskName="Microsoft.Build.Tasks.Windows.MarkupCompilePass1" AssemblyFile="$(MSBuildToolsPath)\WPF\PresentationBuildTasks.dll" />
   <UsingTask TaskName="Microsoft.Build.Tasks.Windows.ResourcesGenerator" AssemblyFile="$(MSBuildToolsPath)\WPF\PresentationBuildTasks.dll" />

@@ -1,6 +1,6 @@
 # Guía de SinixZero
 
-[Volver a la página principal](../README.es.md) · [English](GUIDE.md)
+[Volver a la página principal](README.es.md) · [English](GUIDE.md)
 
 [Qué incluye](#qué-incluye) · [Modos](#modos) · [Qué se recomienda](#qué-se-recomienda) · [Niveles de riesgo](#niveles-de-riesgo) · [Usarlo](#usarlo) · [Limpieza](#limpieza) · [Memoria](#memoria) · [Lo que debes saber](#lo-que-debes-saber) · [Cuánto gasta](#cuánto-gasta) · [Sin ventana](#sin-ventana) · [Atajos de teclado](#atajos-de-teclado) · [Compilar](#compilar) · [Añadir un ajuste](#añadir-un-ajuste) · [Añadir algo a la limpieza](#añadir-algo-a-la-limpieza) · [Referencias consultadas](#referencias-consultadas)
 
@@ -175,12 +175,12 @@ Si Vanguard está instalado, salta siempre lo que necesita. Todo se puede deshac
 No hay que instalar nada: usa el compilador de .NET Framework incluido en Windows.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File compilar.ps1
+powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
 Con `-Paquete` crea además el `.zip` de la versión y su huella SHA256. Con `-Botones` crea `dist\botones\SinixZero.exe`, que abre la demostración, pulsa todos los botones y falla si alguno no hace nada a la vista. Con `-Pruebas` compila y ejecuta las pruebas, que usan un equipo simulado y una clave temporal del Registro.
 
-La acción **Windows limpio** de GitHub aplica, deshace y borra de verdad en equipos que se tiran al terminar. Su prueba, `pruebas/limpio.ps1`, se niega a ejecutarse fuera de GitHub.
+La acción **Clean Windows** de GitHub aplica, deshace y borra de verdad en equipos que se tiran al terminar. Su prueba, `pruebas/limpio.ps1`, se niega a ejecutarse fuera de GitHub.
 
 ## Idiomas
 

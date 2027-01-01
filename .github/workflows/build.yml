@@ -1,25 +1,25 @@
-name: Compilar
+name: Build
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  compilar:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Pruebas
+      - name: Tests
         shell: powershell
-        run: ./compilar.ps1 -Pruebas
-      - name: App
+        run: ./build.ps1 -Test
+      - name: App and button test
         shell: powershell
-        run: ./compilar.ps1 -Botones
-      - name: Pulsar todos los botones de la demostración
+        run: ./build.ps1 -Buttons
+      - name: Press every button in the demo
         shell: powershell
         timeout-minutes: 10
         run: |
           ./dist/botones/SinixZero.exe
           exit $LASTEXITCODE
-      - name: Lo mismo en inglés, sin que quede nada en español
+      - name: Same in English, with nothing left in Spanish
         shell: powershell
         timeout-minutes: 10
         run: |
