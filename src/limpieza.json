@@ -14,7 +14,7 @@
   { "grupo": "Windows", "nombre": "Registros de Windows", "nota": "Diarios de instalación con más de 7 días.", "riesgo": "seguro", "marcado": true, "dias": 7, "admin": true,
     "rutas": ["%WIN%\\Logs\\CBS", "%WIN%\\Logs\\DISM", "%WIN%\\Logs\\MoSetup"] },
   { "grupo": "Windows", "nombre": "Caché de internet de Windows", "nota": "Archivos que guardan los programas al conectarse.", "riesgo": "seguro", "marcado": true,
-    "rutas": ["%LOCAL%\\Microsoft\\Windows\\INetCache"] },
+    "rutas": ["%LOCAL%\\Microsoft\\Windows\\INetCache\\IE", "%LOCAL%\\Microsoft\\Windows\\INetCache\\Low\\IE"] },
   { "grupo": "Windows", "nombre": "Miniaturas", "nota": "Vistas previas de fotos y vídeos. Las carpetas tardarán más la primera vez.", "riesgo": "seguro", "marcado": false,
     "rutas": ["%LOCAL%\\Microsoft\\Windows\\Explorer|thumbcache_*.db"] },
   { "grupo": "Windows", "nombre": "Archivos recientes", "nota": "Borra la lista de archivos abiertos, no los archivos.", "riesgo": "seguro", "marcado": false,

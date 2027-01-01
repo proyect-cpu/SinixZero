@@ -145,6 +145,13 @@ namespace SinixZero
             return new FotoRam { Total = 16L << 30, Libre = demoLibre, Cache = demoCache, Modificada = 180L << 20, Comprometida = 17L << 30, Limite = 24L << 30 };
         }
 
+        /// <summary>Con los contadores de Windows dañados basta con lo disponible para poder liberar.</summary>
+        FotoRam FotoSegura()
+        {
+            try { return FotoDeRam(); }
+            catch (InvalidOperationException) { return FotoRam.Rapida(); }
+        }
+
         List<GrupoRam> ProgramasDeRam(int nombres = 20)
         {
             if (demo)
@@ -179,7 +186,7 @@ namespace SinixZero
             bool toca = false;
             try
             {
-                bool lista = menu.SelectedIndex == Memoriza;
+                bool lista = menu.SelectedIndex == Memoriza && ventana.WindowState != WindowState.Minimized;
                 List<GrupoRam> programas = null;
                 var f = await Task.Run(() => { if (lista) { programas = ProgramasDeRam(); PonerGraficos(programas); } return demo || lista ? FotoDeRam() : FotoRam.Rapida(); });
                 if (lista) { MostrarRam(f); MostrarGasto(); }
@@ -350,7 +357,7 @@ namespace SinixZero
                 }
                 if (quietos.Count == 0) { cierre = "No hay programas en reposo que soltar. Lo que ocupa memoria se está usando."; return; }
 
-                var antes = await Task.Run(() => FotoDeRam());
+                var antes = await Task.Run(() => FotoSegura());
                 var pesaban = quietos.ToDictionary(g => g.Clave, g => g.Bytes);
                 if (demo) foreach (var g in demoRam.Where(x => quietos.Any(q => q.Clave == x.Clave))) { long d = g.Bytes * 6 / 10; g.Bytes -= d; demoLibre += d; }
                 else await Task.Run(() => Ram.Soltar(quietos));
@@ -360,7 +367,7 @@ namespace SinixZero
                     await Task.Run(() => Ram.Compactar());
                 }
                 await Task.Delay(500);
-                var justo = await Task.Run(() => FotoDeRam());
+                var justo = await Task.Run(() => FotoSegura());
                 giroMemoria.Gira = false;
                 MostrarRam(justo);
                 long ganado = justo.Disponible - antes.Disponible;
@@ -386,7 +393,7 @@ namespace SinixZero
                     var luego = await Task.Run(() => Ram.Programas());
                     descansoRam.Apuntar(Ram.Rebotan(quietos, tras.Select(x => new GrupoRam { Clave = x.Key, Bytes = x.Value }), luego), DateTime.Now);
                 }
-                long dura = (await Task.Run(() => FotoDeRam())).Disponible - antes.Disponible;
+                long dura = (await Task.Run(() => FotoSegura())).Disponible - antes.Disponible;
                 if (dura >= 20L << 20 && !demo) DiarioRam.Apuntar(dura, sola ? "quedaba poca" : uno != null ? uno.Nombre : "desde la ventana");
                 MostrarGasto();
                 cierre = (sola ? "A las " + DateTime.Now.ToString("HH:mm") + " quedaba poca memoria. " : "") + "Ganaste " + Residuo.Texto(ganado) + " (" + quien + "). "

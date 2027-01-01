@@ -21,7 +21,7 @@ namespace SinixZero
     {
         public const string Argumento = "--segundo-plano";
         const string Clase = "SinixZeroSegundoPlano";
-        const string Inicio = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run";
+        const string Inicio = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const int Releer = 0x8001, Salir = 0x8002, DelIcono = 0x8003;
         const int Mirar = 1, Comparar = 2, Comprobar = 3;     // relojes
 
@@ -92,12 +92,12 @@ namespace SinixZero
             string exe = Assembly.GetExecutingAssembly().Location;
             if (!si)
             {
-                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) if (k != null) k.DeleteValue("SinixZero", false);
+                using (var k = Tuyo.Abrir(Inicio, true)) if (k != null) k.DeleteValue("SinixZero", false);
                 var h = FindWindow(Clase, null);
                 if (h != IntPtr.Zero) PostMessage(h, Salir, IntPtr.Zero, IntPtr.Zero);
                 return;
             }
-            Registry.SetValue(Inicio, "SinixZero", "\"" + exe + "\" " + Argumento);
+            Registry.SetValue(Tuyo.Raiz + "\\" + Inicio, "SinixZero", "\"" + exe + "\" " + Argumento);
             if (Antiguo) Cerrar();
             if (Abierto) return;
             if (admin) AbrirSinPermisos(exe);
@@ -189,8 +189,9 @@ namespace SinixZero
                 if (mensaje == DelIcono)
                 {
                     int raton = (int)l & 0xFFFF;
-                    if (raton == 0x202) Abrir();
+                    if (raton == 0x202) Abrir("");
                     else if (raton == 0x205) Menu();
+                    else if (raton == 0x405 && globoDeCambios) Abrir(" --pagina 2");     // pulsó el aviso
                     return IntPtr.Zero;
                 }
                 if (mensaje == Releer) { ajustes = AjustesRam.Leer(); return IntPtr.Zero; }
@@ -216,9 +217,10 @@ namespace SinixZero
                 if (Renovarse()) return;
                 var f = FotoRam.Rapida();
                 string t = Texto(f);
-                if (t != ultimoTexto) { ultimoTexto = icono.Texto = t; Shell_NotifyIcon(1, ref icono); }
+                if (t != ultimoTexto) { ultimoTexto = icono.Texto = t; if (!Shell_NotifyIcon(1, ref icono)) Poner(); }
                 bool juego = PantallaCompleta(), entra = juego && !jugando;
                 jugando = juego;
+                Cambios(juego);
                 // Una vez al entrar, y solo si puede venir bien: el juego ya está delante y no se toca.
                 if (entra && ajustes.AlJugar && antes == null && f.ParteLibre < 0.5 && DateTime.Now - ultima > TimeSpan.FromMinutes(5)) { Empezar(false, "al entrar en un juego"); return; }
                 if (ajustes.Sola && antes == null && Ram.Toca(f, DateTime.Now, ultima, ajustes.Umbral)) { Empezar(false, "quedaba poca"); return; }
@@ -255,7 +257,29 @@ namespace SinixZero
             }
         }
 
-        static bool jugando;
+        static bool jugando, globoDeCambios;
+        static Process comprobando;
+        static DateTime proxima = DateTime.Now.AddMinutes(3);
+
+        /// <summary>Dos veces al día, y nunca con un juego delante, mira si algo deshizo tus ajustes.</summary>
+        static void Cambios(bool juego)
+        {
+            if (comprobando != null)
+            {
+                if (!comprobando.HasExited) return;
+                int n = comprobando.ExitCode;
+                comprobando.Dispose();
+                comprobando = null;
+                if (n <= 0) return;
+                Globo(n == 1 ? "Algo deshizo 1 ajuste" : "Algo deshizo " + n + " ajustes", "Suele pasar tras una actualización de Windows. Pulsa aquí para ver qué cambió y recuperarlo.");
+                globoDeCambios = true;
+                return;
+            }
+            if (juego || antes != null || DateTime.Now < proxima) return;
+            proxima = DateTime.Now.AddHours(12);
+            comprobando = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, Comprobacion.Argumento) { UseShellExecute = false });
+        }
+
         static int vueltas;
 
         static void Soltar(List<GrupoRam> l)
@@ -284,6 +308,7 @@ namespace SinixZero
         static void Globo(string titulo, string texto)
         {
             var g = icono;
+            globoDeCambios = false;
             g.Que = 0x10; g.TituloInfo = titulo; g.Info = texto; g.Opciones = 0x80;     // respeta «No molestar»
             Shell_NotifyIcon(1, ref g);
         }
@@ -306,13 +331,13 @@ namespace SinixZero
             DestroyMenu(m);
             if (que == 1) Empezar(true, "desde el icono");
             else if (que == 2) { ajustes.Sola = !ajustes.Sola; ajustes.Guardar(); }
-            else if (que == 3) Abrir();
+            else if (que == 3) Abrir("");
             else if (que == 4) DestroyWindow(ventana);
         }
 
-        static void Abrir()
+        static void Abrir(string opciones)
         {
-            if (!TraerVentana()) using (Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location) { UseShellExecute = false })) { }
+            if (!TraerVentana()) using (Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, opciones.Trim()) { UseShellExecute = false })) { }
         }
 
         /// <summary>Pone delante la ventana de SinixZero, si está abierta. Una carpeta llamada igual no cuenta.</summary>

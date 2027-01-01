@@ -328,14 +328,16 @@ static class Pruebas
                     crear(@"tmp\nota.docx", 9, "1"), crear(@"tmp\foto.jpg", 9, "1")
                 };
                 crear(@"tmp\repo\.git\HEAD", 9, "1");
+                salvar.AddRange(new[] { crear(@"tmp\copia\proyecto.zip", 9, "1"), crear(@"tmp\web\estilo.css", 9, "1"), crear(@"tmp\datos\mio.db", 9, "1") });
+                crear(@"tmp\montaje\setup.dll", 9, "1"); crear(@"tmp\montaje\leeme.txt", 9, "1");
                 for (int i = 0; i < 10; i++) salvar.Add(crear(@"tmp\fotos\" + i + ".png", 9, "1"));
                 var r = new Residuo { Dias = 2, Protege = true, Rutas = new[] { @"%LOCAL%\tmp" } };
                 l.Medir(r);
-                Cierto(r.Bytes == 9, "midió " + r.Bytes);
+                Cierto(r.Bytes == 11, "midió " + r.Bytes);
                 var vistas = new List<string>(l.Mayores(r, 50).Select(f => f.Ruta));
-                Cierto(vistas.Count == 3 && !vistas.Intersect(salvar).Any(), "la vista previa enseña lo que no se borra");
-                Cierto(string.Join(" ", r.Apartadas.Select(a => Path.GetFileName(a.Ruta)).OrderBy(x => x)) == "activa codigo dibujo foto.jpg fotos nota.docx repo", "apartó " + string.Join(" ", r.Apartadas.Select(a => a.Ruta)));
-                Cierto(l.Limpiar(r) == 9, "no liberó lo esperado");
+                Cierto(vistas.Count == 5 && !vistas.Intersect(salvar).Any(), "la vista previa enseña lo que no se borra");
+                Cierto(string.Join(" ", r.Apartadas.Select(a => Path.GetFileName(a.Ruta)).OrderBy(x => x)) == "activa codigo copia datos dibujo foto.jpg fotos nota.docx repo web", "apartó " + string.Join(" ", r.Apartadas.Select(a => a.Ruta)));
+                Cierto(l.Limpiar(r) == 11, "no liberó lo esperado");
                 Cierto(salvar.All(File.Exists), "borró un trabajo");
                 Cierto(!File.Exists(basura) && !File.Exists(suelto) && !File.Exists(icono), "dejó basura");
                 Cierto(Limpieza.Catalogo().Single(x => x.Rutas.Contains("%LOCAL%\\Temp")).Protege, "Temp no está protegida");
@@ -366,13 +368,19 @@ static class Pruebas
                 Cierto(!Limpieza.BorraTodas(x), "no dejó borrar una copia");
                 x[0].Marcado = true;
                 Cierto(Limpieza.BorraTodas(x), "dejó borrar todas las copias");
-                File.Delete(x[0].Ruta); x[0].Marcado = false;
+                x[0].Marcado = false;
+                File.WriteAllText(x[0].Ruta, igual.Substring(1) + "c");
+                Cierto(Limpieza.BorraTodas(x), "contó como copia un archivo que ha cambiado");
+                var par = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c mklink /H \"" + Path.Combine(carpeta, @"perfil\Fotos\otro.txt") + "\" \"" + x[1].Ruta + "\"") { UseShellExecute = false, RedirectStandardOutput = true });
+                par.WaitForExit();
+                Cierto(l.Duplicados(1000, System.Threading.CancellationToken.None).Count == 0, "contó dos nombres del mismo archivo como copias");
+                File.Delete(x[0].Ruta);
                 Cierto(Limpieza.BorraTodas(x), "contó una copia que ya no existe");
             });
 
             Prueba("el catálogo de limpieza no entra en tus documentos ni contraseñas", () =>
             {
-                var malas = new[] { "Documents", "Desktop", "Downloads", "Pictures", "Videos", "Music", "OneDrive", "Login Data", "Bookmarks", "places.sqlite", "logins", "key4", "Saved Games", "Local Storage", "IndexedDB", "System32", "Prefetch" };
+                var malas = new[] { "Documents", "Desktop", "Downloads", "Pictures", "Videos", "Music", "OneDrive", "Login Data", "Bookmarks", "places.sqlite", "logins", "key4", "Saved Games", "Local Storage", "IndexedDB", "System32", "Prefetch", "Content.Outlook" };
                 var cat = Limpieza.Catalogo();
                 Cierto(cat.Select(r => r.Nombre).Distinct().Count() == cat.Count, "hay nombres repetidos");
                 foreach (var r in cat)
@@ -383,6 +391,7 @@ static class Pruebas
                     {
                         Cierto(!malas.Any(m => x.IndexOf(m, StringComparison.OrdinalIgnoreCase) >= 0), "ruta vetada: " + x);
                         Cierto(x.Contains("|") || x.Split('\\').Length > (x.StartsWith("%LOCAL%\\Temp") || x.StartsWith("%WIN%\\Temp") || x.StartsWith("%WIN%") || x.StartsWith("%LOCAL%") ? 1 : 2), "ruta demasiado amplia: " + x);
+                        Cierto(!x.EndsWith("INetCache") && !x.EndsWith("INetCache\\Low"), "ahí guarda Outlook los adjuntos abiertos: " + x);
                         Cierto(!x.EndsWith("\\*") && !x.EndsWith("\\") && !x.EndsWith("%"), "ruta demasiado amplia: " + x);
                         // Son perfiles de navegador completos: dentro hay historial, cookies e inicios de sesión.
                         Cierto(!new[] { "htmlcache", "webcache*", "BrowserCaches", "User Data", "EBWebView" }.Contains(x.Split('\\').Last()), "borra un perfil entero: " + x);
@@ -397,7 +406,72 @@ static class Pruebas
                 Cierto(string.Join("|", Instalado.Separar("winget uninstall --product-code A_B")) == "winget|uninstall --product-code A_B", "winget");
                 Cierto(string.Join("|", Instalado.Separar("C:\\A B\\quitar.cmd")) == "C:\\A B\\quitar.cmd|", "sin .exe");
                 Cierto(string.Join("|", Instalado.Separar("msiexec.exe /x{A}")) == "msiexec.exe|/x{A}", "msiexec");
+                string real = crear(@"a b.exe c\quita.exe", 9, "1");
+                Cierto(string.Join("|", Instalado.Separar(real + " /S")) == real + "|/S", "ruta real con espacios");
+                Cierto(string.Join("|", Instalado.Separar("RunDll32 C:\\x\\ctor.dll,Launch \"C:\\y\\setup.exe\" -l0")) == "RunDll32|C:\\x\\ctor.dll,Launch \"C:\\y\\setup.exe\" -l0", "el .exe es de un argumento");
+                Cierto(string.Join("|", Instalado.Separar("winget uninstall --id Foo.exe")) == "winget|uninstall --id Foo.exe", "winget con .exe");
             });
+
+            Prueba("si la copia no se puede guardar, el ajuste no se aplica ni al segundo intento", () =>
+            {
+                string f = Path.Combine(carpeta, "bloqueada.json");
+                File.WriteAllText(f, "{}");
+                var s = new SistemaWindows(SistemaWindows.SidActual(), "HKCU\\" + raiz);
+                Registry.SetValue("HKEY_CURRENT_USER\\" + raiz + "\\HKCU\\Bloqueo", "X", 7);
+                var a = Uno(new Cambio { Tipo = TipoCambio.Registro, Objetivo = "HKCU\\Bloqueo", Valor = "X", Dato = 1 });
+                var m = new Motor(s, new Copia(f, false));
+                using (File.Open(f, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    for (int i = 0; i < 2; i++) Cierto(m.Aplicar(a).Count > 0 && s.LeerRegistro("HKCU\\Bloqueo", "X").Dato.Equals(7), "cambió Windows sin copia");
+                Cierto(m.Aplicar(a).Count == 0 && new Motor(s, new Copia(f, false)).PuedeRevertir(a), "no quedó guardado");
+            });
+
+            Prueba("dos SinixZero abiertos no se pisan la copia", () =>
+            {
+                string f = Path.Combine(carpeta, "dos.json");
+                var c = Enumerable.Range(0, 4).Select(i => new Copia(f, false)).ToArray();
+                System.Threading.Tasks.Parallel.For(0, 40, i => c[i % 4].Agregar("a" + i, new Original { Clave = "k" + i }));
+                Cierto(Enumerable.Range(0, 40).All(i => new Copia(f, false).De("a" + i).Count == 1), "se perdió un original");
+                c[0].Quitar("a1", new Original { Clave = "k1" });
+                Cierto(new Copia(f, false).De("a1").Count == 0 && new Copia(f, false).De("a2").Count == 1, "quitó lo que no era");
+            });
+
+            Prueba("un número guardado como texto no cuenta como aplicado", () =>
+            {
+                Registry.SetValue("HKEY_CURRENT_USER\\" + raiz + "\\HKCU\\Texto", "X", "1");
+                var m = new Motor(new SistemaWindows(SistemaWindows.SidActual(), "HKCU\\" + raiz), new Copia(null, false));
+                var a = Uno(new Cambio { Tipo = TipoCambio.Registro, Objetivo = "HKCU\\Texto", Valor = "X", Dato = 1 });
+                Cierto(m.EstadoDe(a) == Estado.Pendiente && m.Aplicar(a).Count == 0 && m.EstadoDe(a) == Estado.Aplicado, "no lo corrigió");
+            });
+
+            Prueba("antes y después: enseña los dos valores y no deja pasar HTML", () =>
+            {
+                Registry.SetValue("HKEY_CURRENT_USER\\" + raiz + "\\HKCU\\Informe", "X", 7);
+                var m = new Motor(new SistemaWindows(SistemaWindows.SidActual(), "HKCU\\" + raiz), new Copia(null, false));
+                var a = Uno(new Cambio { Tipo = TipoCambio.Registro, Objetivo = "HKCU\\Informe", Valor = "X", Dato = 1 }, new Cambio { Tipo = TipoCambio.Registro, Objetivo = "HKCU\\Informe", Valor = "Nuevo", Dato = 0 });
+                a.Titulo = "<b>título</b>"; a.Categoria = "Una";
+                m.Aplicar(a);
+                var h = m.Historia(a);
+                Cierto(h.Count == 2 && h[0].Antes == "7" && h[0].Ahora == "1" && h[1].Antes == "no existía" && h[1].Ahora == "0", "valores: " + string.Join(", ", h.Select(x => x.Antes + ">" + x.Ahora)));
+                string web = Informe.Crear(new[] { new Informe.Entrada { Ajuste = a, Cambios = h } }, "Windows 11", DateTime.Now);
+                Cierto(web.Contains("&lt;b&gt;t") && !web.Contains("<b>t") && !web.Contains(SistemaWindows.SidActual()) && !web.Contains(Environment.UserName + "<"), "no protege el texto");
+            });
+
+            Prueba("el vigilante cuenta solo lo que se aplicó y luego cambió", () =>
+            {
+                var s = new SistemaWindows(SistemaWindows.SidActual(), "HKCU\\" + raiz);
+                var m = new Motor(s, new Copia(null, false));
+                var lista = new[] { "uno", "dos", "tres" }.Select(n => { var a = Uno(new Cambio { Tipo = TipoCambio.Registro, Objetivo = "HKCU\\Vigia", Valor = n, Dato = 1 }); a.Id = n; return a; }).ToList();
+                var v = new Memoria(null);
+                m.Aplicar(lista[0]); m.Aplicar(lista[1]);
+                v.Ver("uno", DateTime.Now.AddDays(-3)); v.Ver("dos", DateTime.Now);
+                s.EscribirRegistro("HKCU\\Vigia", "dos", new ValorRegistro { Clase = "DWord", Dato = 0 });
+                Cierto(string.Join(",", Comprobacion.Deshechos(lista, m, v, false)) == "dos", "contó otra cosa");
+                Cierto(v.Visto("uno") > DateTime.Now.AddDays(-1), "no anotó que sigue bien");
+                v.Ignorar("dos");
+                Cierto(Comprobacion.Deshechos(lista, m, v, false).Count == 0, "avisa de lo que pediste dejar así");
+            });
+
+            Prueba("arranque: nombres de las apps de la Tienda", () => Cierto(Arranque.NombreDe("SpotifyAB.SpotifyMusic_zpdnekdrzrea0") == "Spotify Music" && Arranque.NombreDe("MSTeams_8wekyb3d8bbwe") == "MSTeams", "nombre raro"));
 
             Prueba("una copia dañada detiene la app en vez de perderse", () =>
             {

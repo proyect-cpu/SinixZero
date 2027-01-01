@@ -36,7 +36,7 @@ namespace SinixZero
     /// <summary>Lo que elegiste sobre la memoria. Lo comparten la ventana y el proceso en segundo plano.</summary>
     public class AjustesRam
     {
-        const string Sitio = @"HKEY_CURRENT_USER\Software\SinixZero";
+        static string Sitio { get { return Tuyo.Sitio; } }
         public static readonly int[] Umbrales = { 10, 20, 30 };
         public bool Sola, SegundoPlano, AlJugar, Olvidados;
         public int Umbral = 10;
@@ -119,7 +119,8 @@ namespace SinixZero
     /// <summary>Las últimas veces que se liberó memoria. Lo escriben la ventana y el segundo plano.</summary>
     public static class DiarioRam
     {
-        const string Sitio = @"HKEY_CURRENT_USER\Software\SinixZero", Valor = "MemoriaDiario";
+        static string Sitio { get { return Tuyo.Sitio; } }
+        const string Valor = "MemoriaDiario";
 
         public static string Linea(DateTime cuando, long bytes, string porque) { return cuando.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + "|" + bytes + "|" + porque; }
 

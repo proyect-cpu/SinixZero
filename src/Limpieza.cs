@@ -74,6 +74,18 @@ namespace SinixZero
         public DateTime Fecha;
         public event PropertyChangedEventHandler PropertyChanged;
         bool marcado;
+        /// <summary>Sigue como cuando se comparó. Si cambió, ya no vale como copia de otro.</summary>
+        public bool Intacto
+        {
+            get
+            {
+                try { var f = new FileInfo(Ruta); return f.Exists && f.Length == Bytes && f.LastWriteTime == Fecha; }
+                catch (IOException) { return false; }
+                catch (UnauthorizedAccessException) { return false; }
+            }
+        }
+        /// <summary>Un programa puede necesitar su propia copia: no se marca solo.</summary>
+        public bool EsDePrograma { get { return Limpieza.EsBinario(Ruta); } }
         public string Nombre { get { return Path.GetFileName(Ruta); } }
         public string Carpeta { get { return Path.GetDirectoryName(Ruta) + ", " + Fecha.ToString("d"); } }
         public string Tamano { get { return Residuo.Texto(Bytes); } }
@@ -247,18 +259,22 @@ namespace SinixZero
             ".doc .docx .odt .rtf .xls .xlsx .ods .csv .ppt .pptx .odp .pdf .md .tex .epub "
             + ".psd .psb .ai .xcf .kra .clip .blend .fbx .obj .stl .3mf .fig .sketch .aep .prproj .drp .veg .flp .als .svg .riv "
             + ".py .ipynb .cs .csproj .sln .c .cpp .h .hpp .java .kt .rs .go .rb .php .lua .luau .ts .tsx .jsx .vue .swift .sql .ps1 .sh .bat .rbxl .rbxlx .unity .uproject "
-            + ".pkl .npy .npz .safetensors .onnx .mp4 .mov .mkv .avi .webm .wav .flac .mp3 .m4a").Split(' '), StringComparer.OrdinalIgnoreCase);
+            + ".pkl .npy .npz .safetensors .onnx .db .sqlite .sqlite3 .mdb .accdb .mp4 .mov .mkv .avi .webm .wav .flac .mp3 .m4a").Split(' '), StringComparer.OrdinalIgnoreCase);
 
         static readonly HashSet<string> Imagenes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".heic", ".raw" };
 
-        // Dentro de una carpeta pueden ser de un instalador. Sueltos, casi siempre los dejó una persona.
+        // Junto a un .exe o un .dll pueden ser de un instalador. Si no, casi siempre los dejó una persona.
         static readonly HashSet<string> Sueltos = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".txt", ".html", ".htm", ".js", ".css", ".json", ".xml", ".zip", ".rar", ".7z" };
+        static readonly HashSet<string> Binarios = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".exe", ".dll", ".msi", ".cab", ".sys", ".node", ".pyd" };
+
+        public static bool EsBinario(string ruta) { return Binarios.Contains(Path.GetExtension(ruta)); }
 
         class Revision
         {
             public long Total, Viejo, PesoImagenes;
             public int Imagenes;
-            public string Motivo;
+            public string Motivo, Suelto;
+            public bool Binarios;
         }
 
         /// <summary>
@@ -290,6 +306,7 @@ namespace SinixZero
                         var v = new Revision();
                         Revisar(d, limite, v);
                         if (v.Motivo == null && (v.Imagenes >= 10 || v.PesoImagenes >= 1 << 20)) v.Motivo = "Contiene " + (v.Imagenes == 1 ? "una imagen" : v.Imagenes + " imágenes");
+                        if (v.Motivo == null && v.Suelto != null && !v.Binarios) v.Motivo = "Contiene archivos " + v.Suelto;
                         if (v.Motivo != null)
                         {
                             // Las carpetas recién creadas y sin nada viejo no se iban a borrar: no hace falta avisar.
@@ -327,6 +344,8 @@ namespace SinixZero
                     if (Reciente(f, limite)) { if (v.Motivo == null) v.Motivo = "Se ha usado hace poco"; continue; }
                     v.Viejo += f.Length;
                     if (v.Motivo == null && DeTrabajo.Contains(f.Extension)) v.Motivo = "Contiene archivos " + f.Extension.ToLowerInvariant();
+                    if (Binarios.Contains(f.Extension)) v.Binarios = true;
+                    else if (Sueltos.Contains(f.Extension)) v.Suelto = f.Extension.ToLowerInvariant();
                     if (Imagenes.Contains(f.Extension)) { v.Imagenes++; v.PesoImagenes += f.Length; }
                 }
             }
@@ -376,7 +395,7 @@ namespace SinixZero
 
         // ---- Archivos del usuario ----
 
-        static readonly HashSet<string> Omitidas = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "AppData", "node_modules", "$RECYCLE.BIN" };
+        static readonly HashSet<string> Omitidas = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "AppData", "node_modules", "$RECYCLE.BIN", "site-packages" };
 
         IEnumerable<FileInfo> Personales(long minimo, CancellationToken parar)
         {
@@ -390,6 +409,8 @@ namespace SinixZero
                 {
                     var d = cola.Pop();
                     archivos = d.GetFiles();
+                    // Un entorno de Python necesita sus copias.
+                    if (archivos.Any(f => f.Name.Equals("pyvenv.cfg", StringComparison.OrdinalIgnoreCase))) continue;
                     // Las carpetas con punto delante guardan datos de programas, no archivos tuyos.
                     foreach (var s in d.GetDirectories().Where(s => !EsEnlace(s) && !s.Name.StartsWith(".") && !Omitidas.Contains(s.Name))) cola.Push(s);
                 }
@@ -418,7 +439,11 @@ namespace SinixZero
             {
                 foreach (var c in t.GroupBy(f => Huella(f, 65536, parar)).Where(g => g.Key != null && g.Count() > 1))
                     foreach (var g in c.GroupBy(f => Huella(f, long.MaxValue, parar)).Where(g => g.Key != null && g.Count() > 1))
-                        lock (iguales) iguales.Add(g.OrderBy(f => f.CreationTimeUtc).ToArray());
+                    {
+                        // Dos nombres del mismo archivo no son copias: borrar uno no libera nada.
+                        var copias = g.GroupBy(f => Identidad(f)).Select(x => x.First()).OrderBy(f => f.CreationTimeUtc).ToArray();
+                        if (copias.Length > 1) lock (iguales) iguales.Add(copias);
+                    }
                 Avance = "Comparados " + Interlocked.Increment(ref hechos) + " de " + grupos.Count + " grupos";
             });
             // Se muestran los 150 grupos que más espacio pueden liberar.
@@ -432,6 +457,25 @@ namespace SinixZero
             }
             return r;
         }
+
+        static string Identidad(FileInfo f)
+        {
+            try
+            {
+                using (var s = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                {
+                    FichaArchivo i;
+                    if (GetFileInformationByHandle(s.SafeFileHandle, out i)) return i.Volumen + "|" + i.IndiceAlto + "|" + i.IndiceBajo;
+                }
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return f.FullName;
+        }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 4)]
+        struct FichaArchivo { public uint Atributos; public long Creado, Leido, Escrito; public uint Volumen, TamanoAlto, TamanoBajo, Enlaces, IndiceAlto, IndiceBajo; }
+        [DllImport("kernel32.dll")] static extern bool GetFileInformationByHandle(Microsoft.Win32.SafeHandles.SafeFileHandle h, out FichaArchivo i);
 
         static string Huella(FileInfo f, long hasta, CancellationToken parar)
         {
@@ -459,7 +503,7 @@ namespace SinixZero
         /// <summary>Grupos en los que no quedaría ninguna copia.</summary>
         public static bool BorraTodas(IEnumerable<Archivo> lista)
         {
-            return lista.Where(a => a.Grupo != null).GroupBy(a => a.Grupo).Any(g => g.All(a => a.Marcado || !File.Exists(a.Ruta)));
+            return lista.Where(a => a.Grupo != null).GroupBy(a => a.Grupo).Any(g => g.Any(a => a.Marcado) && g.All(a => a.Marcado || !a.Intacto));
         }
 
         public static bool ALaPapelera(IntPtr ventana, string ruta)
@@ -540,7 +584,17 @@ namespace SinixZero
                 int f = orden.IndexOf('"', 1);
                 if (f > 0) return new[] { orden.Substring(1, f - 1), orden.Substring(f + 1).Trim() };
             }
-            int e = orden.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+            // Una ruta sin comillas puede llevar espacios: vale el primer corte que exista de verdad.
+            int e = -1;
+            foreach (var t in new[] { ".exe", ".bat", ".cmd" })
+                for (int i = orden.IndexOf(t, StringComparison.OrdinalIgnoreCase); i >= 0 && e < 0; i = orden.IndexOf(t, i + 4, StringComparison.OrdinalIgnoreCase))
+                    if ((i + 4 == orden.Length || orden[i + 4] == ' ') && File.Exists(orden.Substring(0, i + 4))) e = i;
+            if (e < 0)
+            {
+                int p = orden.IndexOf(' '), c = orden.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+                // El programa ya no está: se separa por la extensión, salvo que el .exe sea de un argumento.
+                if (c > 0 && (p < 0 || c < p || orden.IndexOf('\\') >= 0 && orden.IndexOf('\\') < p)) e = c;
+            }
             if (e < 0)
             {
                 // Una orden sin ruta ni extensión, como «winget uninstall …».

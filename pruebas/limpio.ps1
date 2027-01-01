@@ -165,6 +165,25 @@ elseif ($Parte -eq 'ajustes') {
     $fotos = @{}; foreach ($a in $lista) { $fotos[$a.Id] = Foto $a }
     foreach ($a in $lista) { try { @($mot.Aplicar($a)) | Where-Object { $_ } | ForEach-Object { if ($a.Id -ne $protegido) { Fallo "juntos, $($a.Id): $_" } } } catch { Fallo "juntos, $($a.Id): $($_.Exception.Message)" } }
     foreach ($a in $lista) { if ("$($mot.EstadoDe($a))" -ne 'Aplicado' -and $a.Id -ne $protegido) { Fallo "juntos, $($a.Id) quedó $($mot.EstadoDe($a))" } }
+
+    Di '== Antes y después, y el aviso de ajustes deshechos'
+    $ent = New-Object 'Collections.Generic.List[SinixZero.Informe+Entrada]'; $puestos = @($lista | Where-Object { "$($mot.EstadoDe($_))" -eq 'Aplicado' })
+    foreach ($a in $puestos) { $e = [SinixZero.Informe+Entrada]::new(); $e.Ajuste = $a; $e.Cambios = $mot.Historia($a); if (!$e.Cambios.Count) { Fallo "$($a.Id) no sale en el informe" }; $ent.Add($e) }
+    [IO.File]::WriteAllText("$sale\informe.html", [SinixZero.Informe]::Crear($ent, $w.Caption, (Get-Date))); Di "informe: $($ent.Count) ajustes, $(($ent | ForEach-Object { $_.Cambios.Count } | Measure-Object -Sum).Sum) valores"
+    $mem = [SinixZero.Memoria]::new($sid); foreach ($a in $puestos) { $mem.Ver($a.Id, (Get-Date)) }
+    function Avisa($esperado, $que) {
+        $x = Start-Process $exe '--comprobar' -PassThru; $nada = $x.Handle
+        if (!$x.WaitForExit(60000)) { Fallo "--comprobar no termina ($que)"; $x.Kill() }
+        elseif ($x.ExitCode -ne $esperado) { Fallo "--comprobar dio $($x.ExitCode) y no $esperado ($que)" } else { Di "--comprobar, $($que): $esperado en $([int]($x.ExitTime - $x.StartTime).TotalMilliseconds) ms, $([int]($x.PeakPagedMemorySize64 / 1MB)) MB" }
+    }
+    Avisa 0 'todo en su sitio'
+    $roto = $puestos | Where-Object { @($_.Cambios).Count -eq 1 -and "$($_.Cambios[0].Tipo)" -eq 'Registro' -and $_.Cambios[0].Dato -is [int] } | Select-Object -First 1; $c = $roto.Cambios[0]
+    $v = [SinixZero.ValorRegistro]::new(); $v.Clase = 'DWord'; $v.Dato = 77; $sis.EscribirRegistro($c.Objetivo, $c.Valor, $v)
+    Avisa 1 "se deshizo $($roto.Id)"
+    Avisa 0 'ya avisado'
+    @($mot.Aplicar($roto)) | Where-Object { $_ } | ForEach-Object { Fallo "recuperar $($roto.Id): $_" }
+    foreach ($a in $puestos) { $mem.Olvidar($a.Id) }
+
     # Como si se cerrara la app: la copia se vuelve a leer del disco.
     $mot = [SinixZero.Motor]::new($sis, [SinixZero.Copia]::new("$sale\originales.json", $false))
     foreach ($a in $lista) { try { @($mot.Revertir($a)) | Where-Object { $_ } | ForEach-Object { Fallo "juntos, deshacer $($a.Id): $_" } } catch { Fallo "juntos, deshacer $($a.Id): $($_.Exception.Message)" } }
@@ -187,6 +206,18 @@ else {
     }
     $salvar | Where-Object { !(Test-Path -LiteralPath $_) } | ForEach-Object { Fallo "borró un trabajo: $_" }
     $basura | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object { Fallo "dejó basura: $_" }
+
+    Di '== Arranque de apps de la Tienda'
+    $tk = "Registry::HKEY_USERS\${sid}_Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\Prueba.MiAppDePrueba_abc\Inicio"
+    New-Item $tk -Force | Out-Null; Set-ItemProperty $tk State 2 -Type DWord
+    $arr = [SinixZero.Arranque]::new($sis, $sid); $i = $arr.Leer() | Where-Object Tienda | Where-Object Nombre -eq 'Mi App De Prueba'
+    if (!$i -or !$i.Activo) { Fallo 'no ve el arranque de una app de la Tienda' }
+    else {
+        $arr.Cambiar($i, $false); if ((Get-ItemProperty $tk).State -ne 1) { Fallo 'no apaga el arranque de una app de la Tienda' }
+        $i = $arr.Leer() | Where-Object Nombre -eq 'Mi App De Prueba'; if ($i.Activo) { Fallo 'no lee que está apagada' }
+        $arr.Cambiar($i, $true); if ((Get-ItemProperty $tk).State -ne 2) { Fallo 'no vuelve a encender' } else { Di 'se ve, se apaga y se enciende' }
+    }
+    Remove-Item (Split-Path $tk) -Recurse
 
     Di '== Punto de restauración'
     try { Di "la app dice: $([SinixZero.SistemaWindows]::CrearPuntoRestauracion())" } catch { Di "no se pudo: $($_.Exception.Message)" }

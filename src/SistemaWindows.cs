@@ -167,7 +167,7 @@ namespace SinixZero
             if (codigo != 0) throw new InvalidOperationException("Windows rechazó el cambio (código " + codigo + ").");
             // Windows pone a 0 la marca de inicio retrasado al desactivar. Se conserva para que Deshacer lo deje igual.
             if (retraso != null) Retraso(nombre, retraso);
-            // El tipo de inicio ya cambió. Si no se puede parar o arrancar ahora, surtirá efecto al reiniciar.
+            // El tipo de inicio ya cambió. Si no se puede parar ahora, surtirá efecto al reiniciar.
             try
             {
                 using (var s = new ServiceController(nombre))
@@ -177,7 +177,6 @@ namespace SinixZero
                         s.Stop();
                         s.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(15));
                     }
-                    else if (modo.StartsWith("automatico") && s.Status == ServiceControllerStatus.Stopped) s.Start();
                 }
             }
             catch (InvalidOperationException) { }
@@ -240,6 +239,7 @@ namespace SinixZero
             catch (FileNotFoundException) { }
             catch (DirectoryNotFoundException) { }
             catch (UnauthorizedAccessException) { }
+            catch (COMException) { }     // el Programador de tareas está apagado
             return r;
         }
 
@@ -293,13 +293,21 @@ namespace SinixZero
         public void QuitarApp(string paquete)
         {
             if (sid != SidActual())
-                throw new InvalidOperationException("Entra en Windows con una cuenta de administrador para quitar apps de tu usuario.");
+                throw new InvalidOperationException("Tu cuenta no es de administrador, así que desde aquí se quitaría la app de la otra cuenta. Quítala en Configuración > Aplicaciones.");
             int codigo = PowerShell("Get-AppxPackage -Name '" + paquete + "' | Remove-AppxPackage", 180000);
             paquetes = null;
             if (codigo != 0) throw new InvalidOperationException("Windows no pudo desinstalar la app (código " + codigo + ").");
         }
 
         // ---- Otros ----
+
+        /// <summary>El escritorio vuelve a mirar los colores y las transparencias sin tener que reiniciarlo.</summary>
+        public static void AvisarAspecto()
+        {
+            IntPtr r;
+            SendMessageTimeout(new IntPtr(0xFFFF), 0x1A, IntPtr.Zero, "ImmersiveColorSet", 2, 200, out r);
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, int m, IntPtr w, string l, int o, int ms, out IntPtr r);
 
         public static bool CrearPuntoRestauracion()
         {

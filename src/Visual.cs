@@ -25,9 +25,18 @@ namespace SinixZero
             Dibujar(d, new Rect(0, 0, ActualWidth, ActualHeight), (double)GetValue(AbiertoProperty), (Brush)FindResource("MarcaA"), (Brush)FindResource("MarcaB"));
         }
 
+        double parte = 1;
+        /// <summary>Lo que falta para llegar a cero, de 1 a 0: las dos mitades se juntan hasta cerrarlo.</summary>
+        public void Cerrar(double falta)
+        {
+            if (Math.Abs(parte - falta) < 0.001) return;
+            parte = falta;
+            BeginAnimation(AbiertoProperty, new DoubleAnimation(falta, TimeSpan.FromMilliseconds(Animacion.Activa ? 900 : 0)) { EasingFunction = Animacion.Suave });
+        }
+
         public void Dibujarse()
         {
-            if (Animacion.Activa) BeginAnimation(AbiertoProperty, new DoubleAnimation(-1.2, 1, TimeSpan.FromMilliseconds(1100)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 } });
+            if (Animacion.Activa) BeginAnimation(AbiertoProperty, new DoubleAnimation(-1.2, parte, TimeSpan.FromMilliseconds(1100)) { EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.5 } });
         }
 
         public static void Dibujar(DrawingContext d, Rect r, double abierto, Brush a, Brush b)
@@ -111,6 +120,9 @@ namespace SinixZero
         public double Hecho { get { return (double)GetValue(HechoProperty); } set { SetValue(HechoProperty, value); } }
         public double Grosor { get; set; }
         bool gira;
+        int piezas;
+        /// <summary>Con más de una, el cero se compone de piezas: una por cada cosa que hay que hacer.</summary>
+        public int Piezas { get { return piezas; } set { if (piezas != value) { piezas = value; InvalidateVisual(); } } }
 
         /// <summary>Se guarda dibujado: con el degradado y los halos, calcularlo en cada paso de la rueda costaba más que toda la página.</summary>
         public Cero()
@@ -151,7 +163,8 @@ namespace SinixZero
             var c = new Point(ActualWidth / 2, ActualHeight / 2);
             double rx = c.X - Grosor / 2, ry = c.Y - Grosor / 2;
             if (rx <= 0 || ry <= 0) return;
-            d.DrawEllipse(null, new Pen((Brush)FindResource("Pista"), Grosor), c, rx, ry);
+            bool trozos = piezas > 1 && !gira;
+            d.DrawEllipse(null, new Pen((Brush)FindResource(trozos ? "Superficie" : "Pista"), trozos ? Grosor + 1 : Grosor), c, rx, ry);
             double pulso = (double)GetValue(PulsoProperty);
             if (pulso > 0)
             {
@@ -165,6 +178,7 @@ namespace SinixZero
                     d.Pop();
                 }
             }
+            if (trozos && Hecho < 1) { Trozos(d, c, rx, ry); return; }
             double h = gira ? 0.3 : Math.Max(0, Math.Min(1, Hecho)), v = gira ? (double)GetValue(VueltaProperty) : 0;
             if (h <= 0) return;
             var brillo = (Brush)FindResource("Brillo");
@@ -189,6 +203,27 @@ namespace SinixZero
                 d.Pop();
             }
             d.DrawGeometry(null, Trazo(brillo, Grosor), g);
+        }
+
+        void Trozos(DrawingContext d, Point c, double rx, double ry)
+        {
+            var listo = new StreamGeometry();
+            var falta = new StreamGeometry();
+            Func<double, double, Point> en = (t, r) => new Point(c.X + (rx + r) * Math.Sin(t * 2 * Math.PI), c.Y - (ry + r) * Math.Cos(t * 2 * Math.PI));
+            int curva = Math.Max(1, 60 / piezas);     // con pocas piezas, cada una necesita más puntos para verse redonda
+            using (var a = listo.Open())
+            using (var b = falta.Open())
+                for (int i = 0; i < piezas; i++)
+                {
+                    bool hecha = i < Math.Round(Hecho * piezas);
+                    double m = hecha ? Grosor / 2 : Grosor * 0.26;
+                    var x = hecha ? a : b;
+                    var puntos = Enumerable.Range(0, curva + 1).Select(k => (i + 0.14 + 0.72 * k / curva) / piezas).ToList();
+                    x.BeginFigure(en(puntos[0], m), true, true);
+                    x.PolyLineTo(puntos.Skip(1).Select(t => en(t, m)).Concat(puntos.AsEnumerable().Reverse().Select(t => en(t, -m))).ToList(), false, false);
+                }
+            d.DrawGeometry((Brush)FindResource("Suave"), null, falta);
+            d.DrawGeometry((Brush)FindResource("Brillo"), null, listo);
         }
 
         static Pen Trazo(Brush b, double grosor)

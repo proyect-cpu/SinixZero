@@ -48,6 +48,7 @@ namespace SinixZero
                     return string.Join(" y ", b.Get().Cast<ManagementObject>().Select(o => Convert.ToString(o["Name"])).Distinct());
             }
             catch (ManagementException) { return "Desconocida"; }
+            catch (COMException) { return "Desconocida"; }
         }
 
         /// <summary>null si conviene; si no, el motivo para no marcarlo en este equipo.</summary>
@@ -70,10 +71,11 @@ namespace SinixZero
         public string Nombre { get; set; }
         public string Orden { get; set; }
         public string Origen { get; set; }
-        public string Ruta { get { return string.IsNullOrWhiteSpace(Orden) ? null : Instalado.Separar(Orden)[0]; } }
+        public string Ruta { get { return Tienda || string.IsNullOrWhiteSpace(Orden) ? null : Instalado.Separar(Orden)[0]; } }
         public bool Activo { get; set; }
         public string Clave;       // clave StartupApproved, la misma que usa el Administrador de tareas
         public string Valor;
+        public bool Tienda;
         public bool PideAdmin { get { return Clave != null && Clave.StartsWith("HKLM"); } }
     }
 
@@ -94,6 +96,7 @@ namespace SinixZero
             DeRegistro(l, RegistryHive.LocalMachine, @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run", "HKLM\\" + Aprobado + "Run32", "Todos los usuarios");
             if (sid == SistemaWindows.SidActual()) DeCarpeta(l, Environment.SpecialFolder.Startup, "HKCU\\" + Aprobado + "StartupFolder", "Tu carpeta de inicio");
             DeCarpeta(l, Environment.SpecialFolder.CommonStartup, "HKLM\\" + Aprobado + "StartupFolder", "Carpeta de inicio común");
+            DeTienda(l);
             return l.OrderByDescending(x => x.Activo).ThenBy(x => x.Nombre).ToList();
         }
 
@@ -116,6 +119,33 @@ namespace SinixZero
                 l.Add(new Inicio { Nombre = Path.GetFileNameWithoutExtension(f.Name), Valor = f.Name, Orden = f.FullName, Origen = origen, Clave = clave, Activo = Activo(clave, f.Name) });
         }
 
+        /// <summary>Las apps de la Tienda guardan su arranque aparte, con un estado: 2 encendida, 1 apagada por ti, 0 nunca encendida.</summary>
+        void DeTienda(List<Inicio> l)
+        {
+            const string datos = @"Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData";
+            using (var b = RegistryKey.OpenBaseKey(RegistryHive.Users, RegistryView.Registry64))
+            using (var k = b.OpenSubKey(sid + @"_Classes\" + datos))
+            {
+                if (k == null) return;
+                foreach (var paquete in k.GetSubKeyNames())
+                    using (var p = k.OpenSubKey(paquete))
+                        foreach (var tarea in p == null ? new string[0] : p.GetSubKeyNames())
+                            using (var t = p.OpenSubKey(tarea))
+                            {
+                                object e = t == null ? null : t.GetValue("State");
+                                if (e is int) l.Add(new Inicio { Nombre = NombreDe(paquete), Orden = paquete, Origen = "App de la Tienda", Clave = @"HKCU\Software\Classes\" + datos + "\\" + paquete + "\\" + tarea, Valor = "State", Tienda = true, Activo = (int)e == 2 || (int)e == 4 });
+                            }
+            }
+        }
+
+        /// <summary>«SpotifyAB.SpotifyMusic_zpdnekdrzrea0» pasa a «Spotify Music».</summary>
+        public static string NombreDe(string paquete)
+        {
+            string n = paquete.Split('_')[0];
+            n = n.Substring(n.LastIndexOf('.') + 1);
+            return System.Text.RegularExpressions.Regex.Replace(n, "(?<=[a-z])(?=[A-Z])", " ");
+        }
+
         bool Activo(string clave, string valor)
         {
             var v = sistema.LeerRegistro(clave, valor);
@@ -126,6 +156,12 @@ namespace SinixZero
 
         public void Cambiar(Inicio i, bool activo)
         {
+            if (i.Tienda)
+            {
+                sistema.EscribirRegistro(i.Clave, i.Valor, new ValorRegistro { Clase = "DWord", Dato = activo ? 2 : 1 });
+                i.Activo = activo;
+                return;
+            }
             var b = new byte[12];
             b[0] = (byte)(activo ? 2 : 3);
             if (!activo) BitConverter.GetBytes(DateTime.UtcNow.ToFileTimeUtc()).CopyTo(b, 4);
@@ -151,7 +187,7 @@ namespace SinixZero
                 new Reparacion { Nombre = "Reparar archivos del sistema", Icono = "\uE90F", Tarda = "Unos 10 min", Nota = "Busca archivos de Windows dañados y los sustituye.", Orden = "sfc /scannow" },
                 new Reparacion { Nombre = "Buscar errores en el disco", Icono = "\uEDA2", Tarda = "Unos 2 min", Nota = "Revisa el disco de Windows sin tener que reiniciar. «NoErrorsFound» significa que está bien.", Orden = "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell -NoProfile -Command \"Repair-Volume -DriveLetter ($env:SystemDrive.Substring(0,1)) -Scan\"" },
                 new Reparacion { Nombre = "Quitar piezas antiguas de Windows Update", Icono = "\uE895", Tarda = "Hasta 20 min", Nota = "Suele liberar varios GB. No podrás desinstalar las actualizaciones que ya fueron sustituidas.", Orden = "DISM /Online /Cleanup-Image /StartComponentCleanup" },
-                new Reparacion { Nombre = "Quitar la instalación anterior de Windows", Icono = "\uEA99", Tarda = "Unos 5 min", Nota = "Abre el Liberador de espacio de Microsoft. Pulsa «Limpiar archivos del sistema» y marca «Instalaciones anteriores». Ya no podrás volver a esa versión.", Orden = "cleanmgr /d %SystemDrive%" },
+                new Reparacion { Nombre = "Quitar la instalación anterior de Windows", Icono = "\uEA99", Tarda = "Unos 5 min", Nota = "Abre el Liberador de espacio de Microsoft. Marca «Instalaciones anteriores de Windows» y acepta. Ya no podrás volver a esa versión.", Orden = "cleanmgr /d %SystemDrive%" },
                 new Reparacion { Nombre = "Vaciar la caché de DNS", Icono = "\uE774", Tarda = "Al momento", Nota = "Útil si una web no abre en este equipo y sí en otro.", Orden = "ipconfig /flushdns" },
                 new Reparacion { Nombre = "Restablecer la conexión de red", Icono = "\uE701", Tarda = "Al momento, y reiniciar", Nota = "Reinicia los ajustes de red. Tendrás que reiniciar y quizá configurar otra vez tu VPN.", Orden = "netsh winsock reset" }
             };

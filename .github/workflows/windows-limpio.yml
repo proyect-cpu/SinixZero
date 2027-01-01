@@ -3,7 +3,7 @@ name: Windows limpio
 on:
   workflow_dispatch:
   push:
-    branches: [prueba-windows]
+    branches: [prueba-windows, mejoras]
 permissions:
   contents: read
 jobs:

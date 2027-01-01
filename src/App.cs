@@ -103,7 +103,7 @@ namespace SinixZero
         {
             get
             {
-                if (Bloqueado) return Estado == Estado.Aplicado ? "Vanguard lo necesita activado: deshazlo" : "Bloqueado: lo necesita Vanguard";
+                if (Bloqueado) return Estado == Estado.Aplicado ? (PuedeRevertir ? "Vanguard lo necesita activado: deshazlo" : "Vanguard lo necesita: actívalo en Seguridad de Windows") : "Bloqueado: lo necesita Vanguard";
                 if (Deshecho) return "Algo deshizo este ajuste";
                 switch (Estado)
                 {
@@ -139,7 +139,7 @@ namespace SinixZero
     {
         const string Todas = "Todos";
         const int Actualizan = 2, Arrancan = 3, Limpian = 4;   // páginas del menú
-        const string Preferencias = @"HKEY_CURRENT_USER\Software\SinixZero";
+        static string Preferencias { get { return Tuyo.Sitio; } }
 
         readonly Window ventana;
         readonly Motor motor;
@@ -150,7 +150,7 @@ namespace SinixZero
         readonly Arranque arranque;
         readonly List<Residuo> residuos;
         readonly Limpieza limpieza;
-        readonly Cero giroLimpieza = new Cero { Grosor = 13 }, giroArchivos = new Cero { Grosor = 15 }, ceroArranque = new Cero { Grosor = 12 };
+        readonly Cero giroLimpieza = new Cero { Grosor = 13 }, giroArchivos = new Cero { Grosor = 13, Piezas = 24 }, ceroArranque = new Cero { Grosor = 12 }, ceroVuelta = new Cero { Grosor = 12 };
         readonly Orbita orbita = new Orbita(78, 100);
         readonly Aurora aurora = new Aurora();
         readonly Marca marca = new Marca();
@@ -163,7 +163,8 @@ namespace SinixZero
         List<Instalado> programas;
         CancellationTokenSource busqueda;
         int quedan, quedaban, buscando;
-        bool medido;
+        bool medido, sobraSabida, historialLeido;
+        string errorHistorial;
         readonly Cero cero = new Cero { Grosor = 21 };
         readonly Perfil principal = new Perfil { Incluye = f => f.Conviene };
         List<Perfil> perfiles;
@@ -206,7 +207,7 @@ namespace SinixZero
             // El estado de los ajustes se lee mientras se construye la ventana.
             var lectura = Task.Run(() => catalogo.Select(a => Leer(a)).ToArray());
             limpieza = Limpieza.Real(sid);
-            residuos = Limpieza.Catalogo().Where(x => admin || !x.Admin).ToList();
+            residuos = Limpieza.Catalogo().Where(x => (admin || !x.Admin) && (!x.Papelera || demo || sid == SistemaWindows.SidActual())).ToList();     // la papelera que vería sería la de la otra cuenta
             filas = catalogo.Select(a => new Fila(a) { Motivo = equipo.Motivo(a) }).ToList();
 
             using (var s = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("Ventana.xaml"), Encoding.UTF8))
@@ -366,6 +367,9 @@ namespace SinixZero
             Buscar<Button>("Recomendados").Click += delegate { foreach (var f in filas) if (Falta(f)) f.Marcado = true; };
             Buscar<Button>("Limpiar").Click += delegate { foreach (var f in filas) f.Marcado = false; };
             Buscar<Button>("Reaplicar").Click += delegate { menu.SelectedIndex = Actualizan; };
+            Buscar<Grid>("DCero").Children.Add(ceroVuelta);
+            Buscar<Button>("DTodo").Click += async delegate { await RevertirTodo(); };
+            Buscar<Button>("DInforme").Click += async delegate { await GuardarInforme(); };
             Buscar<Button>("Exportar").Click += delegate { Exportar(); };
             Buscar<Button>("Importar").Click += delegate { Importar(); };
             aplicar.Click += async delegate { await Aplicar(); };
@@ -378,7 +382,10 @@ namespace SinixZero
             ventana.Closing += (o, e) => { if (ocupado) e.Cancel = true; };
             ventana.PreviewKeyDown += (o, e) =>
             {
-                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && contenido.IsEnabled) { menu.SelectedIndex = 1; ventana.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => buscar.Focus())); e.Handled = true; }
+                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && contenido.IsEnabled && menu.SelectedIndex == Limpian && Modo == 3) { Buscar<TextBox>("PBuscar").Focus(); e.Handled = true; }
+                else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && contenido.IsEnabled) { menu.SelectedIndex = 1; ventana.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => buscar.Focus())); e.Handled = true; }
+                else if (e.Key >= Key.D1 && e.Key <= Key.D7 && Keyboard.Modifiers == ModifierKeys.Control && contenido.IsEnabled) { menu.SelectedIndex = e.Key - Key.D1; e.Handled = true; }
+                else if (e.Key == Key.Escape && contenido.IsEnabled && e.OriginalSource is TextBox && !((TextBox)e.OriginalSource).IsReadOnly) { ((TextBox)e.OriginalSource).Clear(); e.Handled = true; }
             };
         }
 
@@ -427,7 +434,7 @@ namespace SinixZero
             b.Content = l.Count == 1 ? "Recuperarlo" : "Recuperar los " + l.Count;
             Buscar<ItemsControl>("ListaCambios").ItemsSource = l;
             int fallos = historial.Count(x => !x.Bien);
-            Buscar<TextBlock>("UResumen").Text = historial.Count == 0 ? "Leyendo el historial…" : historial.Count + " actualizaciones, " + (fallos == 0 ? "ninguna pendiente por fallo" : fallos == 1 ? "1 no se llegó a instalar" : fallos + " no se llegaron a instalar");
+            Buscar<TextBlock>("UResumen").Text = errorHistorial != null ? "Windows no dejó leer el historial: " + errorHistorial : !historialLeido ? "Leyendo el historial…" : historial.Count == 0 ? "El historial de Windows está vacío" : historial.Count + " actualizaciones, " + (fallos == 0 ? "ninguna pendiente por fallo" : fallos == 1 ? "1 no se llegó a instalar" : fallos + " no se llegaron a instalar");
             Buscar<ItemsControl>("ListaUpdate").ItemsSource = historial;
             Buscar<TextBlock>("HUpdateTexto").Text = l.Count == 0 ? "Todo en su sitio" : l.Count == 1 ? "Deshizo 1 ajuste" : "Se deshicieron " + l.Count;
             Buscar<TextBlock>("HUpdateTexto").SetResourceReference(TextBlock.ForegroundProperty, l.Count == 0 ? "Texto" : "Moderado");
@@ -437,7 +444,6 @@ namespace SinixZero
         public async Task Completar()
         {
             string grafica = "Gráfica de ejemplo";
-            string error = null;
             if (demo)
             {
                 var hoy = DateTime.Today;
@@ -456,16 +462,16 @@ namespace SinixZero
                 grafica = await g;
                 requisitos = await v;
                 try { historial = await h; }
-                catch (Exception e) { error = e.Message; }
+                catch (Exception e) { errorHistorial = e.Message; }
             }
+            historialLeido = true;
             await Rueda.Quieta();
             MostrarDatos(grafica);
             MostrarVanguard();
             MostrarUpdate();
-            if (error != null) Buscar<TextBlock>("UResumen").Text = "Windows no dejó leer el historial: " + error;
             var a = demo ? 1 : arranque.Leer().Count(x => x.Activo);
             programasArranque = a;
-            Buscar<Button>("HArranque").Content = a == 0 ? "Nada arranca solo" : a == 1 ? "Arranca 1 programa" : "Arrancan " + a + " programas";
+            Buscar<Button>("HArranque").Content = a == 0 ? "Nada arranca solo" : a == 1 ? "Ver 1 programa de arranque" : "Ver " + a + " programas de arranque";
             MostrarPasos();
         }
 
@@ -589,6 +595,9 @@ namespace SinixZero
             Buscar<TextBlock>("Nota").Text = juego ? "Modo Juego: Vanguard queda protegido" : "Modo Recomendado";
             Buscar<Button>("ACero").Content = quedan == 0 ? "Ver más ajustes" : admin ? "Dejarlo en cero" : "Dejarlo en cero como administrador";
             Buscar<Button>("VerRecomendados").Visibility = quedan == 0 ? Visibility.Collapsed : Visibility.Visible;
+            cero.Piezas = utiles.Count;
+            marca.Cerrar(utiles.Count == 0 ? 0 : quedan / (double)utiles.Count);
+            MostrarVuelta();
             cero.Tag = utiles.Count == 0 ? 1.0 : 1 - quedan / (double)utiles.Count;
             Celebrar();
 
@@ -631,7 +640,8 @@ namespace SinixZero
             int si = l.Count(x => x.Activo);
             Buscar<TextBlock>("ICuenta").Text = si.ToString();
             Buscar<TextBlock>("ITitulo").Text = si == 0 ? "Nada se abre con Windows" : si == 1 ? "1 programa se abre con Windows" : si + " programas se abren con Windows";
-            double hasta = l.Count == 0 ? 0 : si / (double)l.Count;
+            double hasta = l.Count == 0 ? 1 : 1 - si / (double)l.Count;     // se cierra cuando nada arranca solo
+            ceroArranque.Piezas = l.Count;
             if (Animacion.Activa) ceroArranque.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(hasta, TimeSpan.FromMilliseconds(600)) { EasingFunction = Animacion.Suave });
             else ceroArranque.Hecho = hasta;
         }
@@ -690,11 +700,10 @@ namespace SinixZero
             Buscar<Button>("ABorrar").Click += async delegate { await BorrarArchivos(); };
             Buscar<Button>("ACopias").Click += delegate
             {
-                foreach (var g in encontrados[2].GroupBy(x => x.Grupo)) { int n = 0; foreach (var x in g) x.Marcado = n++ > 0; }
+                foreach (var g in encontrados[2].GroupBy(x => x.Grupo)) { int n = 0; foreach (var x in g) x.Marcado = n++ > 0 && !x.EsDePrograma; }
             };
         }
 
-        const string SitioSobra = @"HKEY_CURRENT_USER\Software\SinixZero";
         volatile bool sinPrisa;
 
         /// <summary>
@@ -704,12 +713,13 @@ namespace SinixZero
         public async Task MedirAlAbrir()
         {
             if (demo || menu.SelectedIndex == Limpian) { await Medir(); return; }
-            var t = (Registry.GetValue(SitioSobra, "Sobra", null) as string ?? "").Split('|');
+            var t = (Registry.GetValue(Preferencias, "Sobra", null) as string ?? "").Split('|');
             DateTime d;
             long b;
             if (t.Length == 2 && DateTime.TryParseExact(t[0], "yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out d) && d.Date == DateTime.Today && long.TryParse(t[1], out b))
             {
                 sobra = b;
+                sobraSabida = true;
                 Buscar<TextBlock>("HEspacio").Text = b == 0 ? "Nada que limpiar" : Residuo.Texto(b) + " de sobra";
                 MostrarPasos();
                 return;
@@ -771,7 +781,9 @@ namespace SinixZero
             long total = hay.Sum(x => x.Bytes);
             Buscar<TextBlock>("HEspacio").Text = total == 0 ? "Nada que limpiar" : Residuo.Texto(total) + " de sobra";
             sobra = total;
-            if (!demo) Registry.SetValue(SitioSobra, "Sobra", DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "|" + total);
+            sobraSabida = true;
+            RefrescarDisco();
+            if (!demo) Registry.SetValue(Preferencias, "Sobra", DateTime.Now.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + "|" + total);
             MostrarPasos();
             if (total == 0) titulo.Text = "No queda nada que limpiar";
             else Animacion.Contar(titulo, 0, total, x => "Puedes liberar hasta " + Residuo.Texto((long)x));
@@ -797,7 +809,7 @@ namespace SinixZero
             var franja = Buscar<Grid>("LFranja");
             var leyenda = Buscar<WrapPanel>("LLeyenda");
             franja.ColumnDefinitions.Clear();
-            var tonos = new[] { 1.0, 0.72, 0.5, 0.33, 0.2 };
+            var tonos = new[] { 1.0, 1.0, 0.62, 0.62, 0.45 };
             int i = 0;
             foreach (var g in hay.GroupBy(x => x.Grupo).OrderByDescending(g => g.Sum(x => x.Bytes)))
             {
@@ -805,12 +817,12 @@ namespace SinixZero
                 long suma = g.Sum(x => x.Bytes);
                 franja.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(suma, total / 100.0), GridUnitType.Star) });
                 var b = new Border { CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 3, 0), Opacity = tono, ToolTip = g.Key + ": " + Residuo.Texto(suma) };
-                b.SetResourceReference(Border.BackgroundProperty, "Acento");
+                b.SetResourceReference(Border.BackgroundProperty, i % 2 == 0 ? "Acento" : "MarcaB");
                 Grid.SetColumn(b, i);
                 franja.Children.Add(b);
 
                 var punto = new Border { Width = 11, Height = 11, CornerRadius = new CornerRadius(3), Opacity = tono, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center };
-                punto.SetResourceReference(Border.BackgroundProperty, "Acento");
+                punto.SetResourceReference(Border.BackgroundProperty, i % 2 == 0 ? "Acento" : "MarcaB");
                 var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 22, 4) };
                 fila.Children.Add(punto);
                 fila.Children.Add(new TextBlock { Text = g.Key + "  " + Residuo.Texto(suma) });
@@ -830,7 +842,7 @@ namespace SinixZero
             var b = Buscar<Button>("Vaciar");
             b.Visibility = total > 0 ? Visibility.Visible : Visibility.Collapsed;
             b.IsEnabled = m > 0;
-            b.Content = m > 0 ? "Liberar " + Residuo.Texto(m) : "Marca algo para limpiar";
+            b.Content = m > 0 ? "Liberar " + Residuo.Texto(m) + (m < total ? " de " + Residuo.Texto(total) : "") : "Marca algo para limpiar";
             double parte = total == 0 ? 1 : m / (double)total;
             if (Animacion.Activa) giroLimpieza.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(parte, TimeSpan.FromMilliseconds(400)) { EasingFunction = Animacion.Suave });
             else giroLimpieza.Hecho = parte;
@@ -845,6 +857,7 @@ namespace SinixZero
             b.IsEnabled = false;
             var l = demo ? new List<Archivo> { new Archivo { Ruta = @"C:\Ejemplo\archivo.tmp", Bytes = x.Bytes } } : await Task.Run(() => limpieza.Mayores(x, 60));
             b.IsEnabled = true;
+            if (!contenido.IsEnabled) return;     // mientras tanto has empezado otra cosa
             await Preguntar(x.Nombre + ": los archivos más grandes", l.Count == 0 ? "Ya no hay archivos." : string.Join("\n\n", l.Select(a => a.Tamano + "\n" + a.Ruta)), "Entendido", null, false);
         }
 
@@ -859,6 +872,8 @@ namespace SinixZero
 
         async Task Vaciar()
         {
+            // La papelera puede haber crecido desde que se midió: se pregunta con lo que hay ahora.
+            foreach (var p in residuos.Where(x => x.Papelera && x.Marcado && !demo).ToList()) await Task.Run(() => limpieza.Medir(p));
             var m = residuos.Where(x => x.Marcado && x.Bytes > 0).ToList();
             var abiertos = demo ? new List<Residuo>() : m.Where(x => Limpieza.Abierto(x) != null).ToList();
             var t = new StringBuilder();
@@ -911,7 +926,11 @@ namespace SinixZero
             buscar.Content = busca ? "Detener" : l == null ? "Buscar" : "Buscar otra vez";
             buscar.IsEnabled = buscando == 0 || busca;
             Buscar<Button>("ACopias").Visibility = m == 2 && l != null && l.Count > 0 && !busca ? Visibility.Visible : Visibility.Collapsed;
-            Buscar<Grid>("AGiro").Visibility = busca ? Visibility.Visible : Visibility.Collapsed;
+            if (Animacion.Activa) giroArchivos.BeginAnimation(Cero.HechoProperty, new DoubleAnimation(l == null || busca ? 0 : 1, TimeSpan.FromMilliseconds(600)) { EasingFunction = Animacion.Suave });
+            else giroArchivos.Hecho = l == null || busca ? 0 : 1;
+            Buscar<System.Windows.Controls.Primitives.UniformGrid>("APistas").Visibility = l == null || busca ? Visibility.Visible : Visibility.Collapsed;
+            Buscar<TextBlock>("AMira").Text = m == 1 ? "Archivos de más de 100 MB en tus carpetas: vídeos, copias, instaladores y juegos descargados a mano." : "Archivos de más de 1 MB con el mismo contenido, byte a byte. El nombre y la fecha dan igual.";
+            Buscar<TextBlock>("ANoToca").Text = m == 1 ? "Carpetas de programas, enlaces y lo que solo está en la nube." : "Programas, enlaces y lo que solo está en la nube. Nunca deja un archivo sin ninguna copia.";
             var filasVisibles = busca || l == null ? new List<Archivo>() : l.ToList();
             for (int i = 0; i < filasVisibles.Count; i++) filasVisibles[i].Cabecera = i == 0 || filasVisibles[i - 1].Grupo != filasVisibles[i].Grupo ? filasVisibles[i].Grupo : null;
             Tandas.Poner(Buscar<ItemsControl>("ListaArchivos"), filasVisibles);
@@ -967,20 +986,22 @@ namespace SinixZero
             var m = encontrados[modo].Where(x => x.Marcado).ToList();
             if (demo ? modo == 2 && encontrados[2].All(x => x.Marcado) : Limpieza.BorraTodas(encontrados[modo]))
             {
-                await Preguntar("Deja al menos una copia", "Has marcado todas las copias de un mismo archivo. Desmarca una para no perderlo.", "Entendido", null, false);
+                await Preguntar("Deja al menos una copia", "De algún archivo no quedaría ninguna copia igual: las has marcado todas o la que dejas ha cambiado. Desmarca una o busca otra vez.", "Entendido", null, false);
                 return;
             }
             if (!await Preguntar(m.Count == 1 ? "¿Enviar este archivo a la papelera?" : "¿Enviar " + m.Count + " archivos a la papelera?", string.Join("\n", m.Take(40).Select(x => x.Ruta)) + (m.Count > 40 ? "\n… y " + (m.Count - 40) + " más" : "") + "\n\nPodrás recuperarlos desde la papelera. El espacio se libera al vaciarla.", "Enviar a la papelera", "Cancelar", false)) return;
+            // Ha podido pasar un rato con la pregunta abierta.
+            if (!demo && modo == 2 && Limpieza.BorraTodas(encontrados[2])) { await Preguntar("La copia que ibas a conservar ha cambiado", "No se ha borrado nada. Busca otra vez para comparar los archivos como están ahora.", "Entendido", null, false); return; }
             var h = new WindowInteropHelper(ventana).Handle;
             int fallos = 0;
             foreach (var x in m)
             {
-                if (demo || Limpieza.ALaPapelera(h, x.Ruta)) encontrados[modo].Remove(x);
+                if (demo || (modo != 2 || x.Intacto) && Limpieza.ALaPapelera(h, x.Ruta)) encontrados[modo].Remove(x);
                 else fallos++;
             }
             if (modo == 2) encontrados[2] = encontrados[2].GroupBy(x => x.Grupo).Where(g => g.Count() > 1).SelectMany(g => g).ToList();
             MostrarArchivos();
-            if (fallos > 0) await Preguntar("Algunos archivos siguen ahí", fallos + (fallos == 1 ? " archivo no se pudo borrar" : " archivos no se pudieron borrar") + " porque está en uso, protegido o lo cancelaste.", "Entendido", null, false);
+            if (fallos > 0) await Preguntar("Algunos archivos siguen ahí", fallos + (fallos == 1 ? " archivo no se pudo borrar" : " archivos no se pudieron borrar") + ". Puede estar en uso o protegido, haber cambiado desde la búsqueda, tener una ruta demasiado larga o que lo cancelaras.", "Entendido", null, false);
         }
 
         void AbrirCarpeta(object o, RoutedEventArgs e)
@@ -1133,6 +1154,55 @@ namespace SinixZero
             await Terminar(e.Count == 0 ? 1 : 0, e, new List<Fila> { f }, "deshecho");
         }
 
+        // ---- Volver atrás ----
+
+        void MostrarVuelta()
+        {
+            int n = filas.Count(f => f.PuedeRevertir);
+            Buscar<TextBlock>("DCuenta").Text = n.ToString();
+            Buscar<TextBlock>("DTitulo").Text = n == 0 ? "No hay nada que deshacer" : n == 1 ? "1 ajuste se puede deshacer" : n + " ajustes se pueden deshacer";
+            Buscar<TextBlock>("DTexto").Text = n == 0 ? "Cuando apliques un ajuste, aquí podrás volver atrás de una vez y ver cada valor de antes y de ahora."
+                : "SinixZero guardó cómo estaba cada valor antes de tocarlo. Puedes devolverlos todos de una vez o ver qué cambió exactamente.";
+            Buscar<Button>("DTodo").Visibility = Buscar<Button>("DInforme").Visibility = n == 0 ? Visibility.Collapsed : Visibility.Visible;
+            ceroVuelta.Piezas = n;
+            ceroVuelta.Hecho = n > 1 ? 0.9999 : n;
+        }
+
+        async Task RevertirTodo()
+        {
+            var m = filas.Where(f => f.PuedeRevertir).ToList();
+            if (!admin) { await PedirPermiso(new string[0]); return; }
+            var t = new StringBuilder("Windows volverá a estar como antes de usar SinixZero en esto:\n\n");
+            foreach (var f in m) t.AppendLine("  •  " + f.Titulo);
+            t.Append("\nLas apps que quitaste no vuelven solas: puedes instalarlas otra vez desde la Tienda.");
+            if (!await Preguntar(m.Count == 1 ? "¿Deshacer el ajuste?" : "¿Deshacer los " + m.Count + " ajustes?", t.ToString(), "Deshacer todo", "Cancelar", false)) return;
+            var errores = new List<string>();
+            int bien = 0;
+            for (int i = 0; i < m.Count; i++)
+            {
+                var f = m[i];
+                Progreso("Deshaciendo", f.Titulo, i, m.Count);
+                var e = await Task.Run(() => motor.Revertir(f.Ajuste));
+                if (e.Count == 0) { bien++; memoria.Olvidar(f.Ajuste.Id); } else errores.Add(f.Titulo + "\n" + string.Join("\n", e));
+            }
+            await Terminar(bien, errores, m, "deshecho");
+        }
+
+        async Task GuardarInforme()
+        {
+            var d = new SaveFileDialog { FileName = "antes-y-despues.html", Filter = "Página web|*.html" };
+            if (d.ShowDialog(ventana) != true) return;
+            string error = null;
+            try
+            {
+                var l = await Task.Run(() => filas.Where(f => f.PuedeRevertir).Select(f => new Informe.Entrada { Ajuste = f.Ajuste, Cambios = motor.Historia(f.Ajuste) }).ToList());
+                File.WriteAllText(d.FileName, Informe.Crear(l, equipo.Windows, DateTime.Now), new UTF8Encoding(false));
+            }
+            catch (Exception e) { error = e.Message; }
+            if (error != null) await Preguntar("No se pudo guardar", error, "Entendido", null, false);
+            else Abrir(d.FileName);
+        }
+
         async Task Terminar(int bien, List<string> errores, List<Fila> tocadas, string verbo)
         {
             ocupado = false;
@@ -1140,6 +1210,7 @@ namespace SinixZero
             var t = new StringBuilder();
             if (bien > 0)
             {
+                if (!demo) { var x = Task.Run(() => SistemaWindows.AvisarAspecto()); }
                 var r = tocadas.Select(f => f.Ajuste.Reinicio).ToList();
                 if (r.Contains("equipo")) t.AppendLine("Reinicia el equipo para terminar.");
                 else if (r.Contains("sesion")) t.AppendLine("Cierra sesión y vuelve a entrar para terminar.");
@@ -1204,11 +1275,13 @@ namespace SinixZero
 
         // ---- Diálogo ----
 
-        Task<bool> Preguntar(string titulo, string texto, string si, string no, bool entender)
+        async Task<bool> Preguntar(string titulo, string texto, string si, string no, bool entender)
         {
+            // Un aviso que llega tarde espera su turno: no tapa otra pregunta ni una operación en marcha.
+            while (respuesta != null || ocupado) await Task.Delay(100);
             Mostrar(titulo, texto);
             cProgreso.Visibility = Visibility.Collapsed;
-            cSi.Visibility = Visibility.Visible;
+            cSi.Visibility = ((UIElement)cSi.Parent).Visibility = Visibility.Visible;
             cSi.Content = si;
             cSi.IsEnabled = !entender;
             cSi.IsDefault = !entender;
@@ -1218,15 +1291,15 @@ namespace SinixZero
             cSi.IsEnabled = !entender;
             cEntiendo.Visibility = entender ? Visibility.Visible : Visibility.Collapsed;
             respuesta = new TaskCompletionSource<bool>();
-            ventana.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => (entender ? (IInputElement)cEntiendo : cSi).Focus()));
-            return respuesta.Task;
+            var foco = ventana.Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(() => (entender ? (IInputElement)cEntiendo : cSi).Focus()));
+            return await respuesta.Task;
         }
 
         void Progreso(string titulo, string texto, int hechos, int total)
         {
             ocupado = true;
             Mostrar(titulo, texto);
-            cSi.Visibility = cNo.Visibility = cEntiendo.Visibility = Visibility.Collapsed;
+            cSi.Visibility = cNo.Visibility = cEntiendo.Visibility = ((UIElement)cSi.Parent).Visibility = Visibility.Collapsed;
             cProgreso.Visibility = Visibility.Visible;
             cProgreso.IsIndeterminate = hechos < 0;
             if (hechos < 0) return;
@@ -1284,7 +1357,7 @@ namespace SinixZero
             }
             ventana.Resources["Heroe"] = o ? new LinearGradientBrush(color("#0F2B4A"), color("#0D1526"), 20) : new LinearGradientBrush(color("#CDE8FA"), color("#FFFFFF"), 20);
             Buscar<Button>("CambiarTema").Content = o ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
-            foreach (var n in new[] { "Cero", "Logo", "LCero", "AGiro", "RCero", "ICero" }) if (menu != null) foreach (UIElement e in Buscar<Grid>(n).Children) e.InvalidateVisual();
+            foreach (var n in new[] { "Cero", "Logo", "LCero", "AGiro", "RCero", "ICero", "DCero" }) if (menu != null) foreach (UIElement e in Buscar<Grid>(n).Children) e.InvalidateVisual();
             orbita.Repintar();
             aurora.Repintar();
             BarraDeTitulo();
@@ -1317,7 +1390,15 @@ namespace SinixZero
         {
             // En métodos aparte: así el proceso en segundo plano no llega a cargar la interfaz.
             if (args.Contains(Fondo.Argumento)) return Fondo.Ejecutar();
+            if (args.Contains(Comprobacion.Argumento)) return Comprobar();
             return Ventana(args);
+        }
+
+        static int Comprobar()
+        {
+            // Nadie mira este proceso: si falla, no hay aviso y se prueba la próxima vez.
+            try { return Comprobacion.Ejecutar(); }
+            catch (Exception e) { Console.Error.WriteLine(e); return -1; }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -1336,10 +1417,12 @@ namespace SinixZero
                 bool demo = args.Contains("--demo");
                 if (compilacion < 22000 && !demo) throw new InvalidOperationException("SinixZero solo funciona en Windows 11.");
 
-                string animar = opcion("--animar") ?? Convert.ToString(Registry.GetValue(@"HKEY_CURRENT_USER\Software\SinixZero", "Animaciones", ""));
+                string sid = opcion("--sid") ?? SistemaWindows.SidDelEscritorio();
+                Tuyo.Es(sid);
+                string animar = opcion("--animar") ?? Convert.ToString(Registry.GetValue(Tuyo.Sitio, "Animaciones", ""));
                 Animacion.Elegida = animar == "si" ? true : animar == "no" ? false : (bool?)null;
                 string tema = opcion("--tema");
-                var p = new Principal(opcion("--sid") ?? SistemaWindows.SidDelEscritorio(), demo, tema == null ? (bool?)null : tema == "oscuro", opcion("--modo"));
+                var p = new Principal(sid, demo, tema == null ? (bool?)null : tema == "oscuro", opcion("--modo"));
                 if (opcion("--marcar") != null) p.Marcar(opcion("--marcar").Split(','));
                 int pagina;
                 if (!int.TryParse(opcion("--pagina"), out pagina) || pagina < 0 || pagina > 6) pagina = 0;

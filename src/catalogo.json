@@ -103,7 +103,7 @@
     "id": "seguimiento-apps", "categoria": "Telemetría", "riesgo": "seguro", "recomendado": true, "reinicio": "sesion",
     "titulo": "No registrar qué programas abres",
     "descripcion": "Windows deja de anotar tus programas para ordenar el menú Inicio.",
-    "efecto": "Desaparece la lista de «más usadas».",
+    "efecto": "Desaparece la lista de «más usadas», y la ventana Ejecutar (Win+R) puede dejar de recordar lo que escribes.",
     "cambios": [
       {"reg": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valores": {"Start_TrackProgs": 0}}
     ]

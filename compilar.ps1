@@ -13,7 +13,7 @@ $comun = @(
 )
 
 if ($Pruebas) {
-    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Ram.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
+    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Ram.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & "$dist\Pruebas.exe"
     exit $LASTEXITCODE
@@ -21,7 +21,7 @@ if ($Pruebas) {
 
 & "$fx\csc.exe" $comun /target:winexe "/out:$dist\SinixZero.exe" "/win32manifest:$src\app.manifest" "/win32icon:$src\SinixZero.ico" `
     "/lib:$fx\WPF" /r:PresentationCore.dll /r:PresentationFramework.dll /r:WindowsBase.dll "/r:$fx\System.Xaml.dll" `
-    "/resource:$src\Ventana.xaml,Ventana.xaml" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Ram.cs" "$src\Fondo.cs" "$src\Visual.cs" "$src\Velo.cs" "$src\Icono.cs" "$src\Rueda.cs" "$src\PaginaMemoria.cs" "$src\PaginaInicio.cs" "$src\App.cs"
+    "/resource:$src\Ventana.xaml,Ventana.xaml" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Ram.cs" "$src\Fondo.cs" "$src\Visual.cs" "$src\Velo.cs" "$src\Icono.cs" "$src\Rueda.cs" "$src\PaginaMemoria.cs" "$src\PaginaInicio.cs" "$src\App.cs"
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 Write-Output "Listo: $dist\SinixZero.exe"
 

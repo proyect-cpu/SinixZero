@@ -51,6 +51,49 @@ namespace SinixZero
         }
     }
 
+    /// <summary>Las preferencias son de quien usa el escritorio, aunque otra cuenta haya dado el permiso de administrador.</summary>
+    public static class Tuyo
+    {
+        static string sid;
+        public static string Raiz { get { return sid == null ? "HKEY_CURRENT_USER" : @"HKEY_USERS\" + sid; } }
+        public static string Sitio { get { return Raiz + @"\Software\SinixZero"; } }
+        public static void Es(string s) { sid = s == SistemaWindows.SidActual() ? null : s; }
+        public static RegistryKey Abrir(string clave, bool escribir) { return sid == null ? Registry.CurrentUser.OpenSubKey(clave, escribir) : Registry.Users.OpenSubKey(sid + "\\" + clave, escribir); }
+    }
+
+    /// <summary>
+    /// Mira si algo deshizo tus ajustes y termina. Lo abre el segundo plano dos veces al día, en un proceso aparte
+    /// para no cargar el catálogo en el que se queda abierto.
+    /// </summary>
+    public static class Comprobacion
+    {
+        public const string Argumento = "--comprobar";
+
+        /// <summary>Cuántos ajustes se han deshecho desde la última vez que se avisó.</summary>
+        public static int Ejecutar()
+        {
+            using (var p = System.Diagnostics.Process.GetCurrentProcess()) p.PriorityClass = System.Diagnostics.ProcessPriorityClass.BelowNormal;
+            string sid = SistemaWindows.SidActual();
+            bool juego = "juego".Equals(Registry.GetValue(Tuyo.Sitio, "Modo", null));
+            var deshechos = Deshechos(Catalogo.Cargar(), new Motor(new SistemaWindows(sid), new Copia(null, false)), new Memoria(sid), juego);
+            var avisados = Convert.ToString(Registry.GetValue(Tuyo.Sitio, "Avisados", "")).Split(',');
+            Registry.SetValue(Tuyo.Sitio, "Avisados", string.Join(",", deshechos));
+            return deshechos.Except(avisados).Count();
+        }
+
+        public static List<string> Deshechos(IEnumerable<Ajuste> catalogo, Motor motor, Memoria memoria, bool juego)
+        {
+            var l = new List<string>();
+            foreach (var a in catalogo.Where(a => memoria.Visto(a.Id) != null && !(juego && a.Vanguard)))
+            {
+                var e = motor.EstadoDe(a);
+                if (e == Estado.Aplicado) memoria.Ver(a.Id, DateTime.Now);     // acota mejor cuándo se deshizo
+                else if (e != Estado.NoDisponible) l.Add(a.Id);
+            }
+            return l;
+        }
+    }
+
     public class Actualizacion
     {
         public string Titulo { get; set; }

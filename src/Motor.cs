@@ -155,11 +155,48 @@ namespace SinixZero
         {
             this.archivo = archivo;
             this.proteger = proteger;
-            if (archivo != null && File.Exists(archivo))
+            if (archivo != null && File.Exists(archivo)) datos = Leer();
+        }
+
+        Dictionary<string, List<Original>> Leer()
+        {
+            Dictionary<string, List<Original>> d;
+            try { d = new JavaScriptSerializer().Deserialize<Dictionary<string, List<Original>>>(File.ReadAllText(archivo, Encoding.UTF8)); }
+            catch (Exception e) { throw new InvalidDataException("La copia de tus valores originales está dañada: " + archivo, e); }
+            if (d == null) throw new InvalidDataException("La copia de tus valores originales está vacía: " + archivo);
+            return d;
+        }
+
+        /// <summary>
+        /// Cambia la copia partiendo de lo que hay en el disco, porque otra cuenta puede tener SinixZero abierto.
+        /// Solo se da por guardado lo que de verdad llegó al archivo: si falla, todo queda como estaba.
+        /// </summary>
+        void Cambiar(Action<Dictionary<string, List<Original>>> hacer)
+        {
+            if (archivo == null) { hacer(datos); return; }
+            string carpeta = Path.GetDirectoryName(archivo);
+            Directory.CreateDirectory(carpeta);
+            if (proteger) Proteger(carpeta);
+            using (Cerrojo())
             {
-                try { datos = new JavaScriptSerializer().Deserialize<Dictionary<string, List<Original>>>(File.ReadAllText(archivo, Encoding.UTF8)); }
-                catch (Exception e) { throw new InvalidDataException("La copia de tus valores originales está dañada: " + archivo, e); }
-                if (datos == null) throw new InvalidDataException("La copia de tus valores originales está vacía: " + archivo);
+                var d = File.Exists(archivo) ? Leer() : datos.ToDictionary(x => x.Key, x => x.Value.ToList());
+                hacer(d);
+                Guardar(d);
+                datos = d;
+            }
+        }
+
+        FileStream Cerrojo()
+        {
+            for (int i = 0; ; i++)
+            {
+                try { return new FileStream(archivo + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+                catch (Exception e)
+                {
+                    // El archivo del otro se está borrando o sigue en uso: se espera hasta diez segundos.
+                    if (i >= 200 || !(e is IOException) && !(e is UnauthorizedAccessException)) throw;
+                    System.Threading.Thread.Sleep(50);
+                }
             }
         }
 
@@ -171,46 +208,51 @@ namespace SinixZero
 
         public void Agregar(string id, Original o)
         {
-            if (!datos.ContainsKey(id)) datos[id] = new List<Original>();
-            datos[id].Add(o);
-            Guardar();
+            Cambiar(d =>
+            {
+                if (!d.ContainsKey(id)) d[id] = new List<Original>();
+                // Si otra ventana ya guardó el original, el bueno es aquel: lo de ahora ya está cambiado.
+                if (!d[id].Any(x => x.Clave == o.Clave)) d[id].Add(o);
+            });
         }
 
         public void Quitar(string id, Original o)
         {
-            if (!datos.ContainsKey(id)) return;
-            datos[id].Remove(o);
-            if (datos[id].Count == 0) datos.Remove(id);
-            Guardar();
+            Cambiar(d =>
+            {
+                if (!d.ContainsKey(id)) return;
+                d[id].RemoveAll(x => x.Clave == o.Clave);
+                if (d[id].Count == 0) d.Remove(id);
+            });
         }
 
         /// <summary>«claves» existen gracias a «o», de la más profunda a la más alta. El encargo de quitarlas pasa a otro cambio que siga dentro.</summary>
         public void Heredar(List<string> claves, Original o)
         {
+            Cambiar(d => Heredar(d, claves, o));
+        }
+
+        static void Heredar(Dictionary<string, List<Original>> d, List<string> claves, Original o)
+        {
             const string tipo = "registro|";
             foreach (var k in claves)
             {
                 string dentro = tipo + k.ToLowerInvariant();
-                foreach (var x in datos.Values.SelectMany(l => l))
+                foreach (var x in d.Values.SelectMany(l => l))
                 {
-                    if (x == o || !(x.Clave.StartsWith(dentro + "\\", StringComparison.Ordinal) || x.Clave.StartsWith(dentro + "|", StringComparison.Ordinal))) continue;
+                    if (x.Clave == o.Clave || !(x.Clave.StartsWith(dentro + "\\", StringComparison.Ordinal) || x.Clave.StartsWith(dentro + "|", StringComparison.Ordinal))) continue;
                     string suya = x.Clave.Substring(tipo.Length, x.Clave.LastIndexOf('|') - tipo.Length);
                     x.ClaveNueva = true;
                     x.Superiores = Math.Max(x.Superiores, suya.Count(q => q == '\\') - claves[claves.Count - 1].Count(q => q == '\\'));
-                    Guardar();
                     return;
                 }
             }
         }
 
-        void Guardar()
+        void Guardar(Dictionary<string, List<Original>> d)
         {
-            if (archivo == null) return;
-            string carpeta = Path.GetDirectoryName(archivo);
-            Directory.CreateDirectory(carpeta);
-            if (proteger) Proteger(carpeta);
             string temporal = archivo + ".tmp";
-            File.WriteAllText(temporal, new JavaScriptSerializer().Serialize(datos), new UTF8Encoding(false));
+            File.WriteAllText(temporal, new JavaScriptSerializer().Serialize(d), new UTF8Encoding(false));
             if (File.Exists(archivo)) File.Replace(temporal, archivo, null);
             else File.Move(temporal, archivo);
         }
@@ -254,7 +296,7 @@ namespace SinixZero
             {
                 case TipoCambio.Registro:
                     var v = sistema.LeerRegistro(c.Objetivo, c.Valor);
-                    return v != null && (Igual(v.Dato, c.Dato) || c.Acepta.Any(x => Igual(v.Dato, x)));
+                    return v != null && (Vale(v, c.Dato) || c.Acepta.Any(x => Vale(v, x)));
                 case TipoCambio.Servicio:
                     string m = sistema.LeerServicio(c.Objetivo);
                     if (m == null) return null;
@@ -266,6 +308,9 @@ namespace SinixZero
                     return sistema.AppInstalada(c.Objetivo) ? false : (bool?)null;
             }
         }
+
+        /// <summary>Un «1» guardado como texto no le sirve a Windows donde espera un número.</summary>
+        static bool Vale(ValorRegistro v, object pedido) { return Igual(v.Dato, pedido) && (!(pedido is int) || v.Clase == "DWord"); }
 
         static bool Igual(object a, object b)
         {
@@ -279,16 +324,28 @@ namespace SinixZero
             foreach (var c in a.Cambios.Where(c => Cumple(c) == false))
             {
                 if (c.Tipo == TipoCambio.App) { l.Add("La app volvió a instalarse: " + c.Objetivo); continue; }
-                string ahora;
-                if (c.Tipo == TipoCambio.Registro)
-                {
-                    var v = sistema.LeerRegistro(c.Objetivo, c.Valor);
-                    ahora = v == null ? "borrado" : Convert.ToString(v.Dato);
-                }
-                else ahora = c.Tipo == TipoCambio.Servicio ? sistema.LeerServicio(c.Objetivo) : "activada";
-                l.Add(c.Describir() + "\n   Ahora: " + ahora);
+                l.Add(c.Describir() + "\n   Ahora: " + Decir(c, LeerOriginal(c), "borrado"));
             }
             return l;
+        }
+
+        static string Decir(Cambio c, Original o, string nada)
+        {
+            if (!o.Existia || o.Dato == null) return nada;
+            if (c.Tipo == TipoCambio.Tarea) return Convert.ToBoolean(o.Dato) ? "activada" : "deshabilitada";
+            string t = Convert.ToString(o.Dato).Replace("\0", ", ");
+            return t == "" ? "(vacío)" : t + (c.Dato is int && o.Clase != null && o.Clase != "DWord" ? " (guardado como " + o.Clase + ")" : "");
+        }
+
+        /// <summary>Cada valor que cambió SinixZero, como estaba y como está. Solo los que se pueden deshacer.</summary>
+        public List<Huella> Historia(Ajuste a)
+        {
+            return Guardados(a).Select(p => new Huella
+            {
+                Que = p.Key.Tipo == TipoCambio.Registro ? p.Key.Objetivo + "\\" + (p.Key.Valor == "" ? "(Predeterminado)" : p.Key.Valor) : (p.Key.Tipo == TipoCambio.Servicio ? "Servicio " : "Tarea ") + p.Key.Objetivo,
+                Antes = Decir(p.Key, p.Value, "no existía"),
+                Ahora = Decir(p.Key, LeerOriginal(p.Key), "no existe")
+            }).ToList();
         }
 
         public Estado EstadoDe(Ajuste a)
@@ -368,9 +425,11 @@ namespace SinixZero
             foreach (var par in lista)
             {
                 var c = par.Key;
-                var o = par.Value;
                 try
                 {
+                    // Deshacer un cambio puede pasarle un encargo al siguiente: se lee en su momento.
+                    var o = copia.De(a.Id).FirstOrDefault(x => x.Clave == par.Value.Clave);
+                    if (o == null) continue;
                     switch (c.Tipo)
                     {
                         case TipoCambio.Registro:

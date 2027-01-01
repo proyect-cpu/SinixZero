@@ -174,6 +174,14 @@ namespace SinixZero
 
         [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long libre, out long nucleo, out long usuario);
 
+        void RefrescarDisco()
+        {
+            if (demo) return;
+            try { equipo.LibreGB = new System.IO.DriveInfo(System.IO.Path.GetPathRoot(Environment.SystemDirectory)).AvailableFreeSpace / (double)(1 << 30); }
+            catch (System.IO.IOException) { return; }
+            MostrarDisco();
+        }
+
         void MostrarDisco()
         {
             Buscar<TextBlock>("VDisco").Text = Math.Round(100 - 100 * equipo.LibreGB / Math.Max(1, equipo.DiscoGB)) + " %";
@@ -185,7 +193,7 @@ namespace SinixZero
         {
             var l = Paso.Lista(filas.Count(f => f.Deshecho), sobra, equipo.LibreGB / Math.Max(1, equipo.DiscoGB), ramLibre, programasArranque,
                 juego && requisitos != null ? requisitos.Count(x => x.Bien == false) : 0);
-            if (l.Count == 0 && !medido) return;     // aún falta medir
+            if (l.Count == 0 && !sobraSabida) return;     // aún falta medir
             // Si no cambia nada no se rehace la lista: así no pierdes el foco del botón.
             string ahora = string.Join("|", l.Select(p => p.Titulo));
             if (ahora == pasosVistos) return;
