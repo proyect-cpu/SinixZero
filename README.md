@@ -15,7 +15,7 @@ Creado por <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="http
 - **99 ajustes explicados.** Cada uno dice qué cambia, qué pierdes y si es seguro, moderado o inseguro.
 - **Se puede deshacer.** Guarda el valor original antes de cada cambio.
 - **Limpia el disco y la memoria**, y te enseña qué va a borrar antes de hacerlo.
-- **Pesa poco.** Es un solo `.exe`, sin instalar nada: unos 62 MB al abrirlo y 17 MB en segundo plano.
+- **Pesa poco.** Es un solo `.exe`, sin instalar nada: unos 76 MB al abrirlo y 17 MB en segundo plano.
 
 > **Es una beta.** Se ha probado en pocos equipos. Lee en las [notas de la versión](NOTAS.md) qué está probado, qué falla y qué no se puede deshacer.
 
@@ -145,7 +145,7 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 | Estado | Memoria propia | Procesador |
 | --- | --- | --- |
 | En segundo plano | 17 MB (5 MB en la RAM) | 0 ms en 32 segundos |
-| Ventana abierta, sin tocarla | De 60 a 75 MB, y hasta 100 tras recorrer todo | Menos del 1 % de un núcleo |
+| Ventana abierta, sin tocarla | De 73 a 86 MB, y hasta 100 tras recorrer todo | Menos del 1 % de un núcleo |
 | Inicio, mientras mueves el ratón | Igual | Alrededor del 18 % de un núcleo |
 
 - **El segundo plano no puede pasar de 67 MB:** lo impide un límite de Windows. Si llegara a 50 MB, se cerraría y se abriría de nuevo. En un Windows 11 con procesador ARM usó 34 MB.

@@ -22,7 +22,7 @@ Made by <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="https:/
 - **Memory cleaner.** It only trims idle processes, never the app in front of you, and measures how long the gain lasts.
 - **Windows Update watch.** It tells you which tweaks were reverted after an update.
 - **Vanguard aware.** Game mode blocks the tweaks that Valorant and League of Legends may need.
-- **Light.** One `.exe` with no installer: about 62 MB when opened, 17 MB in the background.
+- **Light.** One `.exe` with no installer: about 76 MB when opened, 17 MB in the background.
 
 It never touches Defender, the firewall, UAC or the Windows Update services.
 

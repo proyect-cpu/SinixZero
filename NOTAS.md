@@ -17,7 +17,7 @@ Primera versión de prueba para Windows 11, creada por sinixmo. Funciona, pero *
 - Aviso de los ajustes que cambiaron después de una actualización de Windows.
 - Control de los programas de inicio y reparaciones de Microsoft.
 - Liberación de memoria, con un modo en segundo plano que usa unos 17 MB y no puede pasar de 67. Viene apagado. También puede liberar al entrar en un juego y soltar lo que llevas 10 minutos sin usar. Un historial apunta cada vez.
-- La ventana ocupa de 60 a 75 MB y el desplazamiento con rueda o panel táctil sigue el ritmo de la pantalla.
+- La ventana ocupa de 73 a 86 MB y el desplazamiento con rueda o panel táctil sigue el ritmo de la pantalla.
 - Inicio con el procesador, la memoria y el disco en vivo, y lo siguiente que conviene hacer.
 
 ## Qué se ha probado de verdad
