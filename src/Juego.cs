@@ -40,7 +40,7 @@ namespace SinixZero
             "obs", "streamlabs", "xsplit", "medal", "outplayed", "overwolf", "nvidia", "nvcontainer", "nvsphelper", "radeon", "amdrs", "parsec", "sunshine", "moonlight",
             "voicemeeter", "equalizer", "peace", "nahimic", "dolby", "rtkaud", "realtek", "spotify", "music", "tidal",
             "steam", "gameoverlayui", "ds4windows", "dsx", "rewasd", "joytokey", "autohotkey",
-            "razer", "icue", "corsair", "lghub", "logi", "steelseries", "ghub", "armoury", "asus", "omen", "hp.omen", "msiafterburner", "rtss", "fancontrol", "signalrgb", "vrserver", "vrcompositor", "vrmonitor", "ovrserver" };
+            "razer", "icue", "corsair", "lghub", "logi", "steelseries", "ghub", "armoury", "asus", "omen", "hp.omen", "msiafterburner", "rtss", "fancontrol", "signalrgb", "processlasso", "processgovernor", "bitsum", "windhawk", "vrserver", "vrcompositor", "vrmonitor", "ovrserver" };
 
         static bool Empieza(string nombre, string[] l) { return l.Any(x => nombre.StartsWith(x, StringComparison.OrdinalIgnoreCase)); }
 
