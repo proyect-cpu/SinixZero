@@ -722,6 +722,24 @@ static class Pruebas
             finally { Idioma.Poner("es"); }
         });
 
+        Prueba("la lista pública de ajustes dice lo mismo que el programa", () =>
+        {
+            string docs = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\docs");
+            if (!Directory.Exists(docs)) return;
+            try
+            {
+                foreach (var x in new[] { new[] { "en", "TWEAKS.md" }, new[] { "es", "AJUSTES.md" } })
+                {
+                    Idioma.Poner(x[0]);
+                    string t = File.ReadAllText(Path.Combine(docs, x[1])).Replace("\r", "");
+                    foreach (var a in Catalogo.Cargar())
+                        Cierto(t.Contains("\n### " + a.Titulo + "\n") && t.Contains(a.Efecto) && t.Contains("```text\n" + string.Join("\n", a.Cambios.Select(c => c.Describir())) + "\n```"), a.Id + " no coincide en " + x[1] + ": ejecuta docs/list.ps1");
+                    Cierto(System.Text.RegularExpressions.Regex.Matches(t, "\n### ").Count == Catalogo.Cargar().Count, "sobran ajustes en " + x[1]);
+                }
+            }
+            finally { Idioma.Poner("es"); }
+        });
+
         Prueba("sin ventana solo aplica lo seguro, salvo que se pida", () =>
         {
             var m = new Motor(new SistemaSimulado(catalogo), new Copia(null, false));

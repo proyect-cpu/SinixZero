@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="AJUSTES.md">Los 99 ajustes</a> ·
   <a href="GUIA.md">Guía</a> ·
   <a href="NOTAS.md">Notas de la versión</a> ·
   <a href="../README.md">English</a>
@@ -80,6 +81,17 @@ Lo que ayude depende de lo que tengas abierto. En un programa de prueba, con un 
 
 Hay dos cosas que no se deshacen desde la app: los archivos que borras con la limpieza y las apps incluidas que quitas. Esas hay que instalarlas otra vez desde la Tienda.
 
+## ¿Me puedo fiar?
+
+Es normal desconfiar de un programa que pide permiso de administrador. Esto es lo que puedes comprobar:
+
+- No tiene código de red. No recoge nada ni envía nada.
+- [Cada cambio que puede hacer](AJUSTES.md) está publicado con su valor exacto. La lista sale del propio programa, y las pruebas fallan si no coinciden.
+- Cada cambio en el código se [compila y se prueba a la vista](https://github.com/proyect-cpu/SinixZero/actions). Las pruebas aplican, deshacen y limpian de verdad en equipos desechables.
+- Se compila con lo que ya trae Windows, así que no tienes que fiarte de la descarga.
+
+Sigue siendo nuevo y se ha probado en pocos equipos. Si te funciona, o si no, [cuéntamelo](https://github.com/proyect-cpu/SinixZero/issues/new/choose).
+
 ## Cuánto gasta
 
 Con la ventana abierta y quieta ocupa entre 8 y 17 MB en el Administrador de tareas. Sube hasta unos 73 MB mientras recorres las páginas y vuelve a bajar cuando paras. El segundo plano, que es opcional, reserva unos 17 MB.
@@ -96,6 +108,6 @@ Start-Process .\SinixZero.exe '--aplicar recomendado --resultado resultado.txt' 
 
 ## Cuéntame
 
-Fallos, ideas y traducciones raras, en [Issues](https://github.com/proyect-cpu/SinixZero/issues).
+Los fallos y las ideas van en [Issues](https://github.com/proyect-cpu/SinixZero/issues/new/choose). Para corregir una traducción o añadir un ajuste, mira [CONTRIBUTING](../CONTRIBUTING.md). Para problemas de seguridad, [SECURITY](../SECURITY.md).
 
 Hecho por [sinixmo](https://github.com/proyect-cpu), con [licencia MIT](../LICENSE).

@@ -127,6 +127,6 @@ On GitHub, the `Clean Windows` workflow applies, undoes and cleans for real on t
 
 ## Contributing
 
-The code and its comments are in Spanish. Tweaks are in [`src/catalogo.json`](../src/catalogo.json), cleanup paths in [`src/limpieza.json`](../src/limpieza.json) and the English text in [`src/ingles.txt`](../src/ingles.txt), one line each: Spanish, a tab, English. The tests fail if a translation is missing.
+See [CONTRIBUTING](../CONTRIBUTING.md).
 
 SinixZero was written from scratch. Some ideas and Registry keys were checked against [WinUtil](https://github.com/ChrisTitusTech/winutil), [Win11Debloat](https://github.com/Raphire/Win11Debloat), [privacy.sexy](https://github.com/undergroundwires/privacy.sexy), [Winhance](https://github.com/memstechtips/Winhance), [BleachBit](https://github.com/bleachbit/bleachbit), [WinMemoryCleaner](https://github.com/IgorMundstein/WinMemoryCleaner) and Microsoft's documentation. The [Spanish guide](GUIA.md#referencias-consultadas) has the full list.

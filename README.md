@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/TWEAKS.md">All 99 tweaks</a> ·
   <a href="docs/GUIDE.md">Guide</a> ·
   <a href="RELEASE_NOTES.md">Release notes</a> ·
   <a href="docs/README.es.md">Español</a>
@@ -49,7 +50,7 @@ It is still a beta, tested on very few machines. The [release notes](RELEASE_NOT
 
 ![The list of tweaks, with a risk label on each one](docs/en/tweaks.webp)
 
-Telemetry, Copilot and other AI features, Edge, ads, performance, games, services, built-in apps and a few personal preferences. Search, filter by risk, or let it select what makes sense for your PC. "See what changes" shows the exact Registry values before you apply anything.
+Telemetry, Copilot and other AI features, Edge, ads, performance, games, services, built-in apps and a few personal preferences. Search, filter by risk, or let it select what makes sense for your PC. "See what changes" shows the exact Registry values before you apply anything, and the [full list](docs/TWEAKS.md) is public.
 
 After a Windows update, it checks whether your tweaks are still in place and shows which ones were reverted.
 
@@ -80,6 +81,17 @@ How much it helps depends on what you have open. In a test program on a Core Ult
 
 Two things can't be undone from the app: files you delete with the cleaner, and built-in apps you remove. Those have to be reinstalled from the Store.
 
+## Can I trust it?
+
+It's reasonable to be wary of a program that asks for administrator rights, so here is what you can check:
+
+- It has no networking code. It collects nothing and sends nothing.
+- [Every change it can make](docs/TWEAKS.md) is listed with its exact value. That list is generated from the program, and the tests fail if the two don't match.
+- Each change to the code is [built and tested in public](https://github.com/proyect-cpu/SinixZero/actions). The tests apply, undo and clean for real on throwaway machines.
+- It builds with the compiler that comes with Windows, so you don't have to take the download on faith.
+
+It is still new and has been tested on few PCs. If it works on yours, or doesn't, [let me know](https://github.com/proyect-cpu/SinixZero/issues/new/choose).
+
 ## Resource use
 
 With the window open and idle it sits between 8 and 17 MB in Task Manager. It climbs to around 73 MB while you move through the pages and drops again when you stop. The optional background mode reserves about 17 MB.
@@ -96,6 +108,6 @@ Run it as administrator. It only applies safe tweaks unless you ask for more. Se
 
 ## Feedback
 
-Bugs, ideas and bad translations go in [Issues](https://github.com/proyect-cpu/SinixZero/issues).
+Report bugs and ideas in [Issues](https://github.com/proyect-cpu/SinixZero/issues/new/choose). To fix a translation or add a tweak, see [CONTRIBUTING](CONTRIBUTING.md). For security problems, see [SECURITY](SECURITY.md).
 
 Made by [sinixmo](https://github.com/proyect-cpu) and released under the [MIT license](LICENSE).

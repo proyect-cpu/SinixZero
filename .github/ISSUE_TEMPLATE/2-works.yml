@@ -1,0 +1,27 @@
+name: It works on my PC
+description: Funciona en mi equipo. Helps to know where it has been tested
+title: "Works on: "
+labels: [tested]
+body:
+  - type: input
+    id: pc
+    attributes:
+      label: Windows edition and version
+      placeholder: Windows 11 Pro 25H2 (26200.1234), laptop
+    validations:
+      required: true
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: What did you try?
+      options:
+        - label: Tweaks
+        - label: Undo
+        - label: Cleanup
+        - label: Memory
+        - label: Game mode
+        - label: Background mode
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything odd?

@@ -1,0 +1,15 @@
+name: Idea or translation fix
+description: Idea o corrección de una traducción
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: For a new tweak, a link to official documentation or a test that shows it works.

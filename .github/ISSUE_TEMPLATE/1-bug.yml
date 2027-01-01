@@ -1,0 +1,38 @@
+name: Something doesn't work
+description: Algo no funciona
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: English or Spanish, whichever you prefer. Cover your name, folders and files in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The name of the tweak or button, what it did, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SinixZero and Windows version
+      description: The SinixZero version is in the bottom left corner of the app. For Windows, press Win + R and type winver.
+      placeholder: SinixZero 0.7.0 beta 1, Windows 11 25H2 (26200.1234)
+    validations:
+      required: true
+  - type: dropdown
+    id: undo
+    attributes:
+      label: Did Undo fix it?
+      options:
+        - "Yes"
+        - "No"
+        - I didn't try
+        - It isn't about a tweak
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: If there was one.
