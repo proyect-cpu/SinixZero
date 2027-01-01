@@ -169,8 +169,9 @@ namespace SinixZero
             var c = new Point(ActualWidth / 2, ActualHeight / 2);
             double rx = c.X - Grosor / 2, ry = c.Y - Grosor / 2;
             if (rx <= 0 || ry <= 0) return;
-            bool trozos = piezas > 1 && !gira;
-            d.DrawEllipse(null, new Pen((Brush)FindResource(trozos ? "Superficie" : "Pista"), trozos ? Grosor + 1 : Grosor), c, rx, ry);
+            // Con pocas, los trozos parecían pegados encima: queda mejor el aro entero.
+            bool trozos = piezas >= 12 && !gira;
+            if (!trozos || Hecho >= 1) d.DrawEllipse(null, new Pen((Brush)FindResource("Pista"), Grosor), c, rx, ry);
             double pulso = (double)GetValue(PulsoProperty);
             if (pulso > 0)
             {
@@ -216,20 +217,29 @@ namespace SinixZero
             var listo = new StreamGeometry();
             var falta = new StreamGeometry();
             Func<double, double, Point> en = (t, r) => new Point(c.X + (rx + r) * Math.Sin(t * 2 * Math.PI), c.Y - (ry + r) * Math.Cos(t * 2 * Math.PI));
+            // La misma separación en puntos, haya las piezas que haya.
+            double hueco = Math.Min(0.35, Grosor * 0.16 * piezas / (Math.PI * (rx + ry)));
             int curva = Math.Max(1, 60 / piezas);     // con pocas piezas, cada una necesita más puntos para verse redonda
             using (var a = listo.Open())
             using (var b = falta.Open())
                 for (int i = 0; i < piezas; i++)
                 {
                     bool hecha = i < Math.Round(Hecho * piezas);
-                    double m = hecha ? Grosor / 2 : Grosor * 0.26;
+                    double m = Grosor / 2;
                     var x = hecha ? a : b;
-                    var puntos = Enumerable.Range(0, curva + 1).Select(k => (i + 0.14 + 0.72 * k / curva) / piezas).ToList();
+                    var puntos = Enumerable.Range(0, curva + 1).Select(k => (i + hueco / 2 + (1 - hueco) * k / curva) / piezas).ToList();
                     x.BeginFigure(en(puntos[0], m), true, true);
                     x.PolyLineTo(puntos.Skip(1).Select(t => en(t, m)).Concat(puntos.AsEnumerable().Reverse().Select(t => en(t, -m))).ToList(), false, false);
                 }
-            d.DrawGeometry((Brush)FindResource("Suave"), null, falta);
-            d.DrawGeometry((Brush)FindResource("Brillo"), null, listo);
+            // Un solo degradado para todo el cero, no uno por grupo de piezas: lo que falta es el mismo color, apagado.
+            var brillo = ((LinearGradientBrush)FindResource("Brillo")).Clone();
+            brillo.MappingMode = BrushMappingMode.Absolute;
+            brillo.StartPoint = new Point(c.X - rx, c.Y - ry);
+            brillo.EndPoint = new Point(c.X + rx, c.Y + ry);
+            d.PushOpacity(0.28);
+            d.DrawGeometry(brillo, null, falta);
+            d.Pop();
+            d.DrawGeometry(brillo, null, listo);
         }
 
         static Pen Trazo(Brush b, double grosor)

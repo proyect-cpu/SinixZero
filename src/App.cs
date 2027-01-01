@@ -709,7 +709,7 @@ namespace SinixZero
 
         async Task LeerArranque()
         {
-            var l = demo ? new[] { Idioma.De("Chat de ejemplo"), Idioma.De("Música de ejemplo"), Idioma.De("Tienda de juegos de ejemplo"), Idioma.De("Nube de ejemplo") }.Select((n, k) => new Inicio { Nombre = n, Orden = @"C:\Ejemplo\" + n.Split(' ')[0] + ".exe", Origen = Idioma.De("Tu usuario"), Activo = k < 1 }).ToList() : await Task.Run(() => arranque.Leer());
+            var l = demo ? new[] { Idioma.De("Chat de ejemplo"), Idioma.De("Música de ejemplo"), Idioma.De("Tienda de juegos de ejemplo"), Idioma.De("Nube de ejemplo") }.Select((n, k) => new Inicio { Nombre = n, Orden = Idioma.De(@"C:\Ejemplo\") + n.Split(' ')[0] + ".exe", Origen = Idioma.De("Tu usuario"), Activo = k < 1 }).ToList() : await Task.Run(() => arranque.Leer());
             // Si no ha cambiado nada, las filas ya están hechas.
             var lista = Buscar<ItemsControl>("ListaArranque");
             Func<IEnumerable<Inicio>, string> firma = x => string.Join("|", x.Select(i => i.Clave + i.Valor + i.Orden + i.Activo));
@@ -926,8 +926,8 @@ namespace SinixZero
                 {
                     if (residuos[i].Protege) residuos[i].Apartadas = new List<Apartada>
                     {
-                        new Apartada { Ruta = @"C:\Ejemplo\Temp\mi-proyecto", Bytes = 1300L << 20, Motivo = Idioma.De("Parece un proyecto: contiene .git") },
-                        new Apartada { Ruta = @"C:\Ejemplo\Temp\dibujos", Bytes = 420L << 20, Motivo = Idioma.De("Contiene 86 imágenes") }
+                        new Apartada { Ruta = Idioma.De(@"C:\Ejemplo\Temp\mi-proyecto"), Bytes = 1300L << 20, Motivo = Idioma.De("Parece un proyecto: contiene .git") },
+                        new Apartada { Ruta = Idioma.De(@"C:\Ejemplo\Temp\dibujos"), Bytes = 420L << 20, Motivo = Idioma.De("Contiene 86 imágenes") }
                     };
                     residuos[i].Bytes = (i * 7 % 9 + 1) * 60L << 20;
                 }
@@ -1017,7 +1017,7 @@ namespace SinixZero
             if (x == null) return;
             if ("apartadas".Equals(b.Tag)) { await VerApartadas(x); return; }
             b.IsEnabled = false;
-            var l = demo ? new List<Archivo> { new Archivo { Ruta = @"C:\Ejemplo\archivo.tmp", Bytes = x.Bytes } } : await Task.Run(() => limpieza.Mayores(x, 60));
+            var l = demo ? new List<Archivo> { new Archivo { Ruta = Idioma.De(@"C:\Ejemplo\archivo.tmp"), Bytes = x.Bytes } } : await Task.Run(() => limpieza.Mayores(x, 60));
             b.IsEnabled = true;
             if (!contenido.IsEnabled) return;     // mientras tanto has empezado otra cosa
             await Preguntar(x.Nombre + Idioma.De(": los archivos más grandes"), l.Count == 0 ? Idioma.De("Ya no hay archivos.") : string.Join("\n\n", l.Select(a => a.Tamano + "\n" + a.Ruta)), Idioma.De("Entendido"), null, false);
@@ -1169,7 +1169,7 @@ namespace SinixZero
                 if (demo)
                 {
                     await Task.Delay(500);
-                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = @"C:\Ejemplo\video " + i + ".mp4", Bytes = 400L << 20, Grupo = m == 2 ? Idioma.De("3 copias de video 1.mp4, 400 MB cada una") : null }).ToList();
+                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = Idioma.De(@"C:\Ejemplo\video ") + i + ".mp4", Bytes = 400L << 20, Grupo = m == 2 ? Idioma.De("3 copias de video 1.mp4, 400 MB cada una") : null }).ToList();
                 }
                 else l = await Task.Run(() => m == 1 ? limpieza.Grandes(parar) : limpieza.Duplicados(1 << 20, parar));
                 foreach (var x in l) x.PropertyChanged += delegate { MostrarBorrar(); };

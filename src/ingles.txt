@@ -585,10 +585,10 @@ Dejarlo en cero	Take it to zero
 Dejarlo en cero como administrador	Take it to zero as administrator
 Recomendados: todo aplicado	Recommended: all applied
 Marcar recomendados (	Select recommended (
-Chat de ejemplo	Sample chat
-Música de ejemplo	Sample music
-Tienda de juegos de ejemplo	Sample game store
-Nube de ejemplo	Sample cloud
+Chat de ejemplo	Chat (sample)
+Música de ejemplo	Music (sample)
+Tienda de juegos de ejemplo	Games store (sample)
+Nube de ejemplo	Cloud (sample)
 Tu usuario	Your user
 Nada se abre con Windows	Nothing opens with Windows
 1 programa se abre con Windows	1 program opens with Windows
@@ -1021,3 +1021,8 @@ Completo	Done
 \n… y 	\n… and 
  y 	 and 
  a 	 to 
+C:\Ejemplo\	C:\Sample\
+C:\Ejemplo\Temp\mi-proyecto	C:\Sample\Temp\my-project
+C:\Ejemplo\Temp\dibujos	C:\Sample\Temp\drawings
+C:\Ejemplo\archivo.tmp	C:\Sample\file.tmp
+C:\Ejemplo\video 	C:\Sample\video 

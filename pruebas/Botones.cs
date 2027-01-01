@@ -59,7 +59,7 @@ namespace SinixZero
         static readonly string[] Pestanas = { "Inicio", "Ajustes", "Windows Update", "Arranque", "Limpieza", "Memoria", "Reparar" };
         int malos;
         readonly HashSet<string> vistos = new HashSet<string>();
-        static readonly Regex Espanol = new Regex(@"[áéíóúñ¿¡«»]|\b(y|o|el|la|los|las|de|del|que|para|con|una|tus?|si|se|al|por|más|sin|Abrir|Ver|Cerrar|Ajustes?|Quitar|Seguro|Moderado)\b");
+        static readonly Regex Espanol = new Regex(@"[áéíóúñ¿¡«»]|Ejemplo|\b(y|o|el|la|los|las|de|del|que|para|con|una|tus?|si|se|al|por|más|sin|Abrir|Ver|Cerrar|Ajustes?|Quitar|Seguro|Moderado)\b");
 
         void Nota(bool bien, string que) { if (!bien) malos++; Console.WriteLine((bien ? "ok     " : "FALLO  ") + que); }
 
@@ -126,7 +126,7 @@ namespace SinixZero
             if (Idioma.Ingles)
             {
                 // Las rutas de ejemplo y el botón que vuelve al español no cuentan.
-                var quedan = vistos.Where(x => x != "Español" && Espanol.IsMatch(Regex.Replace(x, @"[A-Z]:\\\S*", ""))).ToList();
+                var quedan = vistos.Where(x => x != "Español" && Espanol.IsMatch(x)).ToList();
                 foreach (var x in quedan) Console.WriteLine("SIN TRADUCIR  " + x.Replace("\n", " / "));
                 Nota(quedan.Count == 0, vistos.Count + " textos vistos, " + quedan.Count + " en español");
             }
