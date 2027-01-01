@@ -636,6 +636,32 @@ static class Pruebas
             foreach (var g in l.Take(6)) Console.WriteLine("       " + Ram.NombreDe(g) + ": " + g.Uso + (g.Protegido ? " (protegido)" : "") + (g.ConVentana ? " (ventana)" : ""));
         });
 
+        Prueba("sin ventana solo aplica lo seguro, salvo que se pida", () =>
+        {
+            var m = new Motor(new SistemaSimulado(catalogo), new Copia(null, false));
+            var e = new Equipo { MemoriaGB = 16 };
+            var r = Silencio.Elegir(catalogo, null, Riesgo.Seguro, m, e, false);
+            Cierto(r.Aplicar.Count > 10, "recomendados: " + r.Aplicar.Count);
+            Cierto(r.Aplicar.All(a => a.Recomendado && a.Riesgo == Riesgo.Seguro && !a.QuitaApps), "recomendado trae algo más");
+            var todos = catalogo.Select(a => a.Id).Concat(new[] { "inventado" }).ToList();
+            var t = Silencio.Elegir(catalogo, todos, Riesgo.Seguro, m, e, false);
+            Cierto(t.Aplicar.All(a => a.Riesgo == Riesgo.Seguro), "se cuela un riesgo mayor");
+            Cierto(t.Notas.Any(n => n.Contains("inventado")), "no avisa del desconocido");
+            Cierto(Silencio.Elegir(catalogo, todos, Riesgo.Inseguro, m, e, false).Aplicar.Any(a => a.Vanguard), "sin Vanguard debería entrar todo");
+            Cierto(!Silencio.Elegir(catalogo, todos, Riesgo.Inseguro, m, e, true).Aplicar.Any(a => a.Vanguard), "no respeta Vanguard");
+            foreach (var a in r.Aplicar) Cierto(m.Aplicar(a).Count == 0, a.Id);
+            Cierto(Silencio.Elegir(catalogo, null, Riesgo.Seguro, m, e, false).Aplicar.Count == 0, "repetirlo no debería cambiar nada");
+        });
+
+        Prueba("sin ventana rechaza lo que no entiende", () =>
+        {
+            Cierto(Silencio.Tope(null) == Riesgo.Seguro && Silencio.Tope("MODERADO") == Riesgo.Moderado && Silencio.Tope("todo") == null && Silencio.Tope("2") == null, "riesgo");
+            Cierto(Silencio.Leer("{\"sinixzero\":1,\"ajustes\":[\"a\",\"b\"]}").Count == 2, "selección");
+            foreach (var mal in new[] { "{}", "{\"ajustes\":3}" }) { bool f = false; try { Silencio.Leer(mal); } catch (InvalidDataException) { f = true; } Cierto(f, mal); }
+            foreach (var mal in new[] { "--aplicar", "--aplicar recomendado --riesgo", "--aplicar recomendado --riesgo todo", "--aplicar recomendado --otra cosa", "--aplicar C:\\no\\existe.json" })
+                Cierto(Silencio.Ejecutar(mal.Split(' ')) == Silencio.MalPedido, mal);
+        });
+
         Prueba("lee todo el catálogo en este Windows sin cambiar nada", () =>
         {
             var m = new Motor(new SistemaWindows(SistemaWindows.SidActual()), new Copia(null, false));

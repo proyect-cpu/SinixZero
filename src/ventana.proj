@@ -1,0 +1,12 @@
+<!-- Convierte Ventana.xaml en su forma compilada con las herramientas que trae Windows. Lo usa compilar.ps1. -->
+<Project DefaultTargets="Baml" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <UsingTask TaskName="Microsoft.Build.Tasks.Windows.MarkupCompilePass1" AssemblyFile="$(MSBuildToolsPath)\WPF\PresentationBuildTasks.dll" />
+  <UsingTask TaskName="Microsoft.Build.Tasks.Windows.ResourcesGenerator" AssemblyFile="$(MSBuildToolsPath)\WPF\PresentationBuildTasks.dll" />
+  <ItemGroup>
+    <Usa Include="$(MSBuildToolsPath)\WPF\PresentationCore.dll;$(MSBuildToolsPath)\WPF\PresentationFramework.dll;$(MSBuildToolsPath)\WPF\WindowsBase.dll;$(MSBuildToolsPath)\System.Xaml.dll;$(MSBuildToolsPath)\mscorlib.dll;$(MSBuildToolsPath)\System.dll;SinixZero.exe" />
+  </ItemGroup>
+  <Target Name="Baml">
+    <MarkupCompilePass1 PageMarkup="Ventana.xaml;Quieta.xaml" References="@(Usa)" OutputPath="baml\" AssemblyName="SinixZero" Language="C#" OutputType="winexe" />
+    <ResourcesGenerator ResourceFiles="baml\Ventana.baml;baml\Quieta.baml" OutputPath="baml\" OutputResourcesFile="baml\SinixZero.g.resources" />
+  </Target>
+</Project>

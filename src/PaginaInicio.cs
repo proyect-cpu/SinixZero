@@ -72,11 +72,11 @@ namespace SinixZero
     /// <summary>La sección Inicio: el equipo en vivo y lo siguiente que conviene hacer.</summary>
     public partial class Principal
     {
-        readonly DispatcherTimer latido = new DispatcherTimer(), descansoFondo = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        readonly DispatcherTimer latido = new DispatcherTimer();
         readonly Traza trazaCpu = new Traza(), trazaRam = new Traza { Tono = "MarcaB" };
         long cpuLibre, cpuTotal;
         int latidos, programasArranque;
-        bool latiendo, moviendo = true;
+        bool latiendo;
         double ramLibre = 1;
         long sobra;
         Dictionary<string, long> cpuAntes = new Dictionary<string, long>();
@@ -97,19 +97,6 @@ namespace SinixZero
             ventana.StateChanged += delegate { Vigilar(); };
             ventana.Activated += delegate { Vigilar(); };
             ventana.Deactivated += delegate { Vigilar(); };
-            // Las luces solo se mueven mientras usas la ventana. Quieta, no gasta.
-            descansoFondo.Tick += delegate { descansoFondo.Stop(); moviendo = false; Ambiente(); };
-            descansoFondo.Start();
-            Rueda.Cambia += Ambiente;
-            ventana.PreviewMouseMove += delegate
-            {
-                if (menu.SelectedIndex != 0) return;
-                descansoFondo.Stop();
-                descansoFondo.Start();
-                if (moviendo) return;
-                moviendo = true;
-                Ambiente();
-            };
         }
 
         /// <summary>Al llegar a Inicio, el cero se cierra desde el principio y las barras crecen.</summary>

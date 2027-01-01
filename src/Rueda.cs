@@ -316,17 +316,29 @@ namespace SinixZero
                 if (c.ItemsSource != filas) return;     // ya se está mostrando otra lista
                 for (int n = Rueda.Moviendo ? 2 : 0; n < 3 && filas.Count < l.Count; n++) filas.Add(l[filas.Count]);
                 if (filas.Count == l.Count) return;
-                if (filas.Count < 100 || visor == null) { c.Dispatcher.BeginInvoke(DispatcherPriority.Background, mas); return; }
+                if (filas.Count < 100 || visor == null) { AlVerse(c, mas); return; }
                 ScrollChangedEventHandler cerca = null;
                 cerca = (o, e) =>
                 {
                     if (c.ItemsSource == filas && visor.VerticalOffset + visor.ViewportHeight * 4 < visor.ExtentHeight) return;
                     visor.ScrollChanged -= cerca;
-                    c.Dispatcher.BeginInvoke(DispatcherPriority.Background, mas);
+                    AlVerse(c, mas);
                 };
                 visor.ScrollChanged += cerca;
             };
-            c.Dispatcher.BeginInvoke(DispatcherPriority.Background, mas);
+            AlVerse(c, mas);
+        }
+
+        /// <summary>
+        /// Cuando la ventana esté libre y la lista a la vista. En una página oculta las tandas no cuestan nada,
+        /// así que se acumulaban todas y se construían de golpe al entrar: casi dos segundos sin responder.
+        /// </summary>
+        public static void AlVerse(UIElement c, Action hacer)
+        {
+            if (c.IsVisible) { c.Dispatcher.BeginInvoke(DispatcherPriority.Background, hacer); return; }
+            DependencyPropertyChangedEventHandler ya = null;
+            ya = delegate { c.IsVisibleChanged -= ya; AlVerse(c, hacer); };
+            c.IsVisibleChanged += ya;
         }
     }
 }

@@ -241,7 +241,7 @@ namespace SinixZero
         class Luz : FrameworkElement
         {
             public static readonly DependencyProperty GiroProperty = DependencyProperty.Register("Giro", typeof(double), typeof(Luz), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
-            const int Tramos = 40;
+            const int Tramos = 20;
             public double Rx, Ry, Largo, Ancho;     // Largo: parte de la vuelta que ocupa la cola
             public string Tono;
             Pen[] trazos;
@@ -311,18 +311,32 @@ namespace SinixZero
 
         public void Repintar() { foreach (var l in luces) l.Repintar(); }
 
-        public bool Viva
+        /// <summary>
+        /// Media vuelta larga que frena sola. Girar sin parar gastaba medio núcleo, porque cada imagen repinta
+        /// todo lo que hay debajo de las colas.
+        /// </summary>
+        public void Girar()
         {
-            set
+            if (viva || !Animacion.Activa) return;
+            viva = true;
+            foreach (var l in luces)
             {
-                if (viva == value) return;
-                viva = value;
-                foreach (var l in luces)
-                {
-                    double g = (double)l.GetValue(Luz.GiroProperty) % 360;
-                    l.BeginAnimation(Luz.GiroProperty, viva ? new DoubleAnimation(g, g + 360, TimeSpan.FromSeconds(12)) { RepeatBehavior = RepeatBehavior.Forever } : null);
-                    l.SetValue(Luz.GiroProperty, g);
-                }
+                double g = (double)l.GetValue(Luz.GiroProperty);
+                var a = new DoubleAnimation(g, g + 200, TimeSpan.FromSeconds(2.4)) { EasingFunction = Animacion.Suave };
+                if (l == luces[0]) a.Completed += delegate { Parar(); };
+                l.BeginAnimation(Luz.GiroProperty, a);
+            }
+        }
+
+        public void Parar()
+        {
+            if (!viva) return;
+            viva = false;
+            foreach (var l in luces)
+            {
+                double g = (double)l.GetValue(Luz.GiroProperty) % 360;
+                l.BeginAnimation(Luz.GiroProperty, null);
+                l.SetValue(Luz.GiroProperty, g);
             }
         }
     }
@@ -348,33 +362,74 @@ namespace SinixZero
             d.DrawImage(foto, new Rect(RenderSize));
         }
 
+        /// <summary>
+        /// Se calcula a mano en vez de pedírselo a WPF, que tardaba 160 ms: se nota al abrir, al cambiar de tema
+        /// y al estirar la ventana.
+        /// </summary>
         BitmapSource Pintar()
         {
             var fuente = PresentationSource.FromVisual(this);
             double escala = fuente == null ? 1 : fuente.CompositionTarget.TransformToDevice.M11;
-            var v = new DrawingVisual();
-            using (var d = v.RenderOpen())
+            int an = Math.Max(1, (int)Math.Round(ActualWidth * escala)), al = Math.Max(1, (int)Math.Round(ActualHeight * escala));
+            var heroe = (LinearGradientBrush)FindResource("Heroe");
+            Color de = heroe.GradientStops[0].Color, a = heroe.GradientStops[1].Color;
+            double gx = (heroe.EndPoint.X - heroe.StartPoint.X) * an, gy = (heroe.EndPoint.Y - heroe.StartPoint.Y) * al, largo = gx * gx + gy * gy;
+            // Centro (de 0 a 1) y tamaño de cada luz
+            var luz = new[] { "Luz1", "Luz2", "Luz3" }.Select(n => ((RadialGradientBrush)FindResource(n)).GradientStops[0].Color).ToArray();
+            double[] cx = { 0.12 * an, 0.62 * an, an }, cy = { 0.2 * al, al, 0 }, lado = { 560 * escala, 640 * escala, 520 * escala };
+            double radio = 19 * escala;
+            // El color cambia despacio: se calcula cada 8 puntos y entre medias se reparte.
+            const int P = 8;
+            int ga = an / P + 2;
+            var arriba = new float[ga * 3];
+            var abajo = new float[ga * 3];
+            Action<float[], int> fila = (f, y) =>
             {
-                var forma = new RectangleGeometry(new Rect(RenderSize), 19, 19);
-                d.DrawGeometry((Brush)FindResource("Heroe"), null, forma);
-                d.PushClip(forma);
-                // Color, centro (de 0 a 1), tamaño
-                Luz(d, "Luz1", 0.12, 0.2, 560); Luz(d, "Luz2", 0.62, 1.0, 640); Luz(d, "Luz3", 1.0, 0.0, 520);
+                for (int i = 0, o = 0; i < ga; i++)
+                {
+                    double x = i * P, t = Math.Max(0, Math.Min(1, (x * gx + y * gy) / largo));
+                    double r = de.R + (a.R - de.R) * t, g = de.G + (a.G - de.G) * t, b = de.B + (a.B - de.B) * t;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double dx = (x - cx[k]) / (lado[k] * 0.5), dy = (y - cy[k]) / (lado[k] * 0.4), d = dx * dx + dy * dy;
+                        if (d >= 1) continue;
+                        double m = (1 - Math.Sqrt(d)) * luz[k].A / 255;
+                        r += (luz[k].R - r) * m; g += (luz[k].G - g) * m; b += (luz[k].B - b) * m;
+                    }
+                    f[o++] = (float)r; f[o++] = (float)g; f[o++] = (float)b;
+                }
+            };
+            var puntos = new int[an * al];
+            fila(abajo, 0);
+            for (int y = 0; y < al; y++)
+            {
+                if (y % P == 0) { var q = arriba; arriba = abajo; abajo = q; fila(abajo, y + P); }
+                float v = (y % P) / (float)P;
+                int n = y * an;
+                for (int i = 0, o = 0; i * P < an; i++, o += 3)
+                {
+                    // En coma fija: 16 bits de decimales.
+                    int r = (int)((arriba[o] + (abajo[o] - arriba[o]) * v) * 65536), g = (int)((arriba[o + 1] + (abajo[o + 1] - arriba[o + 1]) * v) * 65536), b = (int)((arriba[o + 2] + (abajo[o + 2] - arriba[o + 2]) * v) * 65536);
+                    int dr = ((int)((arriba[o + 3] + (abajo[o + 3] - arriba[o + 3]) * v) * 65536) - r) / P, dg = ((int)((arriba[o + 4] + (abajo[o + 4] - arriba[o + 4]) * v) * 65536) - g) / P, db = ((int)((arriba[o + 5] + (abajo[o + 5] - arriba[o + 5]) * v) * 65536) - b) / P;
+                    for (int fin = Math.Min(n + P, (y + 1) * an); n < fin; n++, r += dr, g += dg, b += db)
+                        puntos[n] = -16777216 | r & 0xFF0000 | g >> 8 & 0xFF00 | b >> 16;
+                }
             }
-            var b = new RenderTargetBitmap((int)Math.Round(ActualWidth * escala), (int)Math.Round(ActualHeight * escala), 96 * escala, 96 * escala, PixelFormats.Pbgra32);
-            b.Render(v);
-            // El lienzo de dibujo guarda dos copias. Se pasa a una imagen normal y se suelta.
-            int fila = b.PixelWidth * 4;
-            var puntos = new byte[fila * b.PixelHeight];
-            b.CopyPixels(puntos, fila, 0);
-            var f = BitmapSource.Create(b.PixelWidth, b.PixelHeight, b.DpiX, b.DpiY, PixelFormats.Pbgra32, null, puntos, fila);
-            f.Freeze();
-            return f;
-        }
-
-        void Luz(DrawingContext d, string color, double x, double y, double lado)
-        {
-            d.DrawEllipse((Brush)FindResource(color), null, new Point(ActualWidth * x, ActualHeight * y), lado / 2, lado * 0.4);
+            // Las cuatro esquinas, redondeadas.
+            for (int y = 0; y < radio && y < al; y++)
+                for (int x = 0; x < radio && x < an; x++)
+                {
+                    double ex = radio - x - 0.5, ey = radio - y - 0.5, cubre = ex > 0 && ey > 0 ? Math.Max(0, Math.Min(1, radio - Math.Sqrt(ex * ex + ey * ey) + 0.5)) : 1;
+                    if (cubre >= 1) continue;
+                    foreach (int n in new[] { y * an + x, y * an + an - 1 - x, (al - 1 - y) * an + x, (al - 1 - y) * an + an - 1 - x })
+                    {
+                        int c = puntos[n];
+                        puntos[n] = (int)(255 * cubre) << 24 | (int)((c >> 16 & 255) * cubre) << 16 | (int)((c >> 8 & 255) * cubre) << 8 | (int)((c & 255) * cubre);
+                    }
+                }
+            var s = BitmapSource.Create(an, al, 96 * escala, 96 * escala, PixelFormats.Pbgra32, null, puntos, an * 4);
+            s.Freeze();
+            return s;
         }
     }
 

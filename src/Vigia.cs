@@ -112,18 +112,18 @@ namespace SinixZero
         public static List<Actualizacion> Leer()
         {
             var l = new List<Actualizacion>();
-            dynamic sesion = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session"));
+            object sesion = Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session"));
             try
             {
-                dynamic b = sesion.CreateUpdateSearcher();
-                int n = b.GetTotalHistoryCount();
+                object b = Com.Llama(sesion, "CreateUpdateSearcher");
+                int n = (int)Com.Llama(b, "GetTotalHistoryCount");
                 if (n == 0) return l;
-                dynamic h = b.QueryHistory(0, Math.Min(n, 300));
-                for (int i = 0; i < (int)h.Count; i++)
+                object h = Com.Llama(b, "QueryHistory", 0, Math.Min(n, 300));
+                for (int i = 0; i < (int)Com.Lee(h, "Count"); i++)
                 {
-                    dynamic x = h.Item(i);
-                    if ((int)x.Operation != 1) continue;
-                    l.Add(new Actualizacion { Titulo = (string)x.Title, Fecha = ((DateTime)x.Date).ToLocalTime(), Resultado = (int)x.ResultCode, Error = (int)x.HResult });
+                    object x = Com.Lee(h, "Item", i);
+                    if ((int)Com.Lee(x, "Operation") != 1) continue;
+                    l.Add(new Actualizacion { Titulo = (string)Com.Lee(x, "Title"), Fecha = ((DateTime)Com.Lee(x, "Date")).ToLocalTime(), Resultado = (int)Com.Lee(x, "ResultCode"), Error = (int)Com.Lee(x, "HResult") });
                 }
             }
             finally { Marshal.ReleaseComObject(sesion); }

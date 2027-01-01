@@ -9,6 +9,19 @@
 - **Arranque** muestra también las apps de la Tienda.
 - Portadas nuevas: el cero se completa por piezas, una por cada cosa que arreglas, y el logo se cierra contigo.
 - Atajos de teclado y mejores nombres para los lectores de pantalla.
+- **Sin ventana:** `--aplicar recomendado` o tu selección guardada, para preparar varios equipos. Solo aplica lo Seguro, salvo que pidas más.
+
+## Más rápida
+
+Medido en el mismo portátil, comparado con esta misma versión antes de optimizarla:
+
+| | Antes | Ahora |
+| --- | --- | --- |
+| Abrir la app | 3,2 s | 1,6 s |
+| Ajustes, la primera vez, hasta que responde | 1,7 s | 0,3 s |
+| Buscar o filtrar ajustes, hasta ver todo | Hasta 1,1 s | Menos de 0,05 s |
+| Cambiar de tema | 0,6 s | 0,2 a 0,4 s |
+| Procesador en Inicio, sin tocar nada | 40 % de un núcleo | 1 a 3 % |
 
 ## Fallos arreglados
 

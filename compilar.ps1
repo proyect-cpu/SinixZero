@@ -13,16 +13,30 @@ $comun = @(
 )
 
 if ($Pruebas) {
-    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Ram.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
+    & "$fx\csc.exe" $comun /target:exe "/out:$dist\Pruebas.exe" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Silencio.cs" "$src\Ram.cs" "$src\Fondo.cs" "$PSScriptRoot\pruebas\Pruebas.cs"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     & "$dist\Pruebas.exe"
     exit $LASTEXITCODE
 }
 
-& "$fx\csc.exe" $comun /target:winexe "/out:$dist\SinixZero.exe" "/win32manifest:$src\app.manifest" "/win32icon:$src\SinixZero.ico" `
-    "/lib:$fx\WPF" /r:PresentationCore.dll /r:PresentationFramework.dll /r:WindowsBase.dll "/r:$fx\System.Xaml.dll" `
-    "/resource:$src\Ventana.xaml,Ventana.xaml" "$src\Motor.cs" "$src\SistemaWindows.cs" "$src\Herramientas.cs" "$src\Limpieza.cs" "$src\Vigia.cs" "$src\Informe.cs" "$src\Ram.cs" "$src\Fondo.cs" "$src\Visual.cs" "$src\Velo.cs" "$src\Icono.cs" "$src\Rueda.cs" "$src\PaginaMemoria.cs" "$src\PaginaInicio.cs" "$src\App.cs"
+$codigo = 'Motor', 'SistemaWindows', 'Herramientas', 'Limpieza', 'Vigia', 'Informe', 'Silencio', 'Ram', 'Fondo', 'Visual', 'Velo', 'Icono', 'Rueda', 'PaginaMemoria', 'PaginaInicio', 'App' | ForEach-Object { "$src\$_.cs" }
+$app = $comun + @('/target:winexe', "/win32manifest:$src\app.manifest", "/win32icon:$src\SinixZero.ico", "/lib:$fx\WPF",
+    '/r:PresentationCore.dll', '/r:PresentationFramework.dll', '/r:WindowsBase.dll', "/r:$fx\System.Xaml.dll") + $codigo
+
+# La ventana usa clases de la app, así que se compila dos veces: sin ventana, para que sus clases existan, y con ella.
+$tmp = Join-Path $dist 'tmp'
+New-Item -ItemType Directory -Force "$tmp\baml" | Out-Null
+& "$fx\csc.exe" "/out:$tmp\SinixZero.exe" $app
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
+$xaml = [IO.File]::ReadAllText("$src\Ventana.xaml")
+[IO.File]::WriteAllText("$tmp\Ventana.xaml", $xaml)
+[IO.File]::WriteAllText("$tmp\Quieta.xaml", ($xaml -replace 'Duration="0:0:0\.\d+"', 'Duration="0:0:0"'))
+Copy-Item "$src\ventana.proj" $tmp -Force
+& "$fx\MSBuild.exe" "$tmp\ventana.proj" /nologo /v:m
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+& "$fx\csc.exe" "/out:$dist\SinixZero.exe" $app "/resource:$tmp\baml\SinixZero.g.resources,SinixZero.g.resources"
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+Remove-Item $tmp -Recurse -Force
 Write-Output "Listo: $dist\SinixZero.exe"
 
 if ($Paquete) {

@@ -13,6 +13,25 @@ using Microsoft.Win32;
 namespace SinixZero
 {
     /// <summary>Lee y cambia el Windows real.</summary>
+    /// <summary>Objetos de Windows sin tipo. Con «dynamic» .NET cargaba un compilador entero: un segundo de procesador al abrir.</summary>
+    public static class Com
+    {
+        public static object Lee(object o, string que, params object[] con) { return Hacer(o, que, System.Reflection.BindingFlags.GetProperty, con); }
+        public static object Llama(object o, string que, params object[] con) { return Hacer(o, que, System.Reflection.BindingFlags.InvokeMethod, con); }
+        public static void Pon(object o, string que, object valor) { Hacer(o, que, System.Reflection.BindingFlags.SetProperty, valor); }
+
+        static object Hacer(object o, string que, System.Reflection.BindingFlags como, params object[] con)
+        {
+            try { return o.GetType().InvokeMember(que, como, null, o, con, System.Globalization.CultureInfo.InvariantCulture); }
+            catch (System.Reflection.TargetInvocationException e)
+            {
+                // Quien llama espera el error de Windows, no su envoltorio.
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+                throw;
+            }
+        }
+    }
+
     public class SistemaWindows : ISistema
     {
         readonly string sid;
@@ -217,25 +236,25 @@ namespace SinixZero
         // ---- Tareas programadas ----
 
         // Conectar con el Programador es lo más lento de leer el catálogo: se reutiliza la conexión de cada hilo.
-        [ThreadStatic] static dynamic programador;
+        [ThreadStatic] static object programador;
 
-        static void ConTarea(string ruta, Action<dynamic> accion)
+        static void ConTarea(string ruta, Action<object> accion)
         {
             int i = ruta.LastIndexOf('\\');
             if (programador == null)
             {
-                dynamic s = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
-                s.Connect();
+                object s = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service"));
+                Com.Llama(s, "Connect");
                 programador = s;
             }
-            accion(programador.GetFolder(i == 0 ? "\\" : ruta.Substring(0, i)).GetTask(ruta.Substring(i + 1)));
+            accion(Com.Llama(Com.Llama(programador, "GetFolder", i == 0 ? "\\" : ruta.Substring(0, i)), "GetTask", ruta.Substring(i + 1)));
         }
 
         public bool? LeerTarea(string ruta)
         {
             bool? r = null;
             // Una tarea que no existe, o que solo ve un administrador, se trata como no disponible.
-            try { ConTarea(ruta, t => r = (bool)t.Enabled); }
+            try { ConTarea(ruta, t => r = (bool)Com.Lee(t, "Enabled")); }
             catch (FileNotFoundException) { }
             catch (DirectoryNotFoundException) { }
             catch (UnauthorizedAccessException) { }
@@ -245,19 +264,24 @@ namespace SinixZero
 
         public void CambiarTarea(string ruta, bool activa)
         {
-            ConTarea(ruta, t => t.Enabled = activa);
+            ConTarea(ruta, t => Com.Pon(t, "Enabled", activa));
         }
 
         // ---- Apps ----
 
         string[] paquetes;
         int leidos;
+        readonly object pidiendo = new object();
 
         public bool AppInstalada(string paquete)
         {
             // La lista vale para una lectura completa del catálogo; después se vuelve a pedir.
-            var l = paquetes;
-            if (l == null || unchecked(Environment.TickCount - leidos) > 1500) { paquetes = l = Paquetes(); leidos = Environment.TickCount; }
+            string[] l;
+            lock (pidiendo)     // al abrir la piden dos hilos: el segundo espera a la del primero
+            {
+                l = paquetes;
+                if (l == null || unchecked(Environment.TickCount - leidos) > 1500) { paquetes = l = Paquetes(); leidos = Environment.TickCount; }
+            }
             return l.Any(n => n.StartsWith(paquete + "_", StringComparison.OrdinalIgnoreCase));
         }
 

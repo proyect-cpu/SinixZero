@@ -147,13 +147,35 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 | --- | --- | --- |
 | En segundo plano | 17 MB (5 MB en la RAM) | 0 ms en 32 segundos |
 | Ventana abierta, sin tocarla | De 73 a 86 MB, y hasta 100 tras recorrer todo | Menos del 1 % de un núcleo |
-| Inicio, mientras mueves el ratón | Igual | Alrededor del 18 % de un núcleo |
+| Inicio, con las gráficas en vivo | Igual | Del 1 al 3 % de un núcleo |
 
 - **El segundo plano no puede pasar de 67 MB:** lo impide un límite de Windows. Si llegara a 50 MB, se cerraría y se abriría de nuevo. En un Windows 11 con procesador ARM usó 34 MB.
 - **La ventana se dibuja sin la tarjeta gráfica.** Con ella ocupaba entre 430 y 750 MB en esa pantalla. Tampoco carga su controlador, que WPF abre siempre: está en `src/app.manifest`.
 - **El desplazamiento**, con rueda o panel táctil, sigue a la pantalla: de 49 a 56 imágenes por segundo a 60 Hz en un portátil sin enchufar. Solo se dibuja la franja que aparece (`src/Rueda.cs`).
 - **Los cambios de página van a unas 120 imágenes por segundo**, porque los mueve el compositor de Windows (`src/Velo.cs`).
-- Las luces de Inicio se paran a los 6 segundos sin mover el ratón.
+- **Se abre en unos 1,6 segundos** en ese portátil; la versión anterior tardaba 3,2.
+- **Buscar y filtrar tarda menos de 50 milisegundos.** Las 99 tarjetas se construyen una vez y después solo se ocultan.
+- Las luces del cero dan media vuelta al entrar en Inicio o al pasar por encima, y se paran.
+- .NET guarda en `%LOCALAPPDATA%\SinixZero\arranque.jit` qué código usa la app al abrirse, unos 6 KB, para abrirla antes la próxima vez. Puedes borrarlo.
+
+
+## Sin ventana
+
+Para preparar varios equipos o repetir una instalación, desde una terminal **como administrador**:
+
+```powershell
+Start-Process .\SinixZero.exe '--aplicar recomendado --resultado resultado.txt' -Wait
+```
+
+| Opción | Qué hace |
+| --- | --- |
+| `--aplicar recomendado` | Los ajustes que la app recomienda para ese equipo. No quita apps. |
+| `--aplicar mi-sinixzero.json` | Tu selección, guardada desde **Ajustes > Guardar selección**. |
+| `--riesgo moderado` o `inseguro` | Permite llegar hasta ese nivel. Sin esto solo aplica lo **Seguro** y salta el resto. |
+| `--sin-punto` | No crea el punto de restauración. Sin esto, si Windows no puede crearlo, no cambia nada. |
+| `--resultado archivo.txt` | Guarda qué aplicó, qué saltó y por qué. |
+
+Si Vanguard está instalado, salta siempre lo que necesita. Todo se puede deshacer después desde la ventana, menos las apps que tu selección quite. Código de salida: 0 bien, 1 algún ajuste falló, 2 orden mal escrita, 3 falta ser administrador, 4 no hubo punto de restauración.
 
 ## Atajos de teclado
 

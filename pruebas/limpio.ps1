@@ -198,6 +198,25 @@ elseif ($Parte -eq 'ajustes') {
     Start-Sleep 1
     foreach ($a in $lista) { Compara "juntos, $($a.Id)" $fotos[$a.Id] (Foto $a) }
     Di "copia al final: $([IO.File]::ReadAllText("$sale\originales.json"))"
+
+    Di '== Sin ventana'
+    function Sin($orden, $esperado) {
+        $x = Start-Process $exe "--aplicar $orden --resultado `"$sale\sin.txt`"" -PassThru; $nada = $x.Handle
+        if (!$x.WaitForExit(240000)) { $x.Kill(); Fallo "--aplicar $orden no termina"; return '' }
+        $r = [IO.File]::ReadAllText("$sale\sin.txt"); Di "--aplicar ${orden}: código $($x.ExitCode), $(@($r -split "`n" | Where-Object { $_ -like 'Aplicado:*' }).Count) aplicados"
+        if ($x.ExitCode -ne $esperado) { Fallo "--aplicar $orden dio $($x.ExitCode) y no ${esperado}: $r" }
+        $r
+    }
+    if ((Sin 'recomendado --sin-punto' 0) -notmatch 'Aplicado: ') { Fallo 'sin ventana no aplicó nada' }
+    if ((Sin 'recomendado --sin-punto' 0) -notmatch 'Aplicados 0, fallidos 0') { Fallo 'repetirlo sin ventana volvió a cambiar algo' }
+    $mas = $lista | Where-Object { "$($_.Riesgo)" -eq 'Moderado' -and $mot.EstadoDe($_) -eq 'Pendiente' } | Select-Object -First 1
+    [IO.File]::WriteAllText("$sale\sel.json", "{`"sinixzero`":1,`"ajustes`":[`"$($mas.Id)`"]}")
+    if ((Sin "`"$sale\sel.json`" --sin-punto" 0) -notmatch 'Saltado, es Moderado') { Fallo 'sin ventana no saltó un ajuste moderado' }
+    if ((Sin "`"$sale\sel.json`" --riesgo moderado --sin-punto" 0) -notmatch 'Aplicado: ') { Fallo 'sin ventana no aplicó el moderado permitido' }
+    $mot = [SinixZero.Motor]::new($sis, [SinixZero.Copia]::new("$env:ProgramData\SinixZero\originales.json", $false))
+    foreach ($a in $lista) { try { @($mot.Revertir($a)) | Where-Object { $_ } | ForEach-Object { Fallo "sin ventana, deshacer $($a.Id): $_" } } catch { Fallo "sin ventana, deshacer $($a.Id): $($_.Exception.Message)" } }
+    Start-Sleep 1
+    foreach ($a in $lista) { Compara "sin ventana, $($a.Id)" $fotos[$a.Id] (Foto $a) }
 }
 else {
     Di '== Limpieza'

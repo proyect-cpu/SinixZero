@@ -23,6 +23,7 @@ Made by <a href="https://github.com/proyect-cpu">sinixmo</a> · <a href="https:/
 - **Windows Update watch.** It tells you which tweaks were reverted after an update. With the background mode on, it also notifies you.
 - **Vanguard aware.** Game mode blocks the tweaks that Valorant and League of Legends may need.
 - **Light.** One `.exe` with no installer: about 76 MB when opened, 17 MB in the background.
+- **Unattended.** `SinixZero.exe --aplicar recomendado` applies the recommended tweaks with no window. Only safe ones, unless you add `--riesgo moderado` or `--riesgo inseguro`.
 
 It never touches Defender, the firewall, UAC or the Windows Update services.
 
