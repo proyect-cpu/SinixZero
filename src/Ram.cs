@@ -116,6 +116,85 @@ namespace SinixZero
         }
     }
 
+    /// <summary>
+    /// Mientras juegas, los programas quietos pasan a ser los primeros a los que Windows quita memoria si falta.
+    /// El juego no se abre ni se cambia. Lo que había antes se apunta en el Registro, para devolverlo aunque SinixZero se cierre de golpe.
+    /// </summary>
+    public static class PrioridadRam
+    {
+        const string Sitio = @"Software\SinixZero", Valor = "MemoriaPrioridad";
+        const uint Baja = 1;
+        // Son de sistemas antitrampas: aunque estén quietos, no se abren.
+        static readonly string[] Antitrampas = { "easyanticheat", "eac", "battleye", "beservice", "faceit", "gameguard", "nprotect", "xigncode", "ricochet" };
+
+        public static bool Puesta { get { return Leer().Length > 0; } }
+
+        public static bool SePuede(GrupoRam g, ICollection<string> noTocar)
+        {
+            return !g.Protegido && !g.EnPantalla && !noTocar.Contains(g.Clave) && !Antitrampas.Any(a => g.Clave.StartsWith(a, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>Devuelve cuántos procesos ceden el sitio.</summary>
+        public static int Bajar(IEnumerable<GrupoRam> grupos, ICollection<string> noTocar)
+        {
+            var hechos = Leer().ToList();
+            var bajar = new List<int>();
+            foreach (var g in grupos.Where(x => SePuede(x, noTocar)))
+                foreach (int pid in g.Procesos)
+                    Con(pid, 0x1000, h =>
+                    {
+                        uint era;
+                        long nace = Nacido(h);
+                        if (nace == 0 || !GetProcessInformation(h, 0, out era, 4) || era <= Baja) return;
+                        hechos.Add(pid + "|" + nace + "|" + era);
+                        bajar.Add(pid);
+                    });
+            if (bajar.Count == 0) return 0;
+            // Primero se apunta y después se cambia: así nunca queda uno cambiado sin apuntar.
+            Registry.SetValue(@"HKEY_CURRENT_USER\" + Sitio, Valor, hechos.ToArray(), RegistryValueKind.MultiString);
+            int n = 0;
+            foreach (int pid in bajar) Con(pid, 0x1200, h => { uint v = Baja; if (SetProcessInformation(h, 0, ref v, 4)) n++; });
+            return n;
+        }
+
+        /// <summary>Deja cada proceso como estaba. Si otro ha heredado su número, no se toca.</summary>
+        public static int Devolver()
+        {
+            int n = 0;
+            foreach (var t in Leer().Select(x => x.Split('|')))
+            {
+                int pid;
+                long nace;
+                uint era;
+                if (t.Length != 3 || !int.TryParse(t[0], out pid) || !long.TryParse(t[1], out nace) || !uint.TryParse(t[2], out era) || era > 5) continue;
+                Con(pid, 0x1200, h => { if (Nacido(h) == nace && SetProcessInformation(h, 0, ref era, 4)) n++; });
+            }
+            using (var k = Registry.CurrentUser.OpenSubKey(Sitio, true)) if (k != null) k.DeleteValue(Valor, false);
+            return n;
+        }
+
+        /// <summary>De 1 a 5, o 0 si no se puede leer. Lo normal es 5.</summary>
+        public static int De(int pid) { uint v = 0; Con(pid, 0x1000, h => { if (!GetProcessInformation(h, 0, out v, 4)) v = 0; }); return (int)v; }
+
+        static string[] Leer() { return Registry.GetValue(@"HKEY_CURRENT_USER\" + Sitio, Valor, null) as string[] ?? new string[0]; }
+
+        static void Con(int pid, int acceso, Action<IntPtr> hacer)
+        {
+            IntPtr h = OpenProcess(acceso, false, pid);
+            if (h == IntPtr.Zero) return;
+            try { hacer(h); }
+            finally { CloseHandle(h); }
+        }
+
+        static long Nacido(IntPtr h) { long nace, a, b, c; return GetProcessTimes(h, out nace, out a, out b, out c) ? nace : 0; }
+
+        [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int acceso, bool hereda, int pid);
+        [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+        [DllImport("kernel32.dll")] static extern bool GetProcessTimes(IntPtr h, out long nace, out long muere, out long nucleo, out long usuario);
+        [DllImport("kernel32.dll")] static extern bool GetProcessInformation(IntPtr h, int clase, out uint v, int n);
+        [DllImport("kernel32.dll")] static extern bool SetProcessInformation(IntPtr h, int clase, ref uint v, int n);
+    }
+
     /// <summary>Las últimas veces que se liberó memoria. Lo escriben la ventana y el segundo plano.</summary>
     public static class DiarioRam
     {

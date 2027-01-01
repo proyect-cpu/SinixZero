@@ -118,7 +118,7 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 - **Soltar lo que dejas olvidado** no espera a que falte memoria: cada 5 minutos mira qué lleva 10 sin hacer nada y lo suelta, si queda menos de la mitad. Cada proceso, una sola vez hasta que vuelva a trabajar. Necesita el segundo plano.
 - **Los servicios de otros programas** que están en reposo también se sueltan si SinixZero está abierto como administrador y pulsas **Liberar memoria**. Los de Windows, los antivirus y los antitrampas conocidos, no.
 - **Últimas liberaciones** apunta cuándo se liberó, cuánto y por qué.
-- **Liberar al entrar en un juego** lo hace una vez, cuando algo se pone a pantalla completa y queda menos de la mitad de la memoria. El juego no se toca. Necesita el segundo plano.
+- **Dar preferencia al juego** actúa cuando algo se pone a pantalla completa. Baja la [prioridad de memoria](https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/ns-processthreadsapi-memory_priority_information) de los programas quietos: si falta, Windows se la quita antes a ellos. Al salir la devuelve, también si SinixZero se cerró de golpe, en cuanto vuelve a abrirse. Si al entrar queda menos de la mitad de la memoria, además libera una vez. No toca el juego, lo que está trabajando, lo que marques con **No tocar** ni los antitrampas conocidos. Necesita el segundo plano.
 - **La memoria de la gráfica integrada** sale aparte, en total y por programa. Está en la RAM, pero no se puede soltar: solo vuelve al cerrar el programa.
 - **Seguir en segundo plano** deja un icono junto al reloj aunque cierres la ventana, y se abre con Windows. Viene apagado.
 - Si un programa crece sin parar, te avisa: suele ser una fuga y solo se arregla reiniciándolo.

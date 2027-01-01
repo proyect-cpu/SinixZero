@@ -480,6 +480,25 @@ static class Pruebas
             Cierto(Ram.EsServicioAjeno(@"C:\WindowsViejo\x.exe", @"C:\Windows"), "confunde el principio de una carpeta con otra");
         });
 
+        Prueba("el juego va primero: baja lo quieto y lo devuelve igual", () =>
+        {
+            var no = new HashSet<string> { "excluido" };
+            Func<string, bool> puede = n => PrioridadRam.SePuede(new GrupoRam { Clave = n, Protegido = Ram.EsProtegido(n), EnPantalla = n == "juego" }, no);
+            Cierto(puede("navegador") && !puede("juego") && !puede("excluido") && !puede("vgtray") && !puede("explorer") && !puede("EasyAntiCheat_EOS") && !puede("BEService_x64"), "elige mal");
+            if (PrioridadRam.Puesta) { Console.WriteLine("       hay un juego en marcha: no se prueba el cambio"); return; }
+            using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ping.exe", "-n 30 127.0.0.1") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true }))
+            try
+            {
+                int era = PrioridadRam.De(p.Id);
+                Cierto(era > 1, "prioridad de partida: " + era);
+                var g = new[] { new GrupoRam { Clave = "ping", Procesos = { p.Id } } };
+                Cierto(PrioridadRam.Bajar(g, no) == 1 && PrioridadRam.De(p.Id) == 1 && PrioridadRam.Puesta, "no la baja o no lo apunta");
+                Cierto(PrioridadRam.Bajar(g, no) == 0, "la apunta dos veces y perdería la original");
+                Cierto(PrioridadRam.Devolver() == 1 && PrioridadRam.De(p.Id) == era && !PrioridadRam.Puesta, "no la devuelve");
+            }
+            finally { PrioridadRam.Devolver(); p.Kill(); }
+        });
+
         Prueba("el historial de memoria cuenta lo de hoy y aguanta líneas rotas", () =>
         {
             var ahora = new DateTime(2026, 12, 31, 20, 0, 0);

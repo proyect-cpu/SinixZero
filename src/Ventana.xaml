@@ -984,10 +984,10 @@
                   </DockPanel>
                   <Border Height="1" Background="{DynamicResource Borde}" Margin="0,14"/>
                   <DockPanel>
-                    <ToggleButton x:Name="RJugar" DockPanel.Dock="Right" Style="{StaticResource Interruptor}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="Liberar al entrar en un juego"/>
+                    <ToggleButton x:Name="RJugar" DockPanel.Dock="Right" Style="{StaticResource Interruptor}" VerticalAlignment="Center" Margin="18,0,0,0" AutomationProperties.Name="Dar preferencia al juego"/>
                     <StackPanel>
-                      <TextBlock Text="Liberar al entrar en un juego" FontSize="15" FontWeight="SemiBold"/>
-                      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Suave}" Margin="0,3,0,0" Text="Una vez, cuando algo se pone a pantalla completa y queda menos de la mitad de la memoria. El juego no se toca. Necesita el segundo plano."/>
+                      <TextBlock Text="Dar preferencia al juego" FontSize="15" FontWeight="SemiBold"/>
+                      <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Suave}" Margin="0,3,0,0" Text="Con algo a pantalla completa, si falta memoria Windows se la quita antes a los programas quietos. Al salir, todo vuelve a como estaba. Si al entrar queda menos de la mitad, además libera una vez. El juego no se toca. Necesita el segundo plano."/>
                     </StackPanel>
                   </DockPanel>
                   <Border Height="1" Background="{DynamicResource Borde}" Margin="0,14"/>

@@ -23,7 +23,7 @@ namespace SinixZero
         const string Clase = "SinixZeroSegundoPlano";
         const string Inicio = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run";
         const int Releer = 0x8001, Salir = 0x8002, DelIcono = 0x8003;
-        const int Mirar = 1, Comparar = 2, Comprobar = 3;     // relojes
+        const int Mirar = 1, Comparar = 2, Comprobar = 3, Ceder = 4;     // relojes
 
         static IntPtr ventana;
         static NOTIFYICONDATA icono;
@@ -134,13 +134,15 @@ namespace SinixZero
                 alVolverLaBarra = RegisterWindowMessage("TaskbarCreated");
                 ajustes = AjustesRam.Leer();
                 icono = new NOTIFYICONDATA { cb = Marshal.SizeOf(typeof(NOTIFYICONDATA)), Ventana = ventana, Id = 1, Que = 7, Aviso = DelIcono, Icono = LoadImage(modulo, new IntPtr(32512), 1, GetSystemMetrics(49), GetSystemMetrics(50), 0) };
+                PrioridadRam.Devolver();     // por si la última vez se cerró de golpe con un juego abierto
                 Poner();
                 Vigilar();
                 // El arranque de .NET deja memoria que ya no hace falta.
                 GC.Collect();
                 Ram.SoltarEsta();
                 MSG m;
-                while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessage(ref m);
+                try { while (GetMessage(out m, IntPtr.Zero, 0, 0) > 0) DispatchMessage(ref m); }
+                finally { PrioridadRam.Devolver(); }
                 Shell_NotifyIcon(2, ref icono);
             }
             // Fuera del cerrojo, para que la copia nueva pueda tomarlo.
@@ -178,7 +180,7 @@ namespace SinixZero
 
         static string Texto(FotoRam f)
         {
-            return "SinixZero\nMemoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles" + (dicho == "" ? "" : "\n" + dicho);
+            return "SinixZero\nMemoria al " + Math.Round(100 - f.ParteLibre * 100) + " %, " + Residuo.Texto(f.Disponible) + " disponibles" + (cedidos > 0 ? "\nEl juego va primero" : dicho == "" ? "" : "\n" + dicho);
         }
 
         static IntPtr Atender(IntPtr h, int mensaje, IntPtr w, IntPtr l)
@@ -193,7 +195,7 @@ namespace SinixZero
                     else if (raton == 0x205) Menu();
                     return IntPtr.Zero;
                 }
-                if (mensaje == Releer) { ajustes = AjustesRam.Leer(); return IntPtr.Zero; }
+                if (mensaje == Releer) { ajustes = AjustesRam.Leer(); if (!ajustes.AlJugar) Igualar(); return IntPtr.Zero; }
                 if (mensaje == Salir) { DestroyWindow(h); return IntPtr.Zero; }
                 if (mensaje == 2) { PostQuitMessage(0); return IntPtr.Zero; }
                 if (mensaje == alVolverLaBarra && mensaje != 0) Poner();
@@ -203,6 +205,7 @@ namespace SinixZero
                 // Una excepción no puede cruzar a Windows. Se cuenta en el icono y se sigue vigilando.
                 KillTimer(ventana, new IntPtr(Comparar));
                 KillTimer(ventana, new IntPtr(Comprobar));
+                KillTimer(ventana, new IntPtr(Ceder));
                 antes = justo = null;
                 dicho = "Error: " + e.Message;
             }
@@ -219,6 +222,9 @@ namespace SinixZero
                 if (t != ultimoTexto) { ultimoTexto = icono.Texto = t; Shell_NotifyIcon(1, ref icono); }
                 bool juego = PantallaCompleta(), entra = juego && !jugando;
                 jugando = juego;
+                if (!juego) Igualar();
+                // Hace falta un segundo para saber quién está quieto.
+                else if (ajustes.AlJugar && cedidos == 0 && !mirado) { mirado = true; alEntrar = Ram.Programas(); SetTimer(ventana, new IntPtr(Ceder), 1000, IntPtr.Zero); }
                 // Una vez al entrar, y solo si puede venir bien: el juego ya está delante y no se toca.
                 if (entra && ajustes.AlJugar && antes == null && f.ParteLibre < 0.5 && DateTime.Now - ultima > TimeSpan.FromMinutes(5)) { Empezar(false, "al entrar en un juego"); return; }
                 if (ajustes.Sola && antes == null && Ram.Toca(f, DateTime.Now, ultima, ajustes.Umbral)) { Empezar(false, "quedaba poca"); return; }
@@ -236,6 +242,15 @@ namespace SinixZero
                 var quietos = Ram.EnReposo(antes, Ram.Programas(), ajustes.NoTocar, pedido);
                 if (!pedido) quietos = descanso.Filtrar(quietos, DateTime.Now);
                 Soltar(quietos);
+            }
+            else if (cual == Ceder)
+            {
+                var ahora = Ram.Programas();
+                // Sin saber cuál es el juego no se cambia nada: se vuelve a mirar en la próxima vuelta.
+                if (!PantallaCompleta() || !ahora.Any(g => g.EnPantalla)) { mirado = false; return; }
+                var delante = new HashSet<string>(alEntrar.Where(g => g.EnPantalla).Select(g => g.Clave));
+                cedidos = PrioridadRam.Bajar(Ram.EnReposo(alEntrar, ahora, ajustes.NoTocar, true).Where(g => !delante.Contains(g.Clave)), ajustes.NoTocar);
+                alEntrar = null;
             }
             else if (cual == Comprobar)
             {
@@ -255,7 +270,19 @@ namespace SinixZero
             }
         }
 
-        static bool jugando;
+        static bool jugando, mirado;
+        static int cedidos;
+        static List<GrupoRam> alEntrar;
+
+        /// <summary>Al salir del juego, todos vuelven a contar igual.</summary>
+        static void Igualar()
+        {
+            mirado = false;
+            if (cedidos == 0) return;
+            cedidos = 0;
+            PrioridadRam.Devolver();
+        }
+
         static int vueltas;
 
         static void Soltar(List<GrupoRam> l)

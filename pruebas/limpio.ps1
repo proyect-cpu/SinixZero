@@ -1,5 +1,5 @@
 ﻿# Aplica, deshace y borra de verdad. Solo para un Windows que se pueda tirar: lo lanza GitHub.
-param([ValidateSet('ajustes', 'resto', 'memoria')]$Parte = 'ajustes')
+param([ValidateSet('ajustes', 'resto', 'memoria', 'juego')]$Parte = 'ajustes')
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Esta prueba cambia Windows de verdad. Solo se ejecuta en los equipos desechables de GitHub.' }
 $raiz = Split-Path $PSScriptRoot
@@ -209,6 +209,44 @@ else {
         Di "$($r.Nombre): $([int]$t.Elapsed.TotalSeconds) s; $(($o | Select-Object -Last 3) -join ' | ')"
         if ($o[-1] -ne 'codigo=0') { Fallo "$($r.Nombre) terminó con $($o[-1])" }
     }
+}
+if ($Parte -eq 'juego') {
+    # Un «programa» quieto y un «juego» que repasa su memoria cada 2 segundos, del mismo tamaño. Otro pide más RAM de la que queda.
+    function Mb($n) { '{0:n0} MB' -f ($n / 1MB) }
+    $come = "$sale\peso.exe"
+    Add-Type -OutputType ConsoleApplication -OutputAssembly $come -TypeDefinition 'using System;using System.Collections.Generic;using System.Diagnostics;using System.IO;using System.Threading;public class C{public static void Main(string[] a){var l=new List<byte[]>();var r=new Random();var m=new byte[1<<26];r.NextBytes(m);for(int n=int.Parse(a[0]);n>0;n--){var b=new byte[1<<26];int k=r.Next(1<<26);Buffer.BlockCopy(m,k,b,0,b.Length-k);Buffer.BlockCopy(m,0,b,b.Length-k,k);for(int i=0;i<b.Length;i+=4096)b[i]=(byte)n;l.Add(b);if(a[a.Length-1]=="despacio")Thread.Sleep(120);}m=null;File.WriteAllText(a[1],"");int x=0;if(a[a.Length-1]=="repasa")for(;;){Thread.Sleep(2000);var t=Stopwatch.StartNew();foreach(var b in l)for(int i=0;i<b.Length;i+=4096)x+=b[i];File.AppendAllText(a[1],t.ElapsedMilliseconds+" ");}Thread.Sleep(600000);GC.KeepAlive(l);}}'
+    $no = [Collections.Generic.HashSet[string]]::new()
+    # Estos equipos lo abren todo con prioridad 2. En un PC normal es 5, y es lo que hay que comparar.
+    Add-Type -Name Normal -Namespace P -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool SetProcessInformation(IntPtr h, int c, ref int v, int n);'
+    function Normal($q) { $v = 5; if (![P.Normal]::SetProcessInformation($q.Handle, 0, [ref]$v, 4)) { Fallo 'no se puede preparar la prueba' } }
+    function Grupo($q) { $r = [SinixZero.GrupoRam]::new(); $r.Clave = 'peso'; $r.Procesos.Add($q.Id); , [SinixZero.GrupoRam[]]@($r) }
+    function Abre($trozos, $nota, $extra) { Remove-Item $nota -ErrorAction SilentlyContinue; $q = Start-Process $come (@($trozos, "`"$nota`"") + $extra) -PassThru -WindowStyle Hidden; Normal $q; for ($i = 0; $i -lt 60 -and !(Test-Path $nota); $i++) { Start-Sleep 1 }; $q }
+    $f = [SinixZero.FotoRam]::Rapida(); $n = [int]($f.Disponible * 0.36 / 64MB); $mas = [int]($f.Disponible * 0.38 / 64MB)
+    Di "libre $(Mb $f.Disponible); el programa y el juego, $(Mb ($n * 64MB)) cada uno; el otro pide $(Mb ($mas * 64MB))"
+    $espera = @{ nada = @(); prioridad = @(); 'prioridad y soltar' = @() }
+    foreach ($ronda in @('nada', 'prioridad', 'prioridad y soltar', 'prioridad y soltar', 'prioridad', 'nada') * 2) {
+        $x = Abre $n "$sale\x.tmp" @(); $g = Abre $n "$sale\g.tmp" @('repasa'); $era = [SinixZero.PrioridadRam]::De($x.Id); $suya = [SinixZero.PrioridadRam]::De($g.Id)
+        if ($ronda -ne 'nada') {
+            $b = [SinixZero.PrioridadRam]::Bajar((Grupo $x), $no); $q1 = [SinixZero.PrioridadRam]::De($x.Id)
+            if ($q1 -ne 1 -or [SinixZero.PrioridadRam]::De($g.Id) -ne $suya) { Fallo "no baja solo al programa quieto: parte de $era, cambia $b, queda $q1" }
+            if ($ronda -like '*soltar') { [void][SinixZero.Ram]::Soltar((Grupo $x)) }
+        }
+        Start-Sleep 3; $ya = (Get-Content "$sale\g.tmp" -Raw).Length; $q = Start-Process $come $mas, "`"$sale\q.tmp`"", 'despacio' -PassThru -WindowStyle Hidden; Normal $q; $min = [long]::MaxValue
+        for ($i = 0; $i -lt 25; $i++) { Start-Sleep 1; $g.Refresh(); $min = [Math]::Min($min, $g.WorkingSet64) }
+        $x.Refresh(); $pasadas = @((Get-Content "$sale\g.tmp" -Raw).Substring($ya).Trim() -split ' ' | Where-Object { $_ } | ForEach-Object { [int]$_ })
+        # Si se quedó a medias de un repaso, lo que falta también es espera.
+        $ms = [int][Math]::Max(0, 25000 - $pasadas.Count * 2000); $espera[$ronda] += $ms
+        Di "${ronda}: el juego esperó $ms ms de 25000, su mínimo $(Mb $min); el programa quedó en $(Mb $x.WorkingSet64) (prioridad de partida $era)"
+        if ($ronda -ne 'nada') { [void][SinixZero.PrioridadRam]::Devolver(); if ([SinixZero.PrioridadRam]::De($x.Id) -ne $era -or [SinixZero.PrioridadRam]::Puesta) { Fallo 'no devuelve la prioridad' } }
+        $x, $g, $q | ForEach-Object { if (!$_.HasExited) { $_.Kill(); [void]$_.WaitForExit(20000) } }; Start-Sleep 2
+    }
+    foreach ($k in 'nada', 'prioridad', 'prioridad y soltar') { Di "== ${k}: espera media $([int]($espera[$k] | Measure-Object -Average).Average) ms ($($espera[$k] -join ', '))" }
+
+    # Si SinixZero se cierra de golpe, al volver a abrirse lo deja todo como estaba.
+    $x = Abre 2 "$sale\x.tmp" @(); $era = [SinixZero.PrioridadRam]::De($x.Id); [void][SinixZero.PrioridadRam]::Bajar((Grupo $x), $no)
+    [SinixZero.Fondo]::Activar($true, $false); for ($i = 0; $i -lt 15 -and [SinixZero.PrioridadRam]::Puesta; $i++) { Start-Sleep 1 }; Start-Sleep 1
+    if ([SinixZero.PrioridadRam]::De($x.Id) -ne $era -or [SinixZero.PrioridadRam]::Puesta) { Fallo "al volver a abrirse no deshace lo que quedó: $([SinixZero.PrioridadRam]::De($x.Id)) y era $era" } else { Di 'tras cerrarse de golpe: lo deshace al abrirse' }
+    [SinixZero.Fondo]::Activar($false, $false); $x.Kill(); [void]$x.WaitForExit(5000); Remove-Item "$sale\*.tmp"
 }
 Di "fallos: $script:fallos"
 exit [int]($script:fallos -gt 0)
