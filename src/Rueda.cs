@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -296,6 +297,45 @@ namespace SinixZero
         public void PageRight() { }
         public void MouseWheelLeft() { }
         public void MouseWheelRight() { }
+    }
+
+    /// <summary>Lista que oculta filas en vez de quitarlas. WPF seguiría enseñando las ocultas a los lectores de pantalla.</summary>
+    public class Filtrable : ItemsControl
+    {
+        protected override AutomationPeer OnCreateAutomationPeer() { return new Lector(this); }
+
+        /// <summary>Hay que llamarlo al ocultar o enseñar filas.</summary>
+        public void Cambio()
+        {
+            var l = UIElementAutomationPeer.FromElement(this);     // null si nadie está leyendo la ventana
+            if (l != null) l.ResetChildrenCache();
+        }
+
+        class Lector : FrameworkElementAutomationPeer
+        {
+            public Lector(Filtrable f) : base(f) { }
+            protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.List; }
+            protected override string GetClassNameCore() { return "Filtrable"; }
+            protected override List<AutomationPeer> GetChildrenCore()
+            {
+                var l = new List<AutomationPeer>();
+                var f = (Filtrable)Owner;
+                foreach (var x in f.Items)
+                {
+                    var fila = f.ItemContainerGenerator.ContainerFromItem(x) as FrameworkElement;
+                    if (fila != null && fila.IsVisible) l.AddRange(new FrameworkElementAutomationPeer(fila).GetChildren() ?? new List<AutomationPeer>());
+                }
+                return l;
+            }
+
+            /// <summary>El que se desplaza es el visor de dentro, que aquí no aparece como un elemento más.</summary>
+            public override object GetPattern(PatternInterface p)
+            {
+                var f = (Filtrable)Owner;
+                var visor = p != PatternInterface.Scroll || f.Template == null ? null : f.Template.FindName("Rodillo", f) as ScrollViewer;
+                return visor == null ? base.GetPattern(p) : CreatePeerForElement(visor).GetPattern(p);
+            }
+        }
     }
 
     /// <summary>

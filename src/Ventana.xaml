@@ -708,7 +708,7 @@
             </Border>
           </StackPanel>
           <Grid>
-            <ItemsControl x:Name="Lista" ItemTemplate="{StaticResource Fila}" Style="{StaticResource Rodante}" Padding="26,2,16,6">
+            <s:Filtrable x:Name="Lista" ItemTemplate="{StaticResource Fila}" Style="{StaticResource Rodante}" Padding="26,2,16,6">
               <ItemsControl.ItemContainerStyle>
                 <Style TargetType="ContentPresenter">
                   <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -716,7 +716,7 @@
                   <Setter Property="Visibility" Value="{Binding Vista, Converter={StaticResource Ver}}"/>
                 </Style>
               </ItemsControl.ItemContainerStyle>
-            </ItemsControl>
+            </s:Filtrable>
             <TextBlock x:Name="Vacio" Visibility="Collapsed" Text="Ningún ajuste coincide. Prueba con otra palabra o elige «Cualquier riesgo»." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Suave}"/>
           </Grid>
         </DockPanel>

@@ -1101,9 +1101,10 @@ namespace SinixZero
             {
                 for (; i < v.Count; i++)
                 {
-                    if (!v[i].Hecha && nuevas-- == 0) return;
+                    if (!v[i].Hecha && nuevas-- == 0) break;
                     v[i].Vista = true;
                 }
+                ((Filtrable)lista).Cambio();
             };
             poner(9);
             Action mas = null;
