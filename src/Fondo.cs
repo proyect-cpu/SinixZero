@@ -65,7 +65,12 @@ namespace SinixZero
                 uint pid;
                 var h = FindWindow(Clase, null);
                 if (h == IntPtr.Zero || GetWindowThreadProcessId(h, out pid) == 0) return false;
-                try { using (var p = Process.GetProcessById((int)pid)) return p.StartTime < File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location); }
+                try
+                {
+                    // Solo si es este mismo archivo: otra copia de SinixZero no manda sobre el que ya tienes.
+                    string exe = Assembly.GetExecutingAssembly().Location;
+                    using (var p = Process.GetProcessById((int)pid)) return string.Equals(p.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase) && p.StartTime < File.GetLastWriteTime(exe);
+                }
                 catch (ArgumentException) { return false; }
                 catch (Win32Exception) { return false; }
             }

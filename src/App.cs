@@ -971,7 +971,8 @@ namespace SinixZero
         async void Reparar(object o, RoutedEventArgs e)
         {
             var r = ((FrameworkElement)e.OriginalSource).DataContext as Reparacion;
-            if (r == null || demo) return;
+            if (r == null) return;
+            if (demo) { await Preguntar("Solo es una demostración", "Aquí se abriría «" + r.Nombre + "» en su propia ventana. Para usarlo, abre SinixZero sin la demo.", "Entendido", null, false); return; }
             if (!admin) { await PedirPermiso(new string[0]); return; }
             if (await Preguntar("¿" + r.Nombre + "?", r.Nota, "Iniciar", "Cancelar", false)) r.Abrir();
         }
@@ -1309,6 +1310,7 @@ namespace SinixZero
                 p.Ventana.Loaded += async delegate
                 {
                     // Dentro de Loaded: antes no hay hilo de ventana al que puedan volver las tareas.
+                    Rueda.Escuchar(p.Ventana);
                     p.IrA(pagina);
                     if (opcion("--parte") != null) ((ListBox)p.Ventana.FindName("LPartes")).SelectedIndex = int.Parse(opcion("--parte"));
                     p.Entrada();

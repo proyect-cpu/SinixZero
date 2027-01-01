@@ -67,7 +67,7 @@ namespace SinixZero
             // Si lo cerraste desde su icono, vuelve al abrir SinixZero.
             if (ajustesRam.SegundoPlano && !demo && !Environment.GetCommandLineArgs().Contains("--captura") && (!Fondo.Abierto || Fondo.Antiguo)) ventana.Loaded += async delegate { await CambiarFondo(fondo); };
             CrearFranjaRam();
-            relojRam.Tick += async delegate { await LeerRam(); };
+            relojRam.Tick += async delegate { if (!Rueda.Moviendo) await LeerRam(); };
             menu.SelectionChanged += async delegate { VigilarRam(); if (menu.SelectedIndex == Memoriza) await LeerRam(); };
             ventana.StateChanged += async delegate
             {

@@ -10,6 +10,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -24,7 +25,7 @@ namespace SinixZero
         readonly ScrollViewer visor;
         double meta, sitio;
         readonly Stopwatch reloj = new Stopwatch();
-        double antes, pedido;
+        double antes, pedido, quieto, suavidad = 60;
         volatile bool rueda;
 
         Rueda(ScrollViewer v) { visor = v; }
@@ -51,17 +52,66 @@ namespace SinixZero
             if (rueda && Math.Abs(visor.VerticalOffset - pedido) > 2) { Parar(); }
         }
 
+        /// <summary>
+        /// Los pasos se cogen antes de que WPF los reparta. Un panel táctil manda cientos por segundo, y repartirlos
+        /// uno a uno por toda la ventana dejaba sin tiempo al dibujo.
+        /// </summary>
+        public static void Escuchar(Window ventana)
+        {
+            var fuente = (HwndSource)PresentationSource.FromVisual(ventana);
+            ComponentDispatcher.ThreadFilterMessage += (ref MSG m, ref bool hecho) =>
+            {
+                // Un clic para lo que se desliza y llega a lo que hay debajo, sin perderse.
+                if (m.message == 0x201 && activa != null) { activa.Parar(); return; }
+                if (m.message != 0x20A || m.hwnd != fuente.Handle || ((int)(long)m.wParam & 0xFFFF) != 0) return;
+                var r = activa;
+                if (r == null)
+                {
+                    long l = (long)m.lParam;
+                    r = Bajo(ventana, ventana.PointFromScreen(new Point((short)l, (short)(l >> 16))));
+                    if (r == null) return;
+                }
+                hecho = true;
+                r.Girar((short)((long)m.wParam >> 16));
+            };
+        }
+
+        static Rueda activa;     // mientras algo se desliza, los pasos son suyos
+        /// <summary>Mientras algo se desliza, lo que no corre prisa espera.</summary>
+        public static bool Moviendo { get { return activa != null; } }
+
+        static Rueda Bajo(Window ventana, Point p)
+        {
+            for (var d = ventana.InputHitTest(p) as DependencyObject; d != null; d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+            {
+                var v = d as ScrollViewer;
+                if (v != null && v.ScrollableHeight > 0) return De(v);
+            }
+            return null;
+        }
+
         void AlGirar(object o, MouseWheelEventArgs e)
         {
             if (e.Handled || visor.ScrollableHeight <= 0 || Keyboard.Modifiers != ModifierKeys.None) return;
             e.Handled = true;
+            Girar(e.Delta);
+        }
+
+        void Girar(int paso)
+        {
             if (!rueda) meta = sitio = pedido = visor.VerticalOffset;
-            meta = Math.Max(0, Math.Min(visor.ScrollableHeight, meta - e.Delta * 0.9));
+            meta = Math.Max(0, Math.Min(visor.ScrollableHeight, meta - paso * 0.9));
             if (!Animacion.Activa) { visor.ScrollToVerticalOffset(meta); return; }
+            // La rueda da saltos grandes y hay que repartirlos. El panel táctil ya viene suave: basta con seguir al dedo.
+            suavidad = Math.Abs(paso) >= 120 ? 60 : 16;
             if (rueda) return;
             rueda = true;
+            activa = this;
+            // Mientras se mueve no hace falta saber qué pasa bajo el cursor: averiguarlo costaba más que dibujar.
+            if (Mouse.Captured == null) visor.CaptureMouse();
             reloj.Restart();
             antes = 0;
+            quieto = 0;
             ThreadPool.QueueUserWorkItem(delegate { Marcar(); });
         }
 
@@ -74,7 +124,7 @@ namespace SinixZero
             while (rueda)
             {
                 if (DwmFlush() != 0) Thread.Sleep(8);
-                visor.Dispatcher.Invoke(DispatcherPriority.Input, new Action(Paso));
+                visor.Dispatcher.Invoke(DispatcherPriority.Send, new Action(Paso));
             }
         }
 
@@ -87,16 +137,26 @@ namespace SinixZero
             if (p == null) { Parar(); return; }
             double escala = p.CompositionTarget.TransformToDevice.M22;
             // Recorre siempre la misma parte de lo que falta: arranca al momento y frena sola.
-            sitio += (meta - sitio) * (1 - Math.Exp(-ms / 70));
+            sitio += (meta - sitio) * (1 - Math.Exp(-ms / suavidad));
             bool llega = Math.Abs(meta - sitio) < 0.6;
             if (llega) sitio = meta;
             // El contenido solo se mueve en bloque si cae en un píxel entero. Se guarda la parte que sobra para no perder velocidad.
             pedido = Math.Round(sitio * escala) / escala;
-            visor.ScrollToVerticalOffset(pedido);
-            if (llega) Parar();
+            var m = visor.Content as Movil;
+            if (m != null) m.Mover(pedido); else visor.ScrollToVerticalOffset(pedido);
+            // Espera un poco antes de soltar: entre un paso del panel y el siguiente no merece la pena parar y volver a empezar.
+            quieto = llega ? quieto + ms : 0;
+            if (quieto > 120) Parar();
         }
 
-        void Parar() { rueda = false; }
+        void Parar()
+        {
+            rueda = false;
+            if (activa == this) activa = null;
+            if (visor.IsMouseCaptured) visor.ReleaseMouseCapture();
+            var m = visor.Content as Movil;
+            if (m != null) m.Asentar();
+        }
 
         [DllImport("dwmapi.dll")] static extern int DwmFlush();
     }
@@ -140,6 +200,24 @@ namespace SinixZero
             if (zona != null) zona.SetValue(Child, (Rect?)new Rect(s), null);
             return s;
         }
+
+        static readonly PropertyInfo lugar = typeof(Visual).GetProperty("VisualOffset", BindingFlags.Instance | BindingFlags.NonPublic);
+        bool movido;
+
+        /// <summary>Cambia de sitio lo ya colocado, sin volver a colocar nada.</summary>
+        public void Mover(double y)
+        {
+            y = Math.Max(0, Math.Min(y, todo.Height - hueco.Height));
+            if (y == sitio || Child == null) return;
+            if (lugar == null) { SetVerticalOffset(y); return; }
+            sitio = y;
+            movido = true;
+            lugar.SetValue(Child, new Vector(0, -y), null);
+            if (ScrollOwner != null) ScrollOwner.InvalidateScrollInfo();
+        }
+
+        /// <summary>Al parar se coloca de verdad, para que el ratón y el teclado encuentren cada cosa en su sitio.</summary>
+        public void Asentar() { if (movido) { movido = false; InvalidateArrange(); } }
 
         void Medidas(Size t, Size h)
         {

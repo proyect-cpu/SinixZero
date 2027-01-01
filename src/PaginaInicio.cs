@@ -92,7 +92,7 @@ namespace SinixZero
                 var p = ((FrameworkElement)e.OriginalSource).DataContext as Paso;
                 if (p != null && p.Hacer != null) p.Hacer();
             }));
-            latido.Tick += async delegate { await Latir(); };
+            latido.Tick += async delegate { if (!Rueda.Moviendo) await Latir(); };
             menu.SelectionChanged += async delegate { Vigilar(); if (menu.SelectedIndex == 0 && ventana.IsLoaded) await Latir(); };
             ventana.StateChanged += delegate { Vigilar(); };
             ventana.Activated += delegate { Vigilar(); };
