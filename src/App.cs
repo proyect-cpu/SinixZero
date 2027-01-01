@@ -425,6 +425,21 @@ namespace SinixZero
             cNo.Click += delegate { Responder(false); };
             cEntiendo.Checked += delegate { cSi.IsEnabled = true; };
             cEntiendo.Unchecked += delegate { cSi.IsEnabled = false; };
+            menu.PreviewMouseMove += (o, e) =>
+            {
+                var x = ItemsControl.ContainerFromElement(menu, (DependencyObject)e.OriginalSource) as ListBoxItem;
+                if (x != null) Preparar(menu.ItemContainerGenerator.IndexFromContainer(x));
+            };
+            // Al parar de moverte entre páginas, o con la ventana detrás de otra, lo que ya no se usa es para los demás.
+            var calma = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            calma.Tick += delegate
+            {
+                if (ocupado || midiendo || liberandoRam || Rueda.Moviendo || ventana.IsActive && Animacion.HaceQueTocaste() < 3000) return;     // otra vez será
+                calma.Stop();
+                Aligerar();
+            };
+            menu.SelectionChanged += delegate { calma.Stop(); calma.Start(); };
+            ventana.Deactivated += delegate { calma.Start(); };
             ventana.Closing += (o, e) => { if (ocupado) e.Cancel = true; };
             ventana.PreviewKeyDown += (o, e) =>
             {
@@ -853,24 +868,39 @@ namespace SinixZero
             finally { t.Priority = p; }
         }
 
+        readonly HashSet<int> preparadas = new HashSet<int>();
+
         /// <summary>
-        /// Construye las páginas que aún no has visto, de una en una y cuando no estás tocando nada. Si no, cada una se construía
-        /// al entrar y el menú se trababa la primera vez.
+        /// Construye una página cuando el ratón llega a su nombre en el menú: al pulsar ya está hecha y no se traba.
+        /// Construirlas todas al abrir ocupaba 12 MB aunque no entraras en ninguna.
         /// </summary>
-        public async Task Preparar()
+        async void Preparar(int i)
+        {
+            if (i < 0 || i == menu.SelectedIndex || !preparadas.Add(i)) return;
+            await ventana.Dispatcher.InvokeAsync(delegate { }, DispatcherPriority.Background);
+            var x = paginas[i];
+            if (x.Visibility != Visibility.Collapsed) return;
+            x.Visibility = Visibility.Hidden;     // ocupa su sitio sin verse
+            x.UpdateLayout();
+            if (menu.SelectedIndex != i) x.Visibility = Visibility.Collapsed;
+            if (i == Arrancan) await LeerArranque();
+        }
+
+        /// <summary>Devuelve a Windows lo que se usó para abrir o para algo que ya terminó. Lo que haga falta vuelve solo.</summary>
+        public void Aligerar()
+        {
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            Ram.SoltarEsta();
+        }
+
+        public async Task AligerarAlAbrir()
         {
             await Task.Delay(1500);
-            foreach (var x in paginas)
-            {
-                for (int i = 0; i < 100 && (Rueda.Moviendo || ocupado || Animacion.HaceQueTocaste() < 500); i++) await Task.Delay(150);
-                await ventana.Dispatcher.InvokeAsync(delegate { }, DispatcherPriority.ApplicationIdle);
-                if (x == paginas[Arrancan]) await LeerArranque();
-                if (x.Visibility != Visibility.Collapsed) continue;
-                x.Visibility = Visibility.Hidden;     // ocupa su sitio sin verse
-                x.UpdateLayout();
-                x.Visibility = Visibility.Collapsed;
-                await Task.Delay(120);
-            }
+            await ventana.Dispatcher.InvokeAsync(delegate { }, DispatcherPriority.ApplicationIdle);
+            Aligerar();
         }
 
         public async Task Medir()
@@ -1664,9 +1694,8 @@ namespace SinixZero
                     p.IrA(pagina);
                     if (opcion("--parte") != null) ((ListBox)p.Ventana.FindName("LPartes")).SelectedIndex = int.Parse(opcion("--parte"));
                     p.Entrada();
-                    await Task.WhenAll(p.Completar(), p.MedirAlAbrir(), p.Latir(), captura == null ? p.Preparar() : Task.FromResult(0));
-                    // Construir la ventana deja memoria que ya no hace falta.
-                    GC.Collect();
+                    await Task.WhenAll(p.Completar(), p.MedirAlAbrir(), p.Latir(), p.AligerarAlAbrir());
+                    p.Aligerar();
                 };
                 Rueda.Poner();
                 var app = new Application();

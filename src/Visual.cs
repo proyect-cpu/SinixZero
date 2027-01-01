@@ -124,14 +124,20 @@ namespace SinixZero
         /// <summary>Con más de una, el cero se compone de piezas: una por cada cosa que hay que hacer.</summary>
         public int Piezas { get { return piezas; } set { if (piezas != value) { piezas = value; InvalidateVisual(); } } }
 
+        double escalaCache;
+        void Guardar() { CacheMode = IsVisible && escalaCache > 0 ? new BitmapCache(escalaCache) { SnapsToDevicePixels = true } : null; }
+
         /// <summary>Se guarda dibujado: con el degradado y los halos, calcularlo en cada paso de la rueda costaba más que toda la página.</summary>
         public Cero()
         {
             Loaded += delegate
             {
                 var f = PresentationSource.FromVisual(this);
-                CacheMode = new BitmapCache(f == null ? 1 : f.CompositionTarget.TransformToDevice.M11) { SnapsToDevicePixels = true };
+                escalaCache = f == null ? 1 : f.CompositionTarget.TransformToDevice.M11;
+                Guardar();
             };
+            // Hay uno por página: el de las que no se ven no tiene por qué ocupar memoria.
+            IsVisibleChanged += delegate { Guardar(); };
         }
 
         static DependencyProperty Prop(string n)
@@ -362,6 +368,11 @@ namespace SinixZero
             d.DrawImage(foto, new Rect(RenderSize));
         }
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true, CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern IntPtr CreateFileMapping(IntPtr f, IntPtr s, int modo, int alto, int bajo, string n);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr MapViewOfFile(IntPtr m, int modo, int alto, int bajo, IntPtr tam);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool UnmapViewOfFile(IntPtr p);
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+
         /// <summary>
         /// Se calcula a mano en vez de pedírselo a WPF, que tardaba 160 ms: se nota al abrir, al cambiar de tema
         /// y al estirar la ventana.
@@ -399,37 +410,46 @@ namespace SinixZero
                     f[o++] = (float)r; f[o++] = (float)g; f[o++] = (float)b;
                 }
             };
-            var puntos = new int[an * al];
-            fila(abajo, 0);
-            for (int y = 0; y < al; y++)
+            // Se escribe directamente en la memoria que usará WPF. Con una matriz quedaban tres copias: 12 MB en vez de 4.
+            int bytes = an * al * 4;
+            IntPtr seccion = CreateFileMapping(new IntPtr(-1), IntPtr.Zero, 4, 0, bytes, null), base_ = seccion == IntPtr.Zero ? IntPtr.Zero : MapViewOfFile(seccion, 2, 0, 0, IntPtr.Zero);
+            if (base_ == IntPtr.Zero) { if (seccion != IntPtr.Zero) CloseHandle(seccion); throw new System.ComponentModel.Win32Exception(); }
+            try
             {
-                if (y % P == 0) { var q = arriba; arriba = abajo; abajo = q; fila(abajo, y + P); }
-                float v = (y % P) / (float)P;
-                int n = y * an;
-                for (int i = 0, o = 0; i * P < an; i++, o += 3)
+                var puntos = new int[an];
+                fila(abajo, 0);
+                for (int y = 0; y < al; y++)
                 {
-                    // En coma fija: 16 bits de decimales.
-                    int r = (int)((arriba[o] + (abajo[o] - arriba[o]) * v) * 65536), g = (int)((arriba[o + 1] + (abajo[o + 1] - arriba[o + 1]) * v) * 65536), b = (int)((arriba[o + 2] + (abajo[o + 2] - arriba[o + 2]) * v) * 65536);
-                    int dr = ((int)((arriba[o + 3] + (abajo[o + 3] - arriba[o + 3]) * v) * 65536) - r) / P, dg = ((int)((arriba[o + 4] + (abajo[o + 4] - arriba[o + 4]) * v) * 65536) - g) / P, db = ((int)((arriba[o + 5] + (abajo[o + 5] - arriba[o + 5]) * v) * 65536) - b) / P;
-                    for (int fin = Math.Min(n + P, (y + 1) * an); n < fin; n++, r += dr, g += dg, b += db)
-                        puntos[n] = -16777216 | r & 0xFF0000 | g >> 8 & 0xFF00 | b >> 16;
-                }
-            }
-            // Las cuatro esquinas, redondeadas.
-            for (int y = 0; y < radio && y < al; y++)
-                for (int x = 0; x < radio && x < an; x++)
-                {
-                    double ex = radio - x - 0.5, ey = radio - y - 0.5, cubre = ex > 0 && ey > 0 ? Math.Max(0, Math.Min(1, radio - Math.Sqrt(ex * ex + ey * ey) + 0.5)) : 1;
-                    if (cubre >= 1) continue;
-                    foreach (int n in new[] { y * an + x, y * an + an - 1 - x, (al - 1 - y) * an + x, (al - 1 - y) * an + an - 1 - x })
+                    if (y % P == 0) { var q = arriba; arriba = abajo; abajo = q; fila(abajo, y + P); }
+                    float v = (y % P) / (float)P;
+                    int n = 0;
+                    for (int i = 0, o = 0; i * P < an; i++, o += 3)
                     {
-                        int c = puntos[n];
-                        puntos[n] = (int)(255 * cubre) << 24 | (int)((c >> 16 & 255) * cubre) << 16 | (int)((c >> 8 & 255) * cubre) << 8 | (int)((c & 255) * cubre);
+                        // En coma fija: 16 bits de decimales.
+                        int r = (int)((arriba[o] + (abajo[o] - arriba[o]) * v) * 65536), g = (int)((arriba[o + 1] + (abajo[o + 1] - arriba[o + 1]) * v) * 65536), b = (int)((arriba[o + 2] + (abajo[o + 2] - arriba[o + 2]) * v) * 65536);
+                        int dr = ((int)((arriba[o + 3] + (abajo[o + 3] - arriba[o + 3]) * v) * 65536) - r) / P, dg = ((int)((arriba[o + 4] + (abajo[o + 4] - arriba[o + 4]) * v) * 65536) - g) / P, db = ((int)((arriba[o + 5] + (abajo[o + 5] - arriba[o + 5]) * v) * 65536) - b) / P;
+                        for (int fin = Math.Min(n + P, an); n < fin; n++, r += dr, g += dg, b += db)
+                            puntos[n] = -16777216 | r & 0xFF0000 | g >> 8 & 0xFF00 | b >> 16;
                     }
+                    // Las cuatro esquinas, redondeadas.
+                    double ey = radio - Math.Min(y, al - 1 - y) - 0.5;
+                    for (int x = 0; ey > 0 && x < radio && x < an; x++)
+                    {
+                        double ex = radio - x - 0.5, cubre = ex > 0 ? Math.Max(0, Math.Min(1, radio - Math.Sqrt(ex * ex + ey * ey) + 0.5)) : 1;
+                        if (cubre >= 1) continue;
+                        foreach (int e in new[] { x, an - 1 - x })
+                        {
+                            int c = puntos[e];
+                            puntos[e] = (int)(255 * cubre) << 24 | (int)((c >> 16 & 255) * cubre) << 16 | (int)((c >> 8 & 255) * cubre) << 8 | (int)((c & 255) * cubre);
+                        }
+                    }
+                    System.Runtime.InteropServices.Marshal.Copy(puntos, 0, IntPtr.Add(base_, y * an * 4), an);
                 }
-            var s = BitmapSource.Create(an, al, 96 * escala, 96 * escala, PixelFormats.Pbgra32, null, puntos, an * 4);
-            s.Freeze();
-            return s;
+                var s = System.Windows.Interop.Imaging.CreateBitmapSourceFromMemorySection(seccion, an, al, PixelFormats.Pbgra32, an * 4, 0);
+                s.Freeze();
+                return s;
+            }
+            finally { UnmapViewOfFile(base_); CloseHandle(seccion); }     // la imagen se queda con su propia referencia
         }
     }
 

@@ -89,6 +89,7 @@ On a laptop with a Core Ultra 7 155H and 16 GB.
 | --- | --- |
 | **Opening the app** | 0.7 to 1.6 seconds |
 | **Searching the 99 tweaks** | Under 50 ms |
+| **Memory with the window idle** | 10 to 20 MB in Task Manager, 67 reserved |
 | **Memory in the background** | 17 MB, with a 67 MB cap enforced by Windows |
 | **CPU when idle** | 1 to 3% of one core |
 | **Freeing memory**, normal use | 1.1 GB, and 1.0 GB after 10 seconds |

@@ -8,6 +8,18 @@
 - Pesa unos 160 KB más y tarda lo mismo en abrir.
 - El inglés lo ha revisado una prueba automática, que no deja textos sin traducir. Si alguna frase suena rara, dilo en [Issues](https://github.com/proyect-cpu/SinixZero/issues).
 
+## Gasta mucho menos
+
+| Mismo portátil, mismo recorrido | Antes | Ahora |
+| --- | --- | --- |
+| Memoria en el Administrador de tareas, ventana quieta | 58 MB | De 8 a 17 MB |
+| Lo mismo, tras usar todas las páginas y parar | 85 MB | 11 MB |
+| Memoria reservada, ventana quieta | 86 MB | 67 MB |
+| Procesador hasta terminar de abrirse | 3,0 s | 2,3 s |
+| Procesador al deslizar Inicio | 63 % de un núcleo | 26 % |
+
+Mientras usas las páginas sube, hasta 73 MB, y vuelve a bajar cuando paras.
+
 > **Si usas la 0.6.0, cámbiala por esta.** Al limpiar **Caché de internet de Windows**, la 0.6.0 podía borrar los adjuntos que abriste y editaste desde Outlook clásico sin guardarlos en otra carpeta. Esta versión ya no toca esa carpeta.
 
 ## Novedades de la 0.6.1

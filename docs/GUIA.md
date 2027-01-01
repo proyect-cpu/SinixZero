@@ -131,16 +131,19 @@ Medido en un portátil con Windows 11 y la pantalla al 200 %. **Memoria propia**
 | Estado | Memoria propia | Procesador |
 | --- | --- | --- |
 | En segundo plano | 17 MB (5 MB en la RAM) | 0 ms en 32 segundos |
-| Ventana abierta, sin tocarla | De 73 a 86 MB, y hasta 100 tras recorrer todo | Menos del 1 % de un núcleo |
+| Ventana abierta, sin tocarla | 67 MB (unos 10 a 20 en el Administrador de tareas) | Del 1 al 2 % de un núcleo |
+| Mientras recorres todas las páginas | Hasta 105 MB (73 en el Administrador de tareas) | Según lo que hagas |
 | Inicio, con las gráficas en vivo | Igual | Del 1 al 3 % de un núcleo |
 
 - **El segundo plano no puede pasar de 67 MB:** lo impide un límite de Windows. Si llegara a 50 MB, se cerraría y se abriría de nuevo. En un Windows 11 con procesador ARM usó 34 MB.
+- **Cuando paras, suelta lo que ya no usa.** A los 8 segundos sin tocar nada, o con la ventana detrás de otra, devuelve a Windows lo que gastó en abrirse o en analizar. Si vuelve a hacer falta, lo recupera solo.
+- **El suelo está cerca:** una ventana vacía del mismo tamaño, hecha con la misma tecnología (WPF), ya reserva 45 MB en esa pantalla.
 - **La ventana se dibuja sin la tarjeta gráfica.** Con ella ocupaba entre 430 y 750 MB en esa pantalla. Tampoco carga su controlador, que WPF abre siempre: está en `src/app.manifest`.
 - **El desplazamiento**, con rueda o panel táctil, sigue a la pantalla: de 49 a 56 imágenes por segundo a 60 Hz en un portátil sin enchufar. Solo se dibuja la franja que aparece (`src/Rueda.cs`).
 - **Los cambios de página van a unas 120 imágenes por segundo**, porque los mueve el compositor de Windows (`src/Velo.cs`).
 - **Se abre en unos 1,6 segundos** en ese portátil; la versión anterior tardaba 3,2.
 - **Buscar y filtrar tarda menos de 50 milisegundos.** Las 99 tarjetas se construyen una vez y después solo se ocultan.
-- **Las páginas se preparan en los ratos libres**, para que el menú no se trabe la primera vez que entras en cada una.
+- **Cada página se prepara al acercar el ratón a su nombre en el menú**, para que no se trabe la primera vez que entras.
 - Las luces del cero dan media vuelta al entrar en Inicio o al pasar por encima, y se paran.
 - .NET guarda en `%LOCALAPPDATA%\SinixZero\arranque.jit` qué código usa la app al abrirse, unos 6 KB, para abrirla antes la próxima vez. Puedes borrarlo.
 

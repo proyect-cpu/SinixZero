@@ -96,6 +96,7 @@ En un portátil con un Core Ultra 7 155H y 16 GB, sin enchufar.
 | --- | --- |
 | **Abrir la app** | De 0,7 a 1,6 segundos |
 | **Buscar entre los 99 ajustes** | Menos de 50 ms |
+| **Memoria con la ventana quieta** | De 10 a 20 MB en el Administrador de tareas, 67 reservados |
 | **Memoria en segundo plano** | 17 MB, con un tope de 67 que impone Windows |
 | **Procesador, sin tocar nada** | Del 1 al 3 % de un núcleo |
 | **Liberar memoria**, en uso normal | 1,1 GB, y 1,0 GB a los 10 segundos |

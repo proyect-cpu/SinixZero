@@ -39,17 +39,31 @@ namespace SinixZero
         [DllImport("kernel32.dll")]
         static extern bool GlobalMemoryStatusEx(ref Memoria64 m);
 
-        /// <summary>Tarda: se pide aparte para no retrasar la ventana.</summary>
+        /// <summary>Sin WMI, que cargaba quince bibliotecas y tardaba dos segundos para decir un nombre.</summary>
         public static string LeerGrafica()
         {
-            try
+            var l = new List<string>();
+            var d = new PANTALLA { cb = Marshal.SizeOf(typeof(PANTALLA)) };
+            for (int i = 0; EnumDisplayDevices(null, i, ref d, 0); i++)
             {
-                using (var b = new ManagementObjectSearcher("SELECT Name FROM Win32_VideoController"))
-                    return string.Join(Idioma.De(" y "), b.Get().Cast<ManagementObject>().Select(o => Convert.ToString(o["Name"])).Distinct());
+                // 8: de las que solo existen para compartir pantalla.
+                if ((d.Estado & 8) == 0 && !l.Contains(d.Nombre)) l.Add(d.Nombre);
+                d.cb = Marshal.SizeOf(typeof(PANTALLA));
             }
-            catch (ManagementException) { return Idioma.De("Desconocida"); }
-            catch (COMException) { return Idioma.De("Desconocida"); }
+            return l.Count == 0 ? Idioma.De("Desconocida") : string.Join(Idioma.De(" y "), l);
         }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct PANTALLA
+        {
+            public int cb;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Aparato;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Nombre;
+            public int Estado;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Clave;
+        }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string aparato, int n, ref PANTALLA d, int opciones);
 
         /// <summary>null si conviene; si no, el motivo para no marcarlo en este equipo.</summary>
         public string Motivo(Ajuste a)
