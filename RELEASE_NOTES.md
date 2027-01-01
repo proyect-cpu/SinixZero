@@ -4,11 +4,11 @@
 
 > If you are on 0.6.0, please update. Cleaning "Windows internet cache" in that version could delete attachments opened and edited from classic Outlook.
 
-> Some antivirus programs flag SinixZero. VirusTotal showed [11 of 64](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) for 0.7.0, with generic names. I believe they are false positives and I'm reporting them. Don't turn off your antivirus to use it. [More about this](https://github.com/proyect-cpu/SinixZero#antivirus-warnings).
+> Some antivirus programs flag SinixZero. VirusTotal showed [12 of 70](https://www.virustotal.com/gui/file/d22133ee5f4f2b28438faaa456d7975bcd3eea34bd9d77a671d3d6914c873ff2) for 0.7.1, with generic names. I believe they are false positives and I'm reporting them. Don't turn off your antivirus to use it. [More about this](https://github.com/proyect-cpu/SinixZero#antivirus-warnings).
 
 ## What's new in 0.7.1
 
-- The commands it sends to PowerShell, to remove apps and create the restore point, are no longer encoded and no longer bypass the execution policy. They did nothing hidden, but malware often does the same and it made the program look suspicious.
+- The commands it sends to PowerShell, to remove apps and create the restore point, are no longer encoded and no longer bypass the execution policy. They did nothing hidden, but malware often does the same. It didn't reduce the antivirus warnings.
 
 ## What's new in 0.7.0
 

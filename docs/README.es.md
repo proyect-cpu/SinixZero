@@ -92,9 +92,9 @@ Es normal desconfiar de un programa que pide permiso de administrador. Esto es l
 
 ### Avisos de antivirus
 
-Algunos antivirus marcan SinixZero. El 1 de enero de 2027, [VirusTotal](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) daba 11 de 64 para la versión 0.7.0, entre ellos Microsoft. Los nombres son genéricos («Variant», «ML», «Anomalous»), no un virus conocido. El Defender de mi PC analizó el mismo archivo y no encontró nada.
+Algunos antivirus marcan SinixZero. El 1 de enero de 2027, [VirusTotal](https://www.virustotal.com/gui/file/d22133ee5f4f2b28438faaa456d7975bcd3eea34bd9d77a671d3d6914c873ff2) daba 12 de 70 para la versión 0.7.1, entre ellos Microsoft y Bitdefender. Siete de los 12 dan el mismo nombre, el de Bitdefender. Los nombres son genéricos («Variant», «ML», «Anomalous»), no un virus conocido. El Defender de mi PC no encontró nada.
 
-Creo que son falsas alarmas. El programa es nuevo, no está firmado y cambia el Registro, los servicios y otros procesos, que es también lo que hace un virus. Lo estoy reclamando a los fabricantes, y la 0.7.1 deja de usar una orden de PowerShell codificada que no ayudaba.
+Creo que son falsas alarmas. El programa es nuevo, no está firmado y cambia el Registro, los servicios y otros procesos, que es también lo que hace un virus. Lo estoy reclamando a los fabricantes. La 0.7.1 también dejó de usar una orden de PowerShell codificada, pero el resultado no cambió.
 
 No desactives tu antivirus para usarlo. Si el tuyo lo bloquea y no lo tienes claro, espera, o lee el código y [compílalo tú](GUIA.md#compilar).
 

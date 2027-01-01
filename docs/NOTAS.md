@@ -4,11 +4,11 @@
 
 > Si usas la 0.6.0, actualiza. Al limpiar «Caché de internet de Windows», esa versión podía borrar adjuntos abiertos y editados desde Outlook clásico.
 
-> Algunos antivirus marcan SinixZero. VirusTotal daba [11 de 64](https://www.virustotal.com/gui/file/9968b0645b6bbc6dba64a02d9228000ead2d548a7f365c2983394a6afb507795) para la 0.7.0, con nombres genéricos. Creo que son falsas alarmas y las estoy reclamando. No desactives tu antivirus para usarlo. [Más sobre esto](README.es.md#avisos-de-antivirus).
+> Algunos antivirus marcan SinixZero. VirusTotal daba [12 de 70](https://www.virustotal.com/gui/file/d22133ee5f4f2b28438faaa456d7975bcd3eea34bd9d77a671d3d6914c873ff2) para la 0.7.1, con nombres genéricos. Creo que son falsas alarmas y las estoy reclamando. No desactives tu antivirus para usarlo. [Más sobre esto](README.es.md#avisos-de-antivirus).
 
 ## Novedades de la 0.7.1
 
-- Las órdenes que manda a PowerShell, para quitar apps y crear el punto de restauración, ya no van codificadas ni se saltan la política de ejecución. No escondían nada, pero es algo habitual en los virus y hacía sospechoso al programa.
+- Las órdenes que manda a PowerShell, para quitar apps y crear el punto de restauración, ya no van codificadas ni se saltan la política de ejecución. No escondían nada, pero es algo habitual en los virus. No redujo los avisos de los antivirus.
 
 ## Novedades de la 0.7.0
 
