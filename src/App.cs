@@ -373,7 +373,8 @@ namespace SinixZero
             recomendado.Checked += delegate { CambiarModo(false, recomendado); };
             jugar.Checked += delegate { CambiarModo(true, jugar); };
             var animacion = Buscar<Button>("CambiarAnimacion");
-            animacion.Content = Animacion.Activa ? Idioma.De("Quitar animaciones") : Idioma.De("Activar animaciones");
+            BotonDeMenu(animacion, Animacion.Activa ? "\uE769" : "\uE768", Animacion.Activa ? Idioma.De("Quitar animaciones") : Idioma.De("Activar animaciones"));
+            BotonDeMenu(Buscar<Button>("CambiarIdioma"), Idioma.Ingles ? "ES" : "EN", Idioma.De("English"));
             animacion.Click += delegate
             {
                 // Los estilos se cargan con o sin animación, así que hace falta volver a abrir la ventana.
@@ -532,7 +533,7 @@ namespace SinixZero
             MostrarDatos(grafica);
             MostrarVanguard();
             MostrarUpdate();
-            Buscar<Button>("HArranque").Content = a == 0 ? Idioma.De("Nada arranca solo") : a == 1 ? Idioma.De("Ver 1 programa de arranque") : Idioma.De("Ver ") + a + Idioma.De(" programas de arranque");
+            Buscar<Button>("HArranque").Content = Idioma.De("Ver arranque") + " (" + a + ")";
             MostrarPasos();
         }
 
@@ -1169,7 +1170,7 @@ namespace SinixZero
                 if (demo)
                 {
                     await Task.Delay(500);
-                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = Idioma.De(@"C:\Ejemplo\video ") + i + ".mp4", Bytes = 400L << 20, Grupo = m == 2 ? Idioma.De("3 copias de video 1.mp4, 400 MB cada una") : null }).ToList();
+                    l = Enumerable.Range(1, 3).Select(i => new Archivo { Ruta = Idioma.De(@"C:\Ejemplo\video ") + i + ".mp4", Bytes = 400L << 20, Fecha = DateTime.Today.AddDays(-40 * i), Grupo = m == 2 ? Idioma.De("3 copias de video 1.mp4, 400 MB cada una") : null }).ToList();
                 }
                 else l = await Task.Run(() => m == 1 ? limpieza.Grandes(parar) : limpieza.Duplicados(1 << 20, parar));
                 foreach (var x in l) x.PropertyChanged += delegate { MostrarBorrar(); };
@@ -1593,11 +1594,19 @@ namespace SinixZero
             foreach (Freezable x in r.Values) x.Freeze();
             if (ventana.Resources.MergedDictionaries.Count == 0) ventana.Resources.MergedDictionaries.Add(r);
             else ventana.Resources.MergedDictionaries[0] = r;
-            Buscar<Button>("CambiarTema").Content = o ? Idioma.De("Cambiar a tema claro") : Idioma.De("Cambiar a tema oscuro");
+            BotonDeMenu(Buscar<Button>("CambiarTema"), o ? "\uE706" : "\uE708", o ? Idioma.De("Cambiar a tema claro") : Idioma.De("Cambiar a tema oscuro"));
             foreach (var n in new[] { "Cero", "Logo", "LCero", "AGiro", "RCero", "ICero", "DCero" }) if (menu != null) foreach (UIElement e in Buscar<Grid>(n).Children) e.InvalidateVisual();
             orbita.Repintar();
             aurora.Repintar();
             BarraDeTitulo();
+        }
+
+        /// <summary>Solo el dibujo, para que el menú quepa entero en una ventana pequeña. Lo que hace se lee al pasar por encima.</summary>
+        static void BotonDeMenu(Button b, string dibujo, string texto)
+        {
+            b.Content = dibujo;
+            b.ToolTip = texto;
+            System.Windows.Automation.AutomationProperties.SetName(b, texto);
         }
 
         void BarraDeTitulo()

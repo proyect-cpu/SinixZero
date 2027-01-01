@@ -271,7 +271,7 @@
               <DockPanel Margin="20,15">
                 <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="26" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <TextBlock x:Name="v" DockPanel.Dock="Right" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="{DynamicResource Acento}" VerticalAlignment="Center" Opacity="0" RenderTransformOrigin="0.5,0.5"><TextBlock.RenderTransform><ScaleTransform/></TextBlock.RenderTransform></TextBlock>
-                <ContentPresenter VerticalAlignment="Center"/>
+                <ContentPresenter VerticalAlignment="Center" Margin="0,0,12,0"/>
               </DockPanel>
             </Grid>
             <ControlTemplate.Triggers>
@@ -470,9 +470,11 @@
         </StackPanel>
         <StackPanel DockPanel.Dock="Bottom">
           <TextBlock x:Name="Equipo" Foreground="{DynamicResource Suave}" FontSize="12" TextWrapping="Wrap" Margin="12,0,0,12"/>
-          <Button x:Name="CambiarTema" Content="Cambiar a tema claro"/>
-            <Button x:Name="CambiarAnimacion" Margin="0,8,0,0"/>
-            <Button x:Name="CambiarIdioma" Content="English" Margin="0,8,0,0"/>
+          <UniformGrid Rows="1" Margin="-4,0">
+            <Button x:Name="CambiarTema" Margin="4,0" Padding="0,8" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+            <Button x:Name="CambiarAnimacion" Margin="4,0" Padding="0,8" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"/>
+            <Button x:Name="CambiarIdioma" Margin="4,0" Padding="0,8" FontWeight="SemiBold"/>
+          </UniformGrid>
         </StackPanel>
                   <Grid>
             <Border x:Name="MenuMarca" VerticalAlignment="Top" CornerRadius="10" Background="{DynamicResource Realce}" Opacity="0">
@@ -504,7 +506,7 @@
                     <TextBlock x:Name="Quedan" TextOptions.TextFormattingMode="Ideal" Panel.ZIndex="1" FontSize="50" FontWeight="Bold" FontFamily="Segoe UI Variable Display, Segoe UI" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Grid>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="46,0,0,0">
-                    <TextBlock x:Name="Nota" Foreground="{DynamicResource Acento}" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="Nota" TextWrapping="Wrap" Foreground="{DynamicResource Acento}" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBlock x:Name="HTitulo" Style="{StaticResource Titular}" FontSize="32"/>
                     <TextBlock x:Name="HTexto" TextWrapping="Wrap" FontSize="15" LineHeight="22" Margin="0,8,0,20"/>
                     <StackPanel Orientation="Horizontal">
@@ -600,10 +602,10 @@
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
                     <Button Style="{StaticResource Tarjeta}" Margin="6" AutomationProperties.Name="{Binding Rotulo}">
-                      <DockPanel>
-                        <s:Cero Width="34" Height="43" Grosor="6" Hecho="{Binding Hecha, Mode=OneWay}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                      <DockPanel Margin="-6,0">
+                        <s:Cero Width="30" Height="38" Grosor="5.5" Hecho="{Binding Hecha, Mode=OneWay}" Margin="0,0,11,0" VerticalAlignment="Center"/>
                         <StackPanel VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Rotulo}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding Rotulo}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
                           <TextBlock Text="{Binding Resumen}" FontSize="12.5" Foreground="{DynamicResource Suave}"/>
                         </StackPanel>
                       </DockPanel>
@@ -697,8 +699,8 @@
               <WrapPanel HorizontalAlignment="Right">
                 <Button x:Name="Recomendados" Content="Marcar recomendados" Margin="8,0,0,6"/>
                 <Button x:Name="Limpiar" Content="Desmarcar todo" Margin="8,0,0,6"/>
-                <Button x:Name="Importar" Content="Abrir selección…" Margin="8,0,0,6" ToolTip="Abrir una selección guardada"/>
-                <Button x:Name="Exportar" Content="Guardar selección…" Margin="8,0,0,6" ToolTip="Guardar tu selección para otro equipo"/>
+                <Button x:Name="Importar" Content="Abrir…" AutomationProperties.Name="Abrir selección…" Margin="8,0,0,6" ToolTip="Abrir una selección guardada"/>
+                <Button x:Name="Exportar" Content="Guardar…" AutomationProperties.Name="Guardar selección…" Margin="8,0,0,6" ToolTip="Guardar tu selección para otro equipo"/>
               </WrapPanel>
             </DockPanel>
             <Border x:Name="Aviso" Visibility="Collapsed" Background="{DynamicResource ModeradoFondo}" CornerRadius="8" Padding="14,10" Margin="0,14,0,0">
@@ -891,7 +893,7 @@
                 </DockPanel>
               </Border>
               <Grid>
-                <ItemsControl x:Name="ListaArchivos" Style="{StaticResource Rodante}" Padding="0,0,16,16">
+                <ItemsControl x:Name="ListaArchivos" Style="{StaticResource Rodante}" Padding="0,0,28,16">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>
 <StackPanel><TextBlock Text="{Binding Cabecera}" Style="{StaticResource Cabecera}"/>
@@ -948,7 +950,7 @@
                   <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Suave}" Margin="0,5,0,0" Text="Los que más ocupan aparecen primero. Se abre el desinstalador de cada programa."/>
                 </StackPanel>
               </DockPanel>
-              <ItemsControl x:Name="ListaProgramas" Style="{StaticResource Rodante}" Padding="0,0,16,16">
+              <ItemsControl x:Name="ListaProgramas" Style="{StaticResource Rodante}" Padding="0,0,28,16">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
                       <Border Style="{StaticResource Panel}" Padding="20,14" Margin="0,0,0,8">

@@ -468,7 +468,7 @@ Liberar al entrar en un juego	Free up when a game starts
 Una vez, cuando algo se pone a pantalla completa y queda menos de la mitad de la memoria. El juego no se toca. Necesita el segundo plano.	Once, when something goes full screen and less than half the memory is left. The game isn't touched. Needs background mode.
 Soltar lo que dejas olvidado	Trim what you've forgotten
 Poco a poco, lo que lleva 10 minutos sin hacer nada, si queda menos de la mitad de la memoria. Así no hay que esperar a que falte. Necesita el segundo plano.	Little by little, whatever has done nothing for 10 minutes, if less than half the memory is left. No need to wait until you run short. Needs background mode.
-Últimas liberaciones	Latest releases
+Últimas liberaciones	Recently freed
 Qué ocupa la memoria	What's using memory
 Liberar no toca el programa que tienes delante, los que están trabajando, los de Windows ni los de Riot. Soltar uno no lo cierra: puede tardar un momento en responder cuando vuelvas a él.	Freeing up doesn't touch the program in front of you, those that are working, Windows' own or Riot's. Trimming a program doesn't close it: it may take a moment to respond when you go back to it.
 Al liberar toda la memoria, SinixZero no lo tocará	When freeing up all memory, SinixZero won't touch it
@@ -1026,3 +1026,6 @@ C:\Ejemplo\Temp\mi-proyecto	C:\Sample\Temp\my-project
 C:\Ejemplo\Temp\dibujos	C:\Sample\Temp\drawings
 C:\Ejemplo\archivo.tmp	C:\Sample\file.tmp
 C:\Ejemplo\video 	C:\Sample\video 
+Ver arranque	View startup
+Abrir…	Open…
+Guardar…	Save…

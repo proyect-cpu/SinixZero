@@ -1,10 +1,8 @@
 # Guía de SinixZero
 
-[← Volver a la portada](../README.md)
+[Volver a la página principal](../README.es.md) · [English](GUIDE.md)
 
-Todo lo que hace, lo que no hace y cuánto gasta. Creado por [sinixmo](https://github.com/proyect-cpu).
-
-**Índice:** [Qué incluye](#qué-incluye) · [Modos](#modos) · [Qué se recomienda](#qué-se-recomienda) · [Niveles de riesgo](#niveles-de-riesgo) · [Usarlo](#usarlo) · [Limpieza](#limpieza) · [Memoria](#memoria) · [Lo que debes saber](#lo-que-debes-saber) · [Cuánto gasta](#cuánto-gasta) · [Sin ventana](#sin-ventana) · [Atajos de teclado](#atajos-de-teclado) · [Compilar](#compilar) · [Añadir un ajuste](#añadir-un-ajuste) · [Añadir algo a la limpieza](#añadir-algo-a-la-limpieza) · [Referencias consultadas](#referencias-consultadas)
+[Qué incluye](#qué-incluye) · [Modos](#modos) · [Qué se recomienda](#qué-se-recomienda) · [Niveles de riesgo](#niveles-de-riesgo) · [Usarlo](#usarlo) · [Limpieza](#limpieza) · [Memoria](#memoria) · [Lo que debes saber](#lo-que-debes-saber) · [Cuánto gasta](#cuánto-gasta) · [Sin ventana](#sin-ventana) · [Atajos de teclado](#atajos-de-teclado) · [Compilar](#compilar) · [Añadir un ajuste](#añadir-un-ajuste) · [Añadir algo a la limpieza](#añadir-algo-a-la-limpieza) · [Referencias consultadas](#referencias-consultadas)
 
 ## Qué incluye
 
@@ -90,8 +88,6 @@ Las apps desinstaladas no se recuperan con **Deshacer**: hay que instalarlas otr
 - En **Reparar** puedes quitar piezas antiguas de Windows Update y la instalación anterior de Windows.
 
 ## Memoria
-
-![Memoria](memoria.webp)
 
 **Liberar memoria** mira un segundo qué procesos trabajan y suelta solo los que están en reposo. Lo decide proceso a proceso: una pestaña ocupada no impide soltar las otras veinte. Si SinixZero está abierto como administrador, además junta las páginas repetidas, compacta el Registro en memoria y guarda en disco lo pendiente. Después mide lo ganado, y a los 10 segundos comprueba cuánto dura.
 
@@ -225,7 +221,3 @@ SinixZero está escrito desde cero por sinixmo. Algunas ideas y claves del Regis
 | [Optimizer](https://github.com/hellzerg/optimizer) | Un solo `.exe` sobre .NET Framework | Igual, y sin descargar nada |
 
 Referencias oficiales: [directivas de Edge](https://learn.microsoft.com/deployedge/microsoft-edge-policies), [directivas de IA de Windows](https://learn.microsoft.com/windows/client-management/mdm/policy-csp-windowsai) y [guía de servicios](https://learn.microsoft.com/windows/iot/iot-enterprise/optimize/services).
-
----
-
-<p align="center"><a href="https://github.com/proyect-cpu"><img src="firma.png" alt="sinixmo, creador de SinixZero" width="100%"></a></p>

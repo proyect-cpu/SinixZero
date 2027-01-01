@@ -1,133 +1,94 @@
-<p align="center"><a href="https://github.com/proyect-cpu/SinixZero/releases"><img src="docs/portada.png" alt="SinixZero, por sinixmo: tu Windows 11, a cero" width="100%"></a></p>
+<p align="center">
+  <img src="docs/logo.png" width="84" alt="">
+</p>
+
+<h1 align="center">SinixZero</h1>
 
 <p align="center">
-  <a href="https://github.com/proyect-cpu/SinixZero/releases"><img src="https://img.shields.io/badge/%E2%AC%87%20Descargar-3ee0e6?style=for-the-badge&labelColor=0b1220&color=1aa7b8" alt="Descargar"></a>
-  <a href="https://github.com/proyect-cpu/SinixZero/releases"><img src="https://img.shields.io/github/v/release/proyect-cpu/SinixZero?include_prereleases&style=for-the-badge&label=beta&labelColor=0b1220&color=3b82f6" alt="Última beta"></a>
-  <img src="https://img.shields.io/badge/Windows-11-4d96ff?style=for-the-badge&labelColor=0b1220" alt="Windows 11">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-7c6cff?style=for-the-badge&labelColor=0b1220" alt="MIT"></a>
+  A Windows 11 cleaner and tweaker that tells you what it is about to do.<br>
+  By <a href="https://github.com/proyect-cpu">sinixmo</a>
 </p>
 
 <p align="center">
-  <b>Quita a Windows 11 la telemetría, Copilot, los anuncios y lo que no usas.</b><br>
-  Cada ajuste te dice qué cambia, qué pierdes y qué riesgo tiene. Un solo <code>.exe</code>, en español e inglés, sin instalar nada.
+  <a href="https://github.com/proyect-cpu/SinixZero/releases">Download</a> ·
+  <a href="docs/GUIDE.md">Guide</a> ·
+  <a href="NOTAS.md">Release notes</a> ·
+  <a href="README.es.md">Español</a>
 </p>
 
-<p align="center">
-  <a href="#-pruébalo-sin-riesgo">Probarlo</a> ·
-  <a href="#-qué-hace">Qué hace</a> ·
-  <a href="#-números-medidos">Números</a> ·
-  <a href="#-seguridad">Seguridad</a> ·
-  <a href="docs/GUIA.md">Guía completa</a> ·
-  <a href="README.en.md"><b>🌍 English</b></a>
-</p>
+<p align="center"><img src="docs/en/demo.webp" alt="Searching tweaks, cleaning, freeing memory and applying the recommended settings" width="860"></p>
 
-<p align="center"><img src="docs/demo.webp" alt="Recorrido por SinixZero: buscar ajustes, limpiar, liberar memoria y dejar Windows en cero" width="100%"></p>
+Windows 11 ships with telemetry, ads in the Start menu, Copilot in several places and a handful of services most people never use. You can turn nearly all of it off, but the switches are scattered across Settings, the Registry and group policies.
 
-## 🚀 Pruébalo sin riesgo
+SinixZero puts 99 of them in one window. Each one says what it changes, what you lose, and whether it is safe, moderate or unsafe. The original value is saved first, so you can put it back.
 
-1. Descarga el `.zip` de [**Releases**](https://github.com/proyect-cpu/SinixZero/releases) y descomprímelo.
-2. Abre una terminal en esa carpeta y lanza la demo, que **no cambia nada en tu equipo**:
+It is a single 750 KB `.exe`. Nothing to install, and it speaks English and Spanish.
+
+## Try it
+
+Download the zip from [Releases](https://github.com/proyect-cpu/SinixZero/releases) and extract it. To look around without touching your PC, run the demo:
 
 ```powershell
 .\SinixZero.exe --demo
 ```
 
-3. ¿Te convence? Abre `SinixZero.exe`, pulsa **Dejarlo en cero** y revisa antes de aplicar.
+When you want the real thing, open `SinixZero.exe`. The file is not signed, so SmartScreen will probably complain. Every release includes a SHA256, and you can [build it yourself](docs/GUIDE.md#building) with the compiler that comes with Windows.
 
-> [!NOTE]
-> Es una beta, probada en pocos equipos. En las [notas de la versión](NOTAS.md) está qué se ha probado, qué falla y qué no se puede deshacer.
+It is still a beta, tested on very few machines. The [release notes](NOTAS.md) list what has been tested and what hasn't.
 
-## ✨ Qué hace
+## What's in it
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/ajustes.webp"><img src="docs/tarjeta-ajustes.webp" alt="99 ajustes explicados"></a>
-      <h3>99 ajustes explicados</h3>
-      <p>Telemetría, Copilot, Edge, anuncios, servicios, apps y juegos. Con buscador y filtro por riesgo: seguro, moderado o inseguro.</p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/limpieza.webp"><img src="docs/tarjeta-limpieza.webp" alt="Limpieza a fondo"></a>
-      <h3>Limpieza a fondo</h3>
-      <p>Windows, navegadores, juegos y programas que ni conoce: los reconoce por la forma de su caché. También archivos grandes y duplicados.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/memoria.webp"><img src="docs/tarjeta-memoria.webp" alt="Memoria que dice la verdad"></a>
-      <h3>Memoria que dice la verdad</h3>
-      <p>Anuncia cuánto va a soltar, lo mide a los 10 segundos y te dice qué no tocó y por qué. Nunca el programa que tienes delante.</p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/juego.webp"><img src="docs/tarjeta-juego.webp" alt="Modo Juego"></a>
-      <h3>Modo Juego</h3>
-      <p>Mientras juegas, pone lo de fondo en modo eficiencia y lo devuelve al salir. Respeta Vanguard, las llamadas y lo que graba.</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/update.webp"><img src="docs/tarjeta-update.webp" alt="Vigila Windows Update"></a>
-      <h3>Vigila Windows Update</h3>
-      <p>Si una actualización deshace un ajuste, te enseña cuál, qué valor cambió y qué se instaló justo antes.</p>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/reparar.webp"><img src="docs/tarjeta-reparar.webp" alt="Vuelve atrás cuando quieras"></a>
-      <h3>Vuelve atrás cuando quieras</h3>
-      <p>Guarda el valor original de cada cambio. Deshaz uno o todo de una vez, y compara el antes con el después.</p>
-    </td>
-  </tr>
-</table>
+### Tweaks
 
-<details>
-<summary><b>Más capturas</b>: Inicio, Arranque y tema claro</summary>
-<br>
+![The list of tweaks, with a risk label on each one](docs/en/tweaks.webp)
 
-![Inicio](docs/inicio.webp)
-![Arranque](docs/arranque.webp)
-![Tema claro](docs/claro.webp)
+Telemetry, Copilot and other AI features, Edge, ads, performance, games, services, built-in apps and a few personal preferences. Search, filter by risk, or let it select what makes sense for your PC. "See what changes" shows the exact Registry values before you apply anything.
 
-</details>
+After a Windows update, it checks whether your tweaks are still in place and shows which ones were reverted.
 
-## 📊 Números medidos
+### Cleanup
 
-En un portátil con un Core Ultra 7 155H y 16 GB, sin enchufar.
+![Cleanup results grouped by browser, Windows, programs and games](docs/en/cleanup.webp)
 
-| Qué | Cuánto |
-| --- | --- |
-| **Abrir la app** | De 0,7 a 1,6 segundos |
-| **Buscar entre los 99 ajustes** | Menos de 50 ms |
-| **Memoria con la ventana quieta** | De 10 a 20 MB en el Administrador de tareas, 67 reservados |
-| **Memoria en segundo plano** | 17 MB, con un tope de 67 que impone Windows |
-| **Procesador, sin tocar nada** | Del 1 al 3 % de un núcleo |
-| **Liberar memoria**, en uso normal | 1,1 GB, y 1,0 GB a los 10 segundos |
-| **Modo Juego**, con 8 tareas de fondo | De 55 a 68 imágenes por segundo en un programa de prueba |
+Temporary files, browser caches, game launchers, old drivers and logs. It also finds apps it has no entry for, because anything built on Chromium or Firefox stores its cache the same way. Cookies and history are never selected by default. There are tabs for large files, duplicates and installed programs too.
 
-Si no tienes nada trabajando detrás, el modo Juego no gana nada, y la app te lo dice. El resto de mediciones está en la [guía](docs/GUIA.md#cuánto-gasta).
+### Memory
 
-## 🛡 Seguridad
+![Memory usage and the list of programs using it](docs/en/memory.webp)
 
-- **No toca** Defender, el firewall, el control de cuentas ni los servicios de Windows Update.
-- **No desinstala** Edge ni WebView2: otras apps los necesitan.
-- **Lo inseguro nunca se marca solo**, y antes tienes que aceptar el riesgo.
-- **Las apps que quites no vuelven con Deshacer:** hay que instalarlas otra vez desde la Tienda. Lo que borra la limpieza tampoco se recupera.
-- **Se prueba en equipos de usar y tirar.** Cada cambio del código aplica, deshace y limpia de verdad en Windows limpios, y pulsa todos los botones de la demo.
-- **El `.exe` no está firmado**, así que SmartScreen puede avisarte. Cada versión lleva su huella `SHA256`, y puedes [compilarlo tú](docs/GUIA.md#compilar) sin instalar nada.
+It asks idle programs to release memory they aren't using, and leaves alone whatever you have in front of you. Then it measures again ten seconds later and tells you how much of the gain is left. If you already have plenty of free RAM, it says so.
 
-## ⌨️ Para quien prepara varios equipos
+### Game mode
+
+While a game is full screen, background programs are moved to Windows' efficiency mode, and restored when you leave. Calls, audio, recording software and Vanguard are left alone.
+
+How much it helps depends on what you have open. In a test program on a Core Ultra 7 155H, eight background tasks dropped it to 55 fps, and game mode brought it up to 68. With nothing running in the background there was no difference.
+
+## What it won't do
+
+- Touch Defender, the firewall, UAC or the Windows Update services.
+- Uninstall Edge or WebView2. Other apps need them.
+- Select an unsafe tweak for you.
+- Make a modern PC twice as fast. Expect less noise and more privacy, not miracles.
+
+Two things can't be undone from the app: files you delete with the cleaner, and built-in apps you remove. Those have to be reinstalled from the Store.
+
+## Resource use
+
+With the window open and idle it sits between 8 and 17 MB in Task Manager. It climbs to around 73 MB while you move through the pages and drops again when you stop. The optional background mode reserves about 17 MB.
+
+More numbers, and how they were measured, are in the [guide](docs/GUIDE.md#resource-use).
+
+## Setting up several PCs
 
 ```powershell
-Start-Process .\SinixZero.exe '--aplicar recomendado --resultado resultado.txt' -Wait
+Start-Process .\SinixZero.exe '--apply recommended --output result.txt' -Wait
 ```
 
-Aplica sin abrir la ventana, y solo lo seguro salvo que pidas más. [Todas las opciones](docs/GUIA.md#sin-ventana).
+Run it as administrator. It only applies safe tweaks unless you ask for more. See [all the options](docs/GUIDE.md#command-line).
 
-## 💬 ¿Te sirve?
+## Feedback
 
-Deja una ⭐: ayuda a que otros lo encuentren. Si algo falla, cuéntalo en [Issues](https://github.com/proyect-cpu/SinixZero/issues).
+Bugs, ideas and bad translations go in [Issues](https://github.com/proyect-cpu/SinixZero/issues).
 
-<p align="center"><a href="https://github.com/proyect-cpu"><img src="docs/firma.png" alt="sinixmo, creador de SinixZero" width="100%"></a></p>
-
-<p align="center">
-  SinixZero es un proyecto creado por <a href="https://github.com/proyect-cpu"><b>sinixmo</b></a>.<br>
-  <sub>© 2026-2027 sinixmo · Licencia <a href="LICENSE">MIT</a> · Úsalo bajo tu responsabilidad</sub>
-</p>
+Made by [sinixmo](https://github.com/proyect-cpu) and released under the [MIT license](LICENSE).
