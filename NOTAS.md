@@ -71,6 +71,8 @@ Versión de prueba para Windows 11, creada por sinixmo. Funciona, pero **se ha p
 | Memoria en segundo plano | Con la RAM al 80 %, hizo que un programa en reposo soltara 4 GB a los 15 segundos. Se abre y se cierra bien, y no deja rastro al apagarlo |
 | Programas olvidados | En un PC con 16 GB en uso normal, soltó 750 MB él solo a los 15 minutos de abrirse |
 | Servicios de otros programas | Uno de prueba pasó de 540 MB a 0. No eligió ninguno de Windows |
+| Modo Juego | Con una ventana de prueba a pantalla completa frenó 33 procesos y los devolvió todos igual. Falta probarlo con partidas largas de juegos reales |
+| Botones | La prueba pulsa los de la demo en cada cambio del código y falla si uno no hace nada a la vista |
 | Aviso de ajustes deshechos | Reconoció el ajuste cambiado, avisó una sola vez y no dio falsos avisos. Falta ver el globo en un equipo de diario |
 | Arranque, limpieza a fondo de la memoria y punto de restauración | Funcionan |
 | Reparaciones: disco, `DISM`, `sfc`, piezas antiguas de Windows Update, DNS y red | Terminan sin errores |
